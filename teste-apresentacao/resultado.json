@@ -1,0 +1,7 @@
+{
+  "http": 404,
+  "corpo": {
+    "errorCode": "NO_VP_SUBMISSION",
+    "errorMessage": "No VP submission found for given transaction ID."
+  }
+}

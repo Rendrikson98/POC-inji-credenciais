@@ -1,0 +1,54 @@
+{
+  "AlunoCtxPOC": {
+    "original": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    },
+    "nome trocado": {
+      "v2": "INVÁLIDA (ERR_SIGNATURE_VERIFICATION_FAILED)",
+      "v1": "INVALID"
+    },
+    "situação trocada": {
+      "v2": "INVÁLIDA (ERR_SIGNATURE_VERIFICATION_FAILED)",
+      "v1": "INVALID"
+    },
+    "curso trocado": {
+      "v2": "INVÁLIDA (ERR_SIGNATURE_VERIFICATION_FAILED)",
+      "v1": "INVALID"
+    },
+    "tipo trocado": {
+      "v2": "INVÁLIDA (ERR_SIGNATURE_VERIFICATION_FAILED)",
+      "v1": "INVALID"
+    },
+    "campo extra": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    }
+  },
+  "AlunoLdpPOC": {
+    "original": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    },
+    "nome trocado": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    },
+    "situação trocada": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    },
+    "curso trocado": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    },
+    "tipo trocado": {
+      "v2": "VÁLIDA",
+      "v1": "INVALID"
+    },
+    "campo extra": {
+      "v2": "INVÁLIDA (ERR_SIGNATURE_VERIFICATION_FAILED)",
+      "v1": "INVALID"
+    }
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "AlunoLdpPOC": {
+    "cadastro": {
+      "jaExistia": true
+    },
+    "emissao": {
+      "etapa": "ok",
+      "offerUri": "openid-credential-offer://?credential_offer_uri=http%3A%2F%2Fcertify-nginx%3A80%2Fv1%2Fcertify%2Fcredential-offer-data%2Ffdf90bd2-aac7-47c3-9b22-1b868deaf12e",
+      "credencial": {
+        "credentials": [
+          {
+            "credential": {
+              "credentialSubject": {
+                "curso": "Engenharia de Software",
+                "situacaoMatricula": "ATIVA",
+                "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJHTXBRNEhYclAzRy04T0VTMFh3UGFkeVNKVU0tRVN2Y1hqMHB3WlpObDRZIiwieSI6Ik85SjJfeEFfSHp6Y1h5WWF2ZDA2LTltVV84NTF6MVRmTFBtQ2VEWXVCdkUiLCJjcnYiOiJQLTI1NiJ9#0",
+                "nomeCompleto": "Luana Teste"
+              },
+              "validUntil": "2028-11-30T13:21:48.407Z",
+              "validFrom": "2026-12-01T13:21:48.407Z",
+              "id": "https://mosip.io/credential/7d64c739-629d-4da0-85ee-e56c65596098",
+              "type": [
+                "VerifiableCredential",
+                "CredencialAcademicaPOC"
+              ],
+              "@context": [
+                "https://www.w3.org/ns/credentials/v2"
+              ],
+              "issuer": "did:web:emissor.poc.test",
+              "credentialStatus": {
+                "statusPurpose": "revocation",
+                "statusListIndex": "84346",
+                "id": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#84346",
+                "type": "BitstringStatusListEntry",
+                "statusListCredential": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf"
+              },
+              "proof": {
+                "type": "DataIntegrityProof",
+                "cryptosuite": "eddsa-rdfc-2022",
+                "created": "2026-12-01T13:21:48Z",
+                "verificationMethod": "did:web:emissor.poc.test#cWIYfWUuTb9w64J0gtFJ7CVBSmpsH6FFWoYW7r5kHQg",
+                "proofPurpose": "assertionMethod",
+                "proofValue": "zBeCLh1d571YdYHoYzo6Jnc7fKHQdV1oMfF5KboytzA5VLnc1d33VAPiHGrvr3CXSqPqqCimtBD1xJh16nbafiUj"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "status": {
+      "formato": "ldp_vc",
+      "credentialStatus": {
+        "statusPurpose": "revocation",
+        "statusListIndex": "84346",
+        "id": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#84346",
+        "type": "BitstringStatusListEntry",
+        "statusListCredential": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf"
+      },
+      "credencial": {
+        "credentialSubject": {
+          "curso": "Engenharia de Software",
+          "situacaoMatricula": "ATIVA",
+          "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJHTXBRNEhYclAzRy04T0VTMFh3UGFkeVNKVU0tRVN2Y1hqMHB3WlpObDRZIiwieSI6Ik85SjJfeEFfSHp6Y1h5WWF2ZDA2LTltVV84NTF6MVRmTFBtQ2VEWXVCdkUiLCJjcnYiOiJQLTI1NiJ9#0",
+          "nomeCompleto": "Luana Teste"
+        },
+        "validUntil": "2028-11-30T13:21:48.407Z",
+        "validFrom": "2026-12-01T13:21:48.407Z",
+        "id": "https://mosip.io/credential/7d64c739-629d-4da0-85ee-e56c65596098",
+        "type": [
+          "VerifiableCredential",
+          "CredencialAcademicaPOC"
+        ],
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2"
+        ],
+        "issuer": "did:web:emissor.poc.test",
+        "credentialStatus": {
+          "statusPurpose": "revocation",
+          "statusListIndex": "84346",
+          "id": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#84346",
+          "type": "BitstringStatusListEntry",
+          "statusListCredential": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-rdfc-2022",
+          "created": "2026-12-01T13:21:48Z",
+          "verificationMethod": "did:web:emissor.poc.test#cWIYfWUuTb9w64J0gtFJ7CVBSmpsH6FFWoYW7r5kHQg",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "zBeCLh1d571YdYHoYzo6Jnc7fKHQdV1oMfF5KboytzA5VLnc1d33VAPiHGrvr3CXSqPqqCimtBD1xJh16nbafiUj"
+        }
+      }
+    }
+  },
+  "AlunoCtxPOC": {
+    "cadastro": {
+      "comRevogacao": {
+        "status": 201,
+        "body": {
+          "id": "AlunoCtxPOC",
+          "status": "active"
+        }
+      }
+    },
+    "emissao": {
+      "etapa": "ok",
+      "offerUri": "openid-credential-offer://?credential_offer_uri=http%3A%2F%2Fcertify-nginx%3A80%2Fv1%2Fcertify%2Fcredential-offer-data%2Fd6962733-05e6-4ef9-9aa8-bae8e070d743",
+      "credencial": {
+        "credentials": [
+          {
+            "credential": {
+              "credentialSubject": {
+                "curso": "Engenharia de Software",
+                "situacaoMatricula": "ATIVA",
+                "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJHTXBRNEhYclAzRy04T0VTMFh3UGFkeVNKVU0tRVN2Y1hqMHB3WlpObDRZIiwieSI6Ik85SjJfeEFfSHp6Y1h5WWF2ZDA2LTltVV84NTF6MVRmTFBtQ2VEWXVCdkUiLCJjcnYiOiJQLTI1NiJ9#0",
+                "nomeCompleto": "Luana Teste"
+              },
+              "validUntil": "2028-11-30T13:21:48.918Z",
+              "validFrom": "2026-12-01T13:21:48.918Z",
+              "id": "https://mosip.io/credential/20cbc326-da6f-4a1d-9e57-4840ea451ea9",
+              "type": [
+                "VerifiableCredential",
+                "CredencialAcademicaCtxPOC"
+              ],
+              "@context": [
+                "https://www.w3.org/ns/credentials/v2",
+                "https://emissor.poc.test/contexts/aluno.json"
+              ],
+              "issuer": "did:web:emissor.poc.test",
+              "credentialStatus": {
+                "statusPurpose": "revocation",
+                "statusListIndex": "62794",
+                "id": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#62794",
+                "type": "BitstringStatusListEntry",
+                "statusListCredential": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf"
+              },
+              "proof": {
+                "type": "DataIntegrityProof",
+                "cryptosuite": "eddsa-rdfc-2022",
+                "created": "2026-12-01T13:21:48Z",
+                "verificationMethod": "did:web:emissor.poc.test#cWIYfWUuTb9w64J0gtFJ7CVBSmpsH6FFWoYW7r5kHQg",
+                "proofPurpose": "assertionMethod",
+                "proofValue": "z4gooCUcLT4p7TUJaiAWPPrDWzxwSKGZtiWDdpQGVKyTNqb7qRtAtFXwCyFxTBzfQPaXGMR9SHaYAwd73TfdVw61Y"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "status": {
+      "formato": "ldp_vc",
+      "credentialStatus": {
+        "statusPurpose": "revocation",
+        "statusListIndex": "62794",
+        "id": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#62794",
+        "type": "BitstringStatusListEntry",
+        "statusListCredential": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf"
+      },
+      "credencial": {
+        "credentialSubject": {
+          "curso": "Engenharia de Software",
+          "situacaoMatricula": "ATIVA",
+          "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJHTXBRNEhYclAzRy04T0VTMFh3UGFkeVNKVU0tRVN2Y1hqMHB3WlpObDRZIiwieSI6Ik85SjJfeEFfSHp6Y1h5WWF2ZDA2LTltVV84NTF6MVRmTFBtQ2VEWXVCdkUiLCJjcnYiOiJQLTI1NiJ9#0",
+          "nomeCompleto": "Luana Teste"
+        },
+        "validUntil": "2028-11-30T13:21:48.918Z",
+        "validFrom": "2026-12-01T13:21:48.918Z",
+        "id": "https://mosip.io/credential/20cbc326-da6f-4a1d-9e57-4840ea451ea9",
+        "type": [
+          "VerifiableCredential",
+          "CredencialAcademicaCtxPOC"
+        ],
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://emissor.poc.test/contexts/aluno.json"
+        ],
+        "issuer": "did:web:emissor.poc.test",
+        "credentialStatus": {
+          "statusPurpose": "revocation",
+          "statusListIndex": "62794",
+          "id": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#62794",
+          "type": "BitstringStatusListEntry",
+          "statusListCredential": "http://certify-nginx:80/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-rdfc-2022",
+          "created": "2026-12-01T13:21:48Z",
+          "verificationMethod": "did:web:emissor.poc.test#cWIYfWUuTb9w64J0gtFJ7CVBSmpsH6FFWoYW7r5kHQg",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "z4gooCUcLT4p7TUJaiAWPPrDWzxwSKGZtiWDdpQGVKyTNqb7qRtAtFXwCyFxTBzfQPaXGMR9SHaYAwd73TfdVw61Y"
+        }
+      }
+    }
+  },
+  "AlunoSdJwtPOC": {
+    "cadastro": {
+      "jaExistia": true
+    },
+    "emissao": {
+      "etapa": "ok",
+      "offerUri": "openid-credential-offer://?credential_offer_uri=http%3A%2F%2Fcertify-nginx%3A80%2Fv1%2Fcertify%2Fcredential-offer-data%2Fbdbf2a2e-1314-47c9-8573-6db9c6369dcb",
+      "credencial": {
+        "credentials": [
+          {
+            "credential": "eyJ4NXQjUzI1NiI6IlRhZW5KeGp6ZlBXSXdZY211VzZWVHNuN2JwQVRsVFZkYUtKUWdMZGt3RWMiLCJ4NWMiOlsiTUlJREVEQ0NBZmlnQXdJQkFnSUlwYVJsUkVtb1h6RXdEUVlKS29aSWh2Y05BUUVMQlFBd2VERUxNQWtHQTFVRUJoTUNTVTR4Q3pBSkJnTlZCQWdNQWt0Qk1SSXdFQVlEVlFRSERBbENRVTVIUVV4UFVrVXhEakFNQmdOVkJBb01CVWxKU1ZSQ01SY3dGUVlEVlFRTERBNUZXRUZOVUV4RkxVTkZUbFJGVWpFZk1CMEdBMVVFQXd3V2QzZDNMbVY0WVcxd2JHVXVZMjl0SUNoU1QwOVVLVEFlRncweU5qRXlNREV4TWpJeU16RmFGdzB5T1RFeE16QXhNakl5TXpGYU1JR2JNUXN3Q1FZRFZRUUdFd0pKVGpFTE1Ba0dBMVVFQ0F3Q1MwRXhFakFRQmdOVkJBY01DVUpCVGtkQlRFOVNSVEVPTUF3R0ExVUVDZ3dGU1VsSlZFSXhGekFWQmdOVkJBc01Ea1ZZUVUxUVRFVXRRMFZPVkVWU01VSXdRQVlEVlFRREREbDNkM2N1WlhoaGJYQnNaUzVqYjIwZ0tFTkZVbFJKUmxsZlZrTmZVMGxIVGw5RlExOVNNUzFGUTE5VFJVTlFNalUyVWpGZlUwbEhUaWt3V1RBVEJnY3Foa2pPUFFJQkJnZ3Foa2pPUFFNQkJ3TkNBQVRySk5JczB2RG1PeGVMYW9yS2tqRWNmN2ppR21BYUI1RnhMVGRpbGpVM0lPdFBGNVZHQ3pDNFF0M0tOM3FPYmV4Rk5oc2FYL0ZLOENaWW5nOEVGaHZHbzBVd1F6QVNCZ05WSFJNQkFmOEVDREFHQVFIL0FnRUJNQjBHQTFVZERnUVdCQlF1NVBMY05nVTJyYmVySCsxUDRDVnZNcDdTUkRBT0JnTlZIUThCQWY4RUJBTUNBb1F3RFFZSktvWklodmNOQVFFTEJRQURnZ0VCQUR0Y0FMQUk4cXFKcnpHYWxPanFjclVub1hXWmRnVlNNNmhaZkZ2Z3VqNnkyWW96eUdMM1kvRnViNHd3K3lxMGtqRTVFdVlUam9JYzdMSnBlNWFBc2w0bmNwY2R5RWZsRXdySGxvbkR5NnN4YVlEa0c3elVVNUk2aEdiQlZBcXQ0SWZlaUZSN3poSUdOOER4Z3hUbzRUY0tia044dFhQZlR6UFkyWHVDeDhIdm9rMnBacmU0aTkwTjJXeWNJMmUzZXlRZHpRSTRhZmxYczFuV05YVWliRk1VUVNaYmp3cGJwQnk1dFFFOTVlOU5xeFhtczFnaVpJbmN6VmhzTWdlVmpGR2R6Uk4yT1F6cDdLeGFmOFdVZmlPRUtLL3k5YnlLRFVpam5ScDZmeFBaS0xta2g4b3JuUjZHQm1UalBjdjA1akd2MkNGUUpLaXlsNWNPYVg3eXNhWT0iLCJNSUlEdHpDQ0FwK2dBd0lCQWdJSVFVbXU4cU5SeDlZd0RRWUpLb1pJaHZjTkFRRUxCUUF3ZURFTE1Ba0dBMVVFQmhNQ1NVNHhDekFKQmdOVkJBZ01Ba3RCTVJJd0VBWURWUVFIREFsQ1FVNUhRVXhQVWtVeERqQU1CZ05WQkFvTUJVbEpTVlJDTVJjd0ZRWURWUVFMREE1RldFRk5VRXhGTFVORlRsUkZVakVmTUIwR0ExVUVBd3dXZDNkM0xtVjRZVzF3YkdVdVkyOXRJQ2hTVDA5VUtUQWVGdzB5TmpFeU1ERXhNakl5TWpkYUZ3MHpOREV4TWpreE1qSXlNamRhTUhneEN6QUpCZ05WQkFZVEFrbE9NUXN3Q1FZRFZRUUlEQUpMUVRFU01CQUdBMVVFQnd3SlFrRk9SMEZNVDFKRk1RNHdEQVlEVlFRS0RBVkpTVWxVUWpFWE1CVUdBMVVFQ3d3T1JWaEJUVkJNUlMxRFJVNVVSVkl4SHpBZEJnTlZCQU1NRm5kM2R5NWxlR0Z0Y0d4bExtTnZiU0FvVWs5UFZDa3dnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFDeFlwSTF3Z1g0TythVUxvUit0aG9rMDZITjdnSkpIS0FFcHg3YStHem1XK0JpYnNXS0dCOVRDcElYbWJQVDBjamYza1FQZ0xhc1F3ZU5HbjBRZnk5U1JqYkk5RE5nWXhFS0taKzFwVXdnWkpNYm9wRk90dDRzckwvUTVNeXN4UmkvZ3U4SS9CclBCVmtTalJ2NjFWL3loQXFQMnZkUG9rZ254Q0x1bGFaNlkxSFdodDY1RFBRYnYwbXhTMzEraDE2VSs0dUNQQ1lLQmdRU2VibGhYdnRLVklOU1lsN1RwVjdUaEhldmtDMUk0WERJSVhGZkllUU1sekVIZ0dkY05TL0pxN01BM0QyMlFuNlV4QjRCNlpaRjJBOEhqU2NKZ0k3K2t1SjJTYzFtSEVCTFVFQ1E0UVI4cUpXaGV6RjZkZkJhVDVqcUVqYzJDOUljZ1EyVTB3M2ZBZ01CQUFHalJUQkRNQklHQTFVZEV3RUIvd1FJTUFZQkFmOENBUUl3SFFZRFZSME9CQllFRkdkNTlsQzVPQzY4Y1BnYm1DQSthTkJscllmSk1BNEdBMVVkRHdFQi93UUVBd0lDaERBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQVl2WEJIVTlWbGVUbzM2ZUg1cmlGajE3ZDBsQThhZGh1aXpiOXBLaVpkeXFGWG12R3djS2ZyeFpkcHJTR1VnaU9qNCsxb0NtSkZuZ1lqM2RLTE1CV01aLzZqWEkxcTZ1ZTV2eXR2ZmtRN0JZRlJobFBaMjlRZDZBbnpxdlkzTllwNzJ3a1VBYU1udlF4V09Lc3dZQWcwUFp1SGhWek5FVFByNnVmL1hPOXA5WituTFZhU3BxUVp4eDlrMkxoUWlOcjBqWnZJajE5UmdxYUwxMExGMTJ5MjVQTXJNVzZZOXFjYXA0dUMzd2NGVGxsMnhpTy95bUFndUVqbGxueW9QZUQ2Y0NiRTV0aGtUVUkrZWgyZzM2VG15ZXhNLzhHK0xTV2dtZFF1RFZtdVVlZTdaNUFWM1V2WXByVTBydG9KTjZuN05uWk1wMG1WMS9yeHFGOUZHcVlLdz09Il0sImtpZCI6IkU2Wk1pd2RSRlU1ODBjXzFIdVRMZzUwRzlLSm9fUXZEdDZUU2lRYkZNQkEiLCJ0eXAiOiJkYytzZC1qd3QiLCJhbGciOiJFUzI1NiJ9.eyJpc3MiOiJodHRwOi8vY2VydGlmeS1uZ2lueDo4MCIsIl9zZCI6WyJPTWtwb2VlekhaZ0k2V2pLX2JKajZYTnZ1ZzdvclFYTmx6R2pucWEyelM4IiwiaWRNdnZwWTlpb3Jic2Q0aC1hNzRfS1R5OG1YV1JMYTBhbFpHdTFrY1RnQSIsInJ6VzdHdDcwd2VMQnRsS2VLR0cwcEVoa01zZmgwMHVKOTdvbTVleWRRZ3MiXSwiY25mIjp7ImtpZCI6ImRpZDpqd2s6ZXlKcmRIa2lPaUpGUXlJc0luZ2lPaUpIVFhCUk5FaFljbEF6UnkwNFQwVlRNRmgzVUdGa2VWTktWVTB0UlZOMlkxaHFNSEIzV2xwT2JEUlpJaXdpZVNJNklrODVTakpmZUVGZlNIcDZZMWg1V1dGMlpEQTJMVGx0VlY4NE5URjZNVlJtVEZCdFEyVkVXWFZDZGtVaUxDSmpjbllpT2lKUUxUSTFOaUo5IzAifSwiaWQiOiJodHRwczovL21vc2lwLmlvL2NyZWRlbnRpYWwvMjlmNjVlMDYtZWQ2YS00OGVjLWEzNzUtZTdjODFlZjIzYTBhIiwidmN0IjoiQ3JlZGVuY2lhbEFjYWRlbWljYVBPQyJ9.Rhqa8axprA-htwkXt1yb4aKQ4lGavO1pOoCt15v0Y6BpNAFRjaUyBpnrnPZqlx6kWF6WbCtIlvH6pKFXpNJl1Q~WyJIU2xlMGxySTdoTGctbUVZYkRCWUFRIiwiY3Vyc28iLCJFbmdlbmhhcmlhIGRlIFNvZnR3YXJlIl0~WyJHbFZSUjdxMzRpOHFBZnV3Vkw4d0JnIiwic2l0dWFjYW9NYXRyaWN1bGEiLCJBVElWQSJd~WyJBTFoyM0FjNzdBc2NGZEdYQWdPREtnIiwibm9tZUNvbXBsZXRvIiwiTHVhbmEgVGVzdGUiXQ~"
+          }
+        ]
+      }
+    },
+    "status": {
+      "formato": "sd-jwt",
+      "payload": {
+        "iss": "http://certify-nginx:80",
+        "_sd": [
+          "OMkpoeezHZgI6WjK_bJj6XNvug7orQXNlzGjnqa2zS8",
+          "idMvvpY9iorbsd4h-a74_KTy8mXWRLa0alZGu1kcTgA",
+          "rzW7Gt70weLBtlKeKGG0pEhkMsfh00uJ97om5eydQgs"
+        ],
+        "cnf": {
+          "kid": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJHTXBRNEhYclAzRy04T0VTMFh3UGFkeVNKVU0tRVN2Y1hqMHB3WlpObDRZIiwieSI6Ik85SjJfeEFfSHp6Y1h5WWF2ZDA2LTltVV84NTF6MVRmTFBtQ2VEWXVCdkUiLCJjcnYiOiJQLTI1NiJ9#0"
+        },
+        "id": "https://mosip.io/credential/29f65e06-ed6a-48ec-a375-e7c81ef23a0a",
+        "vct": "CredencialAcademicaPOC"
+      },
+      "disclosures": [
+        [
+          "HSle0lrI7hLg-mEYbDBYAQ",
+          "curso",
+          "Engenharia de Software"
+        ],
+        [
+          "GlVRR7q34i8qAfuwVL8wBg",
+          "situacaoMatricula",
+          "ATIVA"
+        ],
+        [
+          "ALZ23Ac77AscFdGXAgODKg",
+          "nomeCompleto",
+          "Luana Teste"
+        ]
+      ],
+      "status": null
+    }
+  },
+  "ledger": {
+    "status": 200,
+    "json": [
+      {
+        "credentialId": "https://mosip.io/credential/b5a9c2bc-b874-4c78-b159-3a08b6a46a8b",
+        "issuerId": "did:web:8398-2405-201-1029-3025-e142-9ad3-e1f2-f543.ngrok-free.app",
+        "issuanceDate": "2026-12-01T12:25:03",
+        "credentialType": "CredencialAcademicaPOC"
+      },
+      {
+        "credentialId": "https://mosip.io/credential/b9a7d241-6c7f-4075-ade1-ba7e7acd7e49",
+        "issuerId": "did:web:8398-2405-201-1029-3025-e142-9ad3-e1f2-f543.ngrok-free.app",
+        "issuanceDate": "2026-12-01T12:25:16",
+        "credentialType": "CredencialAcademicaPOC"
+      },
+      {
+        "credentialId": "https://mosip.io/credential/ab416b76-0bd1-4413-aa6e-aa98b9c75a46",
+        "issuerId": "did:web:8398-2405-201-1029-3025-e142-9ad3-e1f2-f543.ngrok-free.app",
+        "issuanceDate": "2026-12-01T12:25:34",
+        "credentialType": "CredencialAcademicaPOC"
+      },
+      {
+        "credentialId": "https://mosip.io/credential/fd074060-bb18-4176-a89a-c0f4f24ae514",
+        "issuerId": "did:web:8398-2405-201-1029-3025-e142-9ad3-e1f2-f543.ngrok-free.app",
+        "issuanceDate": "2026-12-01T12:28:46",
+        "credentialType": "CredencialAcademicaPOC"
+      },
+      {
+        "credentialId": "https://mosip.io/credential/2824d59f-0e90-46c9-aa0d-8db7a006edc6",
+        "issuerId": "did:web:8398-2405-201-1029-3025-e142-9ad3-e1f2-f543.ngrok-free.app",
+        "issuanceDate": "2026-12-01T12:29:29",
+        "credentialType": "CredencialAcademicaPOC"
+      }
+    ]
+  },
+  "sdJwtSemStatusNoLedger": 5
+}

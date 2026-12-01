@@ -1,0 +1,7 @@
+{
+  "http": 404,
+  "corpo": {
+    "errorCode": "VP_TOKEN_CLAIM_NOT_FOUND",
+    "errorMessage": "[credential_id: credencial_academica] vp_token ldp_vc credential does not contain a required claim path declared in the DCQL query. Path: [credentialSubject, nomeCompleto]"
+  }
+}

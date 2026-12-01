@@ -1,0 +1,114 @@
+# Inji × Sunbird RC: o que o Inji fornece para a nossa POC
+
+Objetivo: saber, antes de desenvolver, se as ferramentas do [Inji](https://www.inji.io/) (pilha do MOSIP) atendem às funcionalidades da POC Sunbird RC, listadas em [funcionalidades-poc-sunbird-rc.md](funcionalidades-poc-sunbird-rc.md) (os códigos E1, W3, V2... remetem a ela).
+
+Pesquisa feita em 01/12/2026 na documentação oficial e nos repositórios. Versão mais recente com data confirmada: Inji Wallet 0.22.0 (06/03/2026). A documentação e os READMEs às vezes se contradizem; esses pontos estão marcados **a confirmar** e devem ser testados na POC.
+
+## 1. Componentes do Inji
+
+| Componente | Papel | Equivalente na POC Sunbird RC | Tecnologia / licença |
+|---|---|---|---|
+| **Inji Certify** (0.14 / 1.0.0-rc.1) | Emissor OID4VCI | identity + credential-schema + credentials-service + oid4vc-service (emissão) | Java/Spring, PostgreSQL, Apache-2.0 |
+| **Inji Verify** (0.14–0.17, branch 1.0.x) | Portal e serviço de verificação (QR, upload, OID4VP) + SDK React | verificadores escritos à mão + oid4vc-service (verificação) | React + Spring (Java 21), Apache-2.0 |
+| **Inji Mobile Wallet** (0.22.0) | Carteira Android/iOS | carteira web própria (`wallet.html`, `jornada/`) | React Native, MIT |
+| **Inji Web Wallet** (0.15/0.16) | Carteira no navegador | carteira web própria | React + Mimoto, MIT |
+| **Mimoto** (0.21.0) | Backend (BFF) das carteiras | — | Java/Spring, PostgreSQL, Redis |
+| **eSignet** (1.6.2; 1.8+ para DPoP) | Servidor de autorização (login do titular, fluxo authorization code) | — (POC sem autenticação) | — |
+| **Bibliotecas** | PixelPass (QR compactado CBOR), inji-openid4vp e inji-vci-client (Kotlin/Swift), `@injistack/react-inji-verify-sdk` | `qrcode-generator.js`, `jsQR.js`, código próprio | — |
+
+Diferença de modelo mais importante: o Sunbird RC é um **registro de credenciais** (emite, guarda, lista, revoga e renderiza cada credencial por id). O Inji Certify é um **emissor OID4VCI** que busca os dados do titular numa fonte (plugin de dados) na hora do resgate; ele não guarda a credencial, a não ser no *ledger* opcional usado para revogação. Em troca, o Inji traz carteira e verificador prontos, que na POC Sunbird RC foram escritos do zero.
+
+## 2. Comparativo por funcionalidade
+
+Legenda: ✅ atende pronto · 🟡 atende com configuração, plugin ou código nosso · ❌ não atende / não encontrado · ❓ a confirmar na POC
+
+### Emissor
+
+| # | Funcionalidade | Sunbird RC (POC) | Inji | Observação |
+|---|---|---|---|---|
+| E1 | Identidade do emissor (DID) | ✅ `did:issuer` (não resolvível fora) | ✅ `did:web` | Melhor para interoperar; exige publicar o `did.json` num domínio HTTPS |
+| E2 | Schema da credencial | ✅ JSON Schema + AJV | 🟡 *credential configurations* no Certify (metadados validados a partir da 1.0.0-rc.1) | Não há serviço de schema separado; validação do conteúdo vem do plugin de dados ❓ |
+| E3 | Oferta OID4VCI pre-authorized code com QR | ✅ | ✅ **testado** (1.0.0-rc.1): `POST /pre-authorized-data` com os dados do aluno → oferta → token → credencial, sem eSignet | Endpoint de credencial no formato OID4VCI 1.0 (`proofs`); draft 13 recusado. Um plugin de dados por instalação |
+| — | Fluxo authorization code (login do aluno) | ❌ | ✅ com eSignet/Keycloak | Ganho do Inji |
+| E4 | Emitir registro assinado sem carteira (diploma existe antes do resgate) | ✅ `POST /credentials/issue` | ❌ só via OID4VCI | Contorno: o "registro" vira o dado na base + Claim 169 QR/PDF gerado pela carteira |
+| E5 | `vc+sd-jwt` e `ldp_vc` | ✅ | ✅ JSON-LD (VC 1.1 e 2.0), `dc+sd-jwt`; mDoc/mDL e JWT assinado (docs dizem suportado, README diz *mock*/futuro ❓) | Inji tem mais formatos no papel |
+| E6 | Validade (`exp` / `validUntil`) | 🟡 campo próprio | 🟡 **testado**: `ldp_vc` sai com `validUntil` (padrão 2 anos); SD-JWT sai **sem `exp`** | Igual ao Sunbird para SD-JWT: validade em campo próprio |
+| E7 | Listar credenciais emitidas por aluno | ✅ `POST /credentials/search` | ❌ (só o *ledger*, para revogação) ❓ | Se precisarmos dessa tela, nossa aplicação registra as ofertas |
+| E8 | Revogação | ✅ (status list só após correção no backend) | 🟡 **testado** (1.0.0-rc.1): `ldp_vc` VCDM 2.0 revoga via `BitstringStatusList`; **SD-JWT não recebe status e não é revogável** ([teste](teste-revogacao/README.md)) | **Lacuna crítica confirmada**: nossa Credencial Acadêmica/Escolar é SD-JWT e precisa ser revogável |
+| E9 | Revogação automática por regra de negócio | 🟡 código nosso | 🟡 código nosso chamando a API de revogação | Igual nos dois |
+| E10–E12 | Lote, emissão automática, reemissão | 🟡 código nosso sobre a API | 🟡 código nosso gerando ofertas em lote; reemitir = revogar + nova oferta | "Batch issuance" do Certify não encontrado ❓ |
+| E13 | Ingestão de CSV | 🟡 código nosso | 🟡 plugin de dados CSV/PostgreSQL/API do Certify | O Certify **lê** os dados no resgate; o hub de dados alimenta a base e não precisa "empurrar" credenciais |
+| E14 | Regras antes de emitir | 🟡 código nosso | 🟡 código nosso (ou plugin de dados customizado em Java) | — |
+| E15 | Resgate com CPF + nascimento | 🟡 código nosso | 🟡 eSignet / OTP, ou plugin de autenticação | Mais robusto no Inji, mas exige subir eSignet |
+
+### Documento visual e validação
+
+| # | Funcionalidade | Sunbird RC (POC) | Inji | Observação |
+|---|---|---|---|---|
+| D1–D2 | Modelo e PDF gerados no emissor | ✅ Handlebars + wkhtmltopdf (com alterações no backend) | 🟡 modelo **SVG** (`renderMethod`); a carteira renderiza e baixa/imprime | Muda o modelo do diploma de HTML para SVG |
+| D3 | Pré-visualização | 🟡 código nosso | ✅ na carteira | — |
+| D4 | QR de validação impresso | 🟡 alteração no backend (link para página) | ✅ QR com a própria credencial (PixelPass / Claim 169 CWT, Certify 0.14) | Verificação **offline**, sem depender do emissor no ar |
+| D5 | Página pública de validação | 🟡 código nosso + proxy aberto | ✅ Inji Verify (escanear QR ou enviar PDF/imagem) | Ganho do Inji; fim do proxy que expunha a API |
+| D6 | Ver/baixar PDF | ✅ | ✅ na carteira (Web: imprimir/compartilhar) | — |
+
+### Carteira
+
+| # | Funcionalidade | Sunbird RC (POC) | Inji | Observação |
+|---|---|---|---|---|
+| W1 | Receber oferta por QR/link | 🟡 código nosso | 🟡 Mobile ❓; **Web: só authorization code** (sem pre-authorized code e sem oferta), com servidor de autorização externo; testado ✅ com servidor local | Inji Web exige login OAuth (Google ou outro provedor) |
+| W2 | Chave do titular e prova de posse | 🟡 Web Crypto, chave no `localStorage` | ✅ (Mobile em keystore do aparelho; `did:jwk`) | — |
+| W3 | Conferir credencial ao receber | 🟡 código nosso | ✅ | — |
+| W4 | Cartão com visual próprio (carteirinha, diploma) | 🟡 código nosso | 🟡 visual pelo modelo SVG; layout do app só com *fork* | Personalização do app exige mexer em React Native |
+| W5 | Situação (revogada/vencida) | 🟡 código nosso | ✅ Mobile 0.22 ("Credential Status"); Web: no roadmap | — |
+| W6 | Consentimento com escolha de campos | 🟡 código nosso | ✅ SD-JWT na Web 1.0.0-rc.1: só os campos pedidos são revelados (testado). **❌ ldp_vc VCDM 2.0 não é apresentável na Web** (erro no Mimoto); no caminho da Mobile (mesma biblioteca) ✅ | Ver conclusão item 7 |
+| W7 | Prova amarrada ao pedido | ✅ | ✅ | — |
+| W8 | Remover do aparelho | ✅ | ✅ | — |
+| W9 | Identidade do verificador | ❌ pedido não assinado | ✅ verificadores confiáveis (Mimoto) e `client_id` por DID | Ganho do Inji |
+| — | Backup, biometria, compartilhamento offline | ❌ | ✅ Mobile (backup Google, Face ID, QR offline) | Ganho do Inji |
+| — | Instalar sem build | ✅ PWA | ❌ Mobile exige build React Native (ou APK de demonstração); Web roda em Docker | Custo maior de setup |
+
+### Verificadores
+
+| # | Funcionalidade | Sunbird RC (POC) | Inji | Observação |
+|---|---|---|---|---|
+| V1 | Pedido OID4VP com QR e escolha de campos | 🟡 oid4vc-service + código nosso | ✅ Inji Verify / SDK React: cross-device e same-device, DCQL, `request_uri`. Testado com Inji Web (SD-JWT + KB-JWT) ✅ | `type_values` do DCQL em IRI expandido; `response_uri` precisa ser HTTPS com domínio; para ldp_vc, pedir sem `claims` (carteira e Inji Verify leem o `path` de formas diferentes) |
+| V2–V9 | Totem, regras de negócio, formulário preenchido, matrícula por transferência, modelos de pedido, registro sem dados pessoais | 🟡 código nosso | 🟡 código nosso usando o SDK/serviço do Inji Verify | O Inji Verify valida; regra de negócio continua nossa. O SDK é **só React 18** (nossas páginas são JS puro) |
+| — | Verificação de assinatura, validade e revogação | 🟡 oid4vc-service + consulta direta ao emissor | 🟡 **testado** (verify-service 1.0.0-rc.1, [teste](teste-verificacao/README.md)): `ldp_vc` válida/revogada/adulterada e SD-JWT válida/adulterada conferidas corretamente; **mas** campos `ldp_vc` sem definição no `@context` ficam fora da assinatura (nome e situação adulterados passaram; com `@context` próprio, detectado ✅) e SD-JWT não tem checagem de revogação | Exige `@context` próprio em toda credencial JSON-LD |
+| — | Verificação offline por BLE | ❌ | ❌ (roadmap do Verify) | — |
+
+### Transversais
+
+| # | Funcionalidade | Sunbird RC (POC) | Inji |
+|---|---|---|---|
+| T1 | Idiomas | 🟡 i18n nosso PT/EN | ✅ credenciais multilíngues; apps com i18n (português ❓) |
+| T2 | Celular | 🟡 túnel + proxy | 🟡 Mobile nativo; Certify/Verify/Mimoto precisam de URL HTTPS alcançável |
+| T3 | Autenticação | ❌ desligada | ✅ OAuth 2.0 / eSignet, DPoP |
+| — | Subir localmente | 4 imagens + Postgres + Vault | docker-compose do Certify (`docker-compose-injistack`), do Verify e do Web (Mimoto, Redis, Postgres); eSignet se usar authorization code |
+
+## 3. Conclusão preliminar
+
+**O Inji atende ao núcleo da POC** (emitir via OID4VCI, guardar na carteira, apresentar via OID4VP com revelação seletiva, verificar) e **cobre de fábrica partes que no Sunbird RC foram escritas do zero**: carteira (mobile e web), portal de verificação, validação por QR impresso sem depender do emissor, identidade do verificador e autenticação do titular.
+
+**Pontos que podem não atender e precisam ser provados primeiro na POC:**
+
+1. **Revogação de SD-JWT — confirmada como ausente** no teste de 01/12/2026 com o Certify 1.0.0-rc.1 ([teste-revogacao](teste-revogacao/README.md)): a configuração SD-JWT aceita `revocation`, mas a credencial sai sem status e sem `exp`, e não há o que revogar. `ldp_vc` VCDM 2.0 revogou corretamente pela status list. Opções: Credencial Acadêmica/Escolar em `ldp_vc` (perde a revelação seletiva), SD-JWT de validade curta com reemissão, ou implementar Token Status List num fork/plugin.
+2. **Registro do diploma/certificado sem carteira (E4) e listagem por aluno (E7)**: o Certify não é um registro. A aplicação precisa guardar o que emitiu.
+3. **PDF gerado no emissor (D2)**: muda para modelo SVG renderizado na carteira.
+4. **Personalização das telas da carteira**: exige *fork* do app.
+5. **Versões desencontradas**: Wallet 0.22 precisa do Certify 0.14 para alguns recursos; documentação e READMEs divergem sobre formatos e versão do OID4VCI.
+6. **Assinatura JSON-LD não cobre campos sem `@context` próprio** (teste de 01/12/2026, [teste-verificacao](teste-verificacao/README.md)): com só o contexto VCDM 2.0, Certify e Inji Verify ignoram em silêncio os campos próprios; trocar nome ou situação da matrícula não invalida a credencial. **Correção testada e confirmada**: com um `@context` próprio definindo cada campo, toda adulteração de nome, curso, situação ou tipo é detectada. Custos: publicar o contexto num domínio HTTPS e registrá-lo no Certify; e campos extras não definidos continuam ignorados, então o verificador deve ler só os campos definidos. A API antiga `POST /vc-verification` do Inji Verify recusa até credenciais válidas; usar a v2.
+7. **Inji Web não apresenta ldp_vc VCDM 2.0** (teste de 01/12/2026, [teste-apresentacao](teste-apresentacao/README.md)): a biblioteca OID4VP gera prova `DataIntegrityProof`, mas o Mimoto só sabe assinar JWS e falha. Não corrigido em nenhuma branch do Mimoto. Com o item 1, **nenhum formato tem as duas coisas na Inji Web**: ldp_vc VCDM 2.0 revoga mas não é apresentável; SD-JWT é apresentável com revelação seletiva mas não revoga. **Na Inji Mobile o problema não existe**: com a mesma biblioteca OID4VP da Mobile 1.0.0-rc.1, assinando como o app, a ldp_vc VCDM 2.0 foi apresentada ao Inji Verify (`SUCCESS`) e, depois de revogada, recusada (`REVOKED`) ([sim-mobile](teste-apresentacao/sim-mobile/README.md)). Teste por simulação: sem aparelho e sem APK rc.1 publicado. Logo, **ldp_vc VCDM 2.0 + Inji Mobile tem revogação e apresentação**, sem revelação seletiva. A Inji Web também exige login OAuth, emissor e verificador em HTTPS (regra fixa no código) e um servidor de autorização (sem pre-authorized code).
+
+**Testes feitos em 01/12/2026:** (a) oferta pre-authorized em SD-JWT e JSON-LD ✅; (b) revogação: JSON-LD ✅, SD-JWT ❌ ([teste-revogacao](teste-revogacao/README.md)); (c) verificação no Inji Verify (serviço), com os resultados acima ([teste-verificacao](teste-verificacao/README.md)); (d) apresentação OID4VP Inji Web → Inji Verify: SD-JWT com revelação seletiva ✅, ldp_vc VCDM 2.0 ❌ ([teste-apresentacao](teste-apresentacao/README.md)); (e) apresentação ldp_vc VCDM 2.0 pela biblioteca da Inji Mobile → Inji Verify: válida ✅, titular adulterado recusado ✅, revogada recusada ✅ ([sim-mobile](teste-apresentacao/sim-mobile/README.md)).
+
+**Próximos passos sugeridos:** decidir o formato da Credencial Acadêmica/Escolar diante dos itens 1 e 7 (hoje, ldp_vc VCDM 2.0 com carteira Mobile é o único caminho com revogação); confirmar em aparelho real quando houver APK 1.0.0-rc.1, o que exige emissor e verificador num domínio HTTPS público.
+
+## Fontes
+
+- [Inji Certify – features](https://docs.inji.io/inji-certify/overview/features)
+- [Inji Certify – README](https://github.com/inji/inji-certify)
+- [Inji Verify – overview](https://docs.inji.io/inji-verify/overview) · [README](https://github.com/inji/inji-verify) · [release 0.14.0](https://community.mosip.io/t/release-announcement-inji-verify-v0-14-0-is-here/2326)
+- [Inji Mobile Wallet 0.22.0](https://docs.inji.io/inji-wallet/inji-mobile/versions/version-0.22.0) · [anúncio](https://community.mosip.io/t/release-announcement-inji-mobile-wallet-v0-22-0/2602) · [README](https://github.com/inji/inji-wallet) · [Presentation During Issuance](https://docs.inji.io/inji-wallet/inji-mobile/overview/features/presentation-during-issuance-pdi)
+- [Inji Web Wallet – OID4VP](https://docs.inji.io/inji-wallet/inji-web/overview/features/verifiable-credential-presentation-openid4vp) · [release 0.15.0](https://community.mosip.io/t/release-announcement-inji-web-wallet-v0-15-0/2429) · [README](https://github.com/inji/inji-web)
+- [Mimoto – README](https://github.com/inji/mimoto)
+- [react-inji-verify-sdk (npm)](https://app.unpkg.com/@mosip/react-inji-verify-sdk@0.16.0/files/README.md)

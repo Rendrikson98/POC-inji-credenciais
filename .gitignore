@@ -1,0 +1,13 @@
+# repositórios do Inji clonados localmente (as alterações de config estão em config-inji-certify/)
+inji-certify/
+inji-verify/
+node_modules/
+target/
+# chaves de teste geradas localmente
+*.pem
+teste-apresentacao/sim-mobile/titular-chave.json
+teste-apresentacao/sim-mobile/credencial.json
+# saídas temporárias de execução
+*.log
+teste-apresentacao/pedido.json
+teste-apresentacao/url.txt

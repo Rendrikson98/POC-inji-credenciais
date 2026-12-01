@@ -1,0 +1,135 @@
+{
+  "ldp_vc válida": {
+    "http": 200,
+    "resultado": {
+      "allChecksSuccessful": true,
+      "schemaAndSignatureCheck": {
+        "valid": true,
+        "error": null
+      },
+      "expiryCheck": {
+        "valid": true
+      },
+      "statusCheck": [
+        {
+          "purpose": "revocation",
+          "valid": true,
+          "error": null
+        }
+      ],
+      "claims": {
+        "curso": "Engenharia de Software",
+        "situacaoMatricula": "ATIVA",
+        "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJuSVZkWDVtM0s4c0FPdDBBQ3oyT2ljUWpJRkk3ZUotSnJ3em9rRDdnZzJnIiwieSI6IkowUDNPVGxKUTAtRUNoc3g5RzhTdGhKSElkNHc4WjhJLUZYbWZHQlFDZGMiLCJjcnYiOiJQLTI1NiJ9#0",
+        "nomeCompleto": "Luana Teste"
+      }
+    }
+  },
+  "ldp_vc adulterada": {
+    "http": 200,
+    "resultado": {
+      "allChecksSuccessful": true,
+      "schemaAndSignatureCheck": {
+        "valid": true,
+        "error": null
+      },
+      "expiryCheck": {
+        "valid": true
+      },
+      "statusCheck": [
+        {
+          "purpose": "revocation",
+          "valid": true,
+          "error": null
+        }
+      ],
+      "claims": {
+        "curso": "Engenharia de Software",
+        "situacaoMatricula": "CONCLUIDA",
+        "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJuSVZkWDVtM0s4c0FPdDBBQ3oyT2ljUWpJRkk3ZUotSnJ3em9rRDdnZzJnIiwieSI6IkowUDNPVGxKUTAtRUNoc3g5RzhTdGhKSElkNHc4WjhJLUZYbWZHQlFDZGMiLCJjcnYiOiJQLTI1NiJ9#0",
+        "nomeCompleto": "Luana Teste"
+      }
+    }
+  },
+  "sd-jwt válida": {
+    "http": 200,
+    "resultado": {
+      "allChecksSuccessful": true,
+      "schemaAndSignatureCheck": {
+        "valid": true,
+        "error": null
+      },
+      "expiryCheck": {
+        "valid": true
+      },
+      "statusCheck": [],
+      "claims": {
+        "curso": "Engenharia de Software",
+        "vct": "CredencialAcademicaPOC",
+        "situacaoMatricula": "ATIVA",
+        "id": "https://mosip.io/credential/56b0495f-154f-4ae1-a4c7-aa9b3d170d97",
+        "nomeCompleto": "Luana Teste"
+      }
+    }
+  },
+  "sd-jwt revelação adulterada": {
+    "http": 200,
+    "resultado": {
+      "allChecksSuccessful": false,
+      "schemaAndSignatureCheck": {
+        "valid": false,
+        "error": {
+          "errorCode": "ERR_INVALID_DISCLOSURE",
+          "errorMessage": "Digest value of all disclosures must be present in the '_sd' claim of payload"
+        }
+      },
+      "expiryCheck": null,
+      "statusCheck": [],
+      "claims": {}
+    }
+  },
+  "sd-jwt sem revelações": {
+    "http": 200,
+    "resultado": {
+      "allChecksSuccessful": true,
+      "schemaAndSignatureCheck": {
+        "valid": true,
+        "error": null
+      },
+      "expiryCheck": {
+        "valid": true
+      },
+      "statusCheck": [],
+      "claims": {
+        "id": "https://mosip.io/credential/56b0495f-154f-4ae1-a4c7-aa9b3d170d97",
+        "vct": "CredencialAcademicaPOC"
+      }
+    }
+  },
+  "ldp_vc revogada": {
+    "http": 200,
+    "resultado": {
+      "allChecksSuccessful": false,
+      "schemaAndSignatureCheck": {
+        "valid": true,
+        "error": null
+      },
+      "expiryCheck": {
+        "valid": true
+      },
+      "statusCheck": [
+        {
+          "purpose": "revocation",
+          "valid": false,
+          "error": null
+        }
+      ],
+      "claims": {
+        "curso": "Engenharia de Software",
+        "situacaoMatricula": "ATIVA",
+        "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJuSVZkWDVtM0s4c0FPdDBBQ3oyT2ljUWpJRkk3ZUotSnJ3em9rRDdnZzJnIiwieSI6IkowUDNPVGxKUTAtRUNoc3g5RzhTdGhKSElkNHc4WjhJLUZYbWZHQlFDZGMiLCJjcnYiOiJQLTI1NiJ9#0",
+        "nomeCompleto": "Luana Teste"
+      }
+    }
+  }
+}

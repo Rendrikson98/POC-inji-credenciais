@@ -1,0 +1,13 @@
+{
+  "http": 200,
+  "corpo": {
+    "transactionId": "txn_b7dce286-f645-4a3b-9acc-022bd1d81c2e",
+    "vpResultStatus": "FAILED",
+    "vcResults": [
+      {
+        "vc": "{\"credentialSubject\":{\"curso\":\"Engenharia de Software\",\"situacaoMatricula\":\"ATIVA\",\"id\":\"did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6ImZVcjlrZFhxdkdwa3ByMWNFbl9uakRGSVBSa29FZklza2JxZUZBSXlMZkUiLCJ5IjoiTllQWG1fQUNKY2FYZFhqVGVQMDVNeVd6RXR5aEZjcVo1eFoyOFVFSHBTNCJ9#0\",\"nomeCompleto\":\"Maria Aluna da Silva\"},\"validUntil\":\"2028-11-30T23:31:59.126Z\",\"validFrom\":\"2026-12-01T23:31:59.126Z\",\"id\":\"https://mosip.io/credential/ae8ce7b8-b4e4-4c06-8dc8-a2f39b9517ad\",\"proof\":{\"proofValue\":\"z2XzfXsPgAFA1CeHeMkATgSY9tpd2ZgeAwSj5US94w2NXLbdFQ9w5PJb8QR7nJkqXhA9yehVy2Hh4faD7aSQ1aSKh\",\"created\":\"2026-12-01T23:31:59Z\",\"proofPurpose\":\"assertionMethod\",\"type\":\"DataIntegrityProof\",\"verificationMethod\":\"did:web:emissor.poc.test#cWIYfWUuTb9w64J0gtFJ7CVBSmpsH6FFWoYW7r5kHQg\",\"cryptosuite\":\"eddsa-rdfc-2022\"},\"type\":[\"VerifiableCredential\",\"CredencialAcademicaCtxPOC\"],\"@context\":[\"https://www.w3.org/ns/credentials/v2\",\"https://emissor.poc.test/contexts/aluno.json\"],\"issuer\":\"did:web:emissor.poc.test\",\"credentialStatus\":{\"statusPurpose\":\"revocation\",\"statusListIndex\":\"110904\",\"id\":\"https://emissor.poc.test/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf#110904\",\"type\":\"BitstringStatusListEntry\",\"statusListCredential\":\"https://emissor.poc.test/v1/certify/credentials/status-list/904d76f2-0eff-4cca-9a9e-1dcb41fbcdcf\"}}",
+        "verificationStatus": "REVOKED"
+      }
+    ]
+  }
+}
