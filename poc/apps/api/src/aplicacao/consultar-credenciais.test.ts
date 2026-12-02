@@ -9,7 +9,7 @@ const CPF = '52998224725';
 const emissao = (sobrescrever: Partial<Emissao> = {}): Emissao => ({
   id: 'e-1', tipo: 'escolar', matriculaId: 'm', numeroMatricula: 'M-1', cpf: CPF, situacao: 'ofertada',
   ofertaUri: 'openid-credential-offer://x', expiraEm: new Date('2026-12-03T12:00:00Z'), emitidaEm: AGORA,
-  recebidaEm: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {},
+  recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {},
   ...sobrescrever,
 });
 const RECEBIMENTO: Recebimento = {
@@ -27,6 +27,7 @@ function montar(e: Emissao | null, ledger: Recebimento | null | Error) {
   } as unknown as RepositorioCredenciais;
   const emissor: EmissorCredenciais = {
     criarOferta: async () => ({ ofertaUri: '' }),
+    revogar: async () => {},
     buscarRecebimento: async () => {
       chamadas.push('ledger');
       if (ledger instanceof Error) throw ledger;

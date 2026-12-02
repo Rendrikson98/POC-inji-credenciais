@@ -70,6 +70,8 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         situacao: 'ofertada',
         ofertaUri: n.ofertaUri,
         recebidaEm: null,
+        revogadaEm: null,
+        motivoRevogacao: null,
         credentialId: null,
         statusListUrl: null,
         statusListIndex: null,
@@ -147,6 +149,27 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         recebidaEm: new Date('2026-03-01T12:00:00Z'),
         statusListUrl: null,
         statusListIndex: null,
+      });
+    });
+
+    it('marcarRevogada só altera recebida e a lista traz data e motivo', async () => {
+      const e = await repo.registrar(nova(mat, em(3_600_000)));
+      const r = { revogadaEm: new Date('2026-03-02T09:00:00Z'), motivo: 'Transferência' };
+      expect(await repo.marcarRevogada(e.id, r)).toBe(false); // ofertada
+      await repo.marcarRecebida(e.id, {
+        credentialId: 'urn:uuid:rev', recebidaEm: new Date('2026-03-01T12:00:00Z'),
+        statusListUrl: null, statusListIndex: null, statusPurpose: null,
+      });
+      expect(await repo.marcarRevogada(e.id, r)).toBe(true);
+      expect(await repo.marcarRevogada(e.id, { ...r, motivo: 'outro' })).toBe(false); // já revogada
+      expect(await repo.obter(e.id)).toMatchObject({
+        situacao: 'revogada', revogadaEm: r.revogadaEm, motivoRevogacao: 'Transferência',
+      });
+      const exp = await repo.registrar(nova(mat, em(-1000)));
+      await repo.marcarExpirada(exp.id);
+      expect(await repo.marcarRevogada(exp.id, r)).toBe(false);
+      expect((await repo.listarPorCpf(mat.cpf)).find((x) => x.id === e.id)).toMatchObject({
+        revogadaEm: r.revogadaEm, motivoRevogacao: 'Transferência',
       });
     });
 

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { emitirCredencial, listarCredenciaisDoAluno, obterAluno } from '../../api/cliente';
+import { ConfirmarRevogacao } from './ConfirmarRevogacao';
 import { Erro } from './Erro';
 import { ROTULO_SITUACAO, cpfFormatado, dataBr, numeroBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
@@ -15,16 +16,18 @@ export function PaginaAluno() {
 
   const cliente = useQueryClient();
   const [painel, setPainel] = useState<string | null>(null);
+  const [revogando, setRevogando] = useState<string | null>(null);
   const credenciais = useQuery({ queryKey: ['credenciais', cpf], queryFn: () => listarCredenciaisDoAluno(cpf), retry: false });
   const emitir = useMutation({
     mutationFn: emitirCredencial,
     onSuccess: (e) => {
       void cliente.invalidateQueries({ queryKey: ['credenciais', cpf] });
       setPainel(e.id);
+      setRevogando(null);
     },
   });
   const itens = credenciais.data?.itens ?? [];
-  const vigente = (numero: string) => itens.some((e) => e.numeroMatricula === numero && e.situacao !== 'expirada');
+  const vigente = (numero: string) => itens.some((e) => e.numeroMatricula === numero && e.situacao !== 'expirada' && e.situacao !== 'revogada');
 
   return (
     <main className={estilos.pagina}>
@@ -74,7 +77,8 @@ export function PaginaAluno() {
               </section>
           ))}
           {credenciais.error && <Erro erro={credenciais.error} />}
-          {credenciais.data && <SecaoCredenciais itens={itens} aoVerOferta={setPainel} />}
+          {credenciais.data && <SecaoCredenciais itens={itens} aoVerOferta={(id) => { setRevogando(null); setPainel(id); }} aoRevogar={(id) => { setPainel(null); setRevogando(id); }} />}
+          {revogando && <ConfirmarRevogacao key={revogando} id={revogando} cpf={cpf} aoFechar={() => setRevogando(null)} />}
           {painel && <PainelOferta key={painel} id={painel} cpf={cpf} aoFechar={() => setPainel(null)} />}
         </>
       )}

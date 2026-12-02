@@ -125,6 +125,25 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
       expect(await consulta.detalhar('00000000000')).toBeNull();
     });
 
+    it('credencialEscolar: a mais recente da matrícula atual, ofertada vencida vira expirada, sem emissão é null', async () => {
+      const { rows } = await sql<{ id: string; cpf: string }>`
+        select m.id, m.cpf from matricula m where m.situacao = 'ativa' order by m.numero limit 2`.execute(bd);
+      const [a, b] = rows as [{ id: string; cpf: string }, { id: string; cpf: string }];
+      const nova = (mat: string, situacao: string, emitida: string, expira: string) => sql`
+        insert into credencial (id, matricula_id, tipo, situacao, oferta_uri, expira_em, emitida_em, dados)
+        values (gen_random_uuid(), ${mat}, 'escolar', ${situacao}, 'x', ${expira}::timestamptz, ${emitida}::timestamptz, '{}'::jsonb)`.execute(bd);
+      await nova(a.id, 'recebida', '2026-01-01T00:00:00Z', '2026-01-02T00:00:00Z');
+      await nova(a.id, 'revogada', '2026-02-01T00:00:00Z', '2026-02-02T00:00:00Z');
+      await nova(b.id, 'ofertada', '2026-01-01T00:00:00Z', '2026-01-02T00:00:00Z');
+      const pegar = async (cpf: string) => (await consulta.listar({ pagina: 1, tamanho: 10, cpfContem: cpf })).itens.find((x) => x.cpf === cpf)!;
+      expect((await pegar(a.cpf)).credencialEscolar).toBe('revogada');
+      expect((await pegar(b.cpf)).credencialEscolar).toBe('expirada');
+      const livre = (await consulta.listar({ pagina: 1, tamanho: 100 })).itens.find((x) => ![a.cpf, b.cpf].includes(x.cpf))!;
+      expect(livre.credencialEscolar).toBeNull();
+      const gravada = await sql<{ situacao: string }>`select situacao from credencial where matricula_id = ${b.id}`.execute(bd);
+      expect(gravada.rows[0]!.situacao).toBe('ofertada'); // a lista não grava
+    });
+
     it('volume: 20.000 alunos sintéticos, busca por nome abaixo de 500 ms', async () => {
       await sql`
         insert into aluno (cpf, nome, data_nascimento)

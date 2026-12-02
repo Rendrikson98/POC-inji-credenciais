@@ -179,3 +179,39 @@ describe('EmissorCertify.buscarRecebimento', () => {
     expect(await detalhe(new EmissorCertify(base, cinco.buscar).buscarRecebimento('e1'))).toBe('HTTP 500');
   });
 });
+
+describe('EmissorCertify.revogar', () => {
+  const ref = {
+    statusListUrl: 'https://emissor.poc.test/v1/certify/credentials/status-list/abc',
+    statusListIndex: 18926,
+    statusPurpose: 'revocation',
+  };
+
+  it('envia o id da lista (não a URL) e status true', async () => {
+    const { chamadas, buscar } = fake(() => json({ statusListCredentialUrl: 'abc', statusListIndex: 18926 }));
+    await new EmissorCertify(base, buscar).revogar(ref);
+    expect(chamadas).toHaveLength(1);
+    expect(`${chamadas[0]!.method} ${chamadas[0]!.caminho}`).toBe('POST /credentials/status');
+    expect(chamadas[0]!.corpo).toEqual({
+      credentialStatus: { statusPurpose: 'revocation', statusListIndex: 18926, statusListCredential: 'abc' },
+      status: true,
+    });
+  });
+
+  it('errors no corpo com HTTP 200 e HTTP 500 viram EmissorIndisponivel sem URL', async () => {
+    const erro = fake(() => json({ response: null, errors: [{ errorCode: 'status_list_not_found_for_the_given_id' }] }));
+    expect(await detalhe(new EmissorCertify(base, erro.buscar).revogar(ref))).toBe(
+      'recusado pelo emissor: status_list_not_found_for_the_given_id',
+    );
+    const cinco = fake(() => json({}, 500));
+    expect(await detalhe(new EmissorCertify(base, cinco.buscar).revogar(ref))).toBe('HTTP 500');
+  });
+
+  it('erro de rede não vaza URL', async () => {
+    const buscar = (async () => {
+      throw Object.assign(new TypeError('fetch failed http://user:senha@host:8190'), { cause: { code: 'ECONNREFUSED' } });
+    }) as unknown as typeof fetch;
+    const d = await detalhe(new EmissorCertify(base, buscar).revogar(ref));
+    for (const s of ['host', 'senha', '8190']) expect(d).not.toContain(s);
+  });
+});

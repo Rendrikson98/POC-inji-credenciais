@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AlunoResumo,
   Catalogo,
   DetalheAluno,
   EmissaoCredencial,
@@ -9,6 +10,7 @@ import {
   ListaEmissoes,
   ListaLotes,
   NovaEmissao,
+  PedidoRevogacao,
   PaginaAlunos,
   ResumoLote,
   ResumoZerar,
@@ -114,8 +116,9 @@ describe('contratos de alunos', () => {
           nome: 'Ana',
           dataNascimento: '2010-01-01',
           matriculaAtual: matricula,
+          credencialEscolar: 'recebida',
         },
-        { cpf: '55566677788', nome: 'Bruno', dataNascimento: '2011-02-02', matriculaAtual: null },
+        { cpf: '55566677788', nome: 'Bruno', dataNascimento: '2011-02-02', matriculaAtual: null, credencialEscolar: null },
       ],
       total: 2,
       pagina: 1,
@@ -156,10 +159,19 @@ describe('contratos de alunos', () => {
       emitidaEm: '2026-03-01T10:00:00.000Z',
       expiraEm: '2026-03-02T10:00:00.000Z',
       recebidaEm: null,
+      revogadaEm: null,
+      motivoRevogacao: null,
       ofertaUri: 'openid-credential-offer://?x=1',
     };
     expect(EmissaoCredencial.safeParse(e).success).toBe(true);
-    expect(EmissaoCredencial.safeParse({ ...e, situacao: 'revogada' }).success).toBe(false);
+    expect(EmissaoCredencial.safeParse({ ...e, situacao: 'revogada', revogadaEm: '2026-03-02T10:00:00.000Z', motivoRevogacao: 'x' }).success).toBe(true);
+    expect(EmissaoCredencial.safeParse({ ...e, situacao: 'cancelada' }).success).toBe(false);
+    expect(EmissaoCredencial.safeParse({ ...e, revogadaEm: undefined }).success).toBe(false);
+    expect(PedidoRevogacao.safeParse({ motivo: 'x' }).success).toBe(true);
+    expect(PedidoRevogacao.safeParse({ motivo: '' }).success).toBe(false);
+    expect(PedidoRevogacao.safeParse({ motivo: 'x'.repeat(501) }).success).toBe(false);
+    expect(AlunoResumo.safeParse({ cpf: 'c', nome: 'n', dataNascimento: 'd', matriculaAtual: null }).success).toBe(false);
+    expect(AlunoResumo.safeParse({ cpf: 'c', nome: 'n', dataNascimento: 'd', matriculaAtual: null, credencialEscolar: 'revogada' }).success).toBe(true);
     expect(EmissaoCredencial.safeParse({ ...e, id: 'x' }).success).toBe(false);
     expect(ListaEmissoes.safeParse({ itens: [e] }).success).toBe(true);
   });

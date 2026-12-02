@@ -89,11 +89,12 @@ API correspondente (a tela só consome estas rotas):
 | `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo, arquivo, conteudo }`, em que `tipo` aceita `matricula`, `frequencia`, `notas` ou `concluintes` |
 | `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
 | `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões, envios e credenciais registradas, sem mexer no catálogo nem no Certify |
-| `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente) |
+| `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente); cada item traz `credencialEscolar`, com a situação registrada da Credencial Escolar da matrícula atual |
 | `GET /alunos/:cpf` | detalhe do aluno, com todas as matrículas (da mais recente para a mais antiga), frequência, notas e conclusão; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
 | `POST /credenciais` | emite a Credencial Escolar de uma matrícula; corpo JSON `{ "tipo": "escolar", "matricula": "<número>" }`; 201 com a emissão e a oferta (`openid-credential-offer://…`), 404 se a matrícula não existe, 409 se ela não está ativa ou já tem credencial vigente, 502 se o Certify falhar |
-| `GET /credenciais/:id` | uma emissão, com a situação atualizada pelo ledger do Certify; 404 com "Emissão não encontrada." |
-| `GET /alunos/:cpf/credenciais` | as emissões do aluno; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
+| `GET /credenciais/:id` | uma emissão, com a situação atualizada pelo ledger do Certify, `revogadaEm` e `motivoRevogacao`; 404 com "Emissão não encontrada." |
+| `GET /alunos/:cpf/credenciais` | as emissões do aluno, com `revogadaEm` e `motivoRevogacao`; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
+| `POST /credenciais/:id/revogacao` | revoga uma Credencial Escolar recebida; corpo JSON `{ "motivo": "..." }`, com até 200 caracteres; 200 com a emissão revogada, 400 se o motivo estiver vazio ou longo, 404 se a emissão não existe, 409 se ela não foi recebida ou já foi revogada, 502 se o emissor estiver indisponível (nada é gravado, e pode repetir) |
 
 ## Módulo de credenciais
 
@@ -112,6 +113,22 @@ Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entr
 - Ao emitir, abre o painel de compartilhar, com o QR da oferta, o link (botão "Copiar link") e a validade da oferta, que é de 24 horas.
 - A situação é atualizada a cada 5 segundos até aparecer "Recebida pela carteira", com a data.
 - A seção "Credenciais" da página do aluno lista as emissões, com tipo, matrícula, situação, emitida em e recebida em.
+
+### Revogar a Credencial Escolar
+
+- Na página do aluno, uma credencial com situação "Recebida" mostra o botão "Revogar".
+- Ao clicar, informe o motivo (até 200 caracteres) e confirme.
+- A situação passa para "Revogada", com a data e o motivo. A matrícula ativa pode receber uma nova Credencial Escolar.
+- Não é possível desfazer a revogação pela tela.
+- Só credencial recebida pela carteira pode ser revogada. Oferta não resgatada não tem o que revogar.
+
+O Certify grava as revogações na lista de status publicada só em um job agendado. Na POC, `infra/certify/certify-poc.properties` roda esse job a cada 10 segundos (o padrão é 1 minuto). Assim, a carteira e o Verify veem a revogação em até cerca de 10 segundos.
+
+Depois de mudar esse arquivo, recrie só o Certify, nunca com `down -v`:
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --force-recreate --no-deps certify
+```
 
 ### Simular a carteira
 

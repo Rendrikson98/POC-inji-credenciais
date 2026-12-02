@@ -1,9 +1,10 @@
-import { EmissaoCredencial, ErroResposta, ListaEmissoes, NovaEmissao } from '@poc/contratos';
+import { EmissaoCredencial, ErroResposta, ListaEmissoes, NovaEmissao, PedidoRevogacao } from '@poc/contratos';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { listarEmissoesDoAluno, obterEmissao, type DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
 import { emitirCredencialEscolar } from '../../aplicacao/emitir-credencial.js';
+import { revogarCredencial } from '../../aplicacao/revogar-credencial.js';
 import type { Emissao } from '../../portas/repositorio-credenciais.js';
 
 const paraContrato = (e: Emissao): EmissaoCredencial => ({
@@ -14,6 +15,8 @@ const paraContrato = (e: Emissao): EmissaoCredencial => ({
   emitidaEm: e.emitidaEm.toISOString(),
   expiraEm: e.expiraEm.toISOString(),
   recebidaEm: e.recebidaEm?.toISOString() ?? null,
+  revogadaEm: e.revogadaEm?.toISOString() ?? null,
+  motivoRevogacao: e.motivoRevogacao,
   ofertaUri: e.situacao === 'ofertada' ? e.ofertaUri : null,
 });
 
@@ -46,6 +49,25 @@ export async function rotasCredenciais(app: FastifyInstance, deps: DepsConsulta)
     async (req, reply) => {
       const e = await obterEmissao(deps, req.params.id);
       return e ? paraContrato(e) : reply.code(404).send({ erro: 'Emissão não encontrada.' });
+    },
+  );
+  a.post(
+    '/credenciais/:id/revogacao',
+    {
+      schema: {
+        params: z.object({ id: z.string().uuid() }),
+        body: PedidoRevogacao,
+        response: { 200: EmissaoCredencial, 400: ErroResposta, 404: ErroResposta, 409: ErroResposta, 502: ErroResposta },
+      },
+    },
+    async (req, reply) => {
+      const r = await revogarCredencial(deps)(req.params.id, req.body.motivo);
+      if (r.tipo === 'motivo-invalido')
+        return reply.code(400).send({ erro: 'Informe o motivo da revogação (até 200 caracteres).' });
+      if (r.tipo === 'inexistente') return reply.code(404).send({ erro: 'Emissão não encontrada.' });
+      if (r.tipo === 'recusada') return reply.code(409).send({ erro: r.mensagem });
+      if (r.tipo === 'emissor-indisponivel') return reply.code(502).send({ erro: 'Emissor indisponível.' });
+      return paraContrato(r.emissao);
     },
   );
   a.get(

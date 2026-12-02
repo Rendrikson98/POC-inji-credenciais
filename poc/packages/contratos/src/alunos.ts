@@ -1,3 +1,4 @@
+import { SituacaoEmissao } from './credenciais.js';
 import { z } from 'zod';
 
 export const SituacaoMatricula = z.enum(['ativa', 'transferida', 'cancelada', 'concluida']);
@@ -28,6 +29,7 @@ export const AlunoResumo = z.object({
   nome: z.string(),
   dataNascimento: z.string(),
   matriculaAtual: MatriculaAtual.nullable(),
+  credencialEscolar: SituacaoEmissao.nullable(),
 });
 export type AlunoResumo = z.infer<typeof AlunoResumo>;
 

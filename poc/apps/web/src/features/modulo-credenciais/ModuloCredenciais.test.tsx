@@ -1,3 +1,4 @@
+import type { AlunoResumo } from '@poc/contratos';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PaginaAluno } from './PaginaAluno';
 import { PaginaModuloCredenciais } from './PaginaModuloCredenciais';
 
-const matricula = { numero: 'M1', escola: 'AL-MCZ-01', escolaNome: 'Escola Jaraguá', turma: 'EF6A-M', turmaNome: '6º ano A', anoLetivo: 2025, situacao: 'concluida' };
-const aluno = (n: number) => ({ cpf: `1112223${String(n).padStart(4, '0')}`.slice(0, 11), nome: `Aluno ${n}`, dataNascimento: '2010-03-09', matriculaAtual: matricula });
+const matricula = { numero: 'M1', escola: 'AL-MCZ-01', escolaNome: 'Escola Jaraguá', turma: 'EF6A-M', turmaNome: '6º ano A', anoLetivo: 2025, situacao: 'concluida' as const };
+const aluno = (n: number): AlunoResumo => ({ cpf: `1112223${String(n).padStart(4, '0')}`.slice(0, 11), nome: `Aluno ${n}`, dataNascimento: '2010-03-09', matriculaAtual: matricula, credencialEscolar: null });
 const pagina = (total: number, numero = 1, itens = [aluno(1), aluno(2)]) => ({ itens, total, pagina: numero, tamanho: 50 });
 
 const catalogo = {
@@ -58,6 +59,17 @@ function renderizar(inicial = '/modulo-credenciais') {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('coluna Credencial', () => {
+  it('mostra o rótulo da emissão ou —', async () => {
+    simular(() => Response.json(pagina(2, 1, [{ ...aluno(1), credencialEscolar: 'revogada' }, aluno(2)])));
+    renderizar();
+    const linhas = await screen.findAllByRole('row');
+    expect(screen.getByRole('columnheader', { name: 'Credencial' })).toBeInTheDocument();
+    expect(within(linhas[1]!).getAllByRole('cell').at(-1)).toHaveTextContent('Revogada');
+    expect(within(linhas[2]!).getAllByRole('cell').at(-1)).toHaveTextContent('—');
+  });
+});
 
 describe('aba Alunos', () => {
   it('lista inicial com total, página 1 de 11 e colunas formatadas', async () => {

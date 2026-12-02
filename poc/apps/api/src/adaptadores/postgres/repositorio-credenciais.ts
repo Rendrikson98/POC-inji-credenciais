@@ -19,6 +19,8 @@ interface Linha {
   expira_em: Date;
   emitida_em: Date;
   recebida_em: Date | null;
+  revogada_em: Date | null;
+  motivo_revogacao: string | null;
   credential_id: string | null;
   status_list_url: string | null;
   status_list_index: number | null;
@@ -37,6 +39,8 @@ const paraEmissao = (l: Linha): Emissao => ({
   expiraEm: l.expira_em,
   emitidaEm: l.emitida_em,
   recebidaEm: l.recebida_em,
+  revogadaEm: l.revogada_em,
+  motivoRevogacao: l.motivo_revogacao,
   credentialId: l.credential_id,
   statusListUrl: l.status_list_url,
   statusListIndex: l.status_list_index,
@@ -99,5 +103,13 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
 
   async marcarExpirada(id: string): Promise<void> {
     await sql`update credencial set situacao = 'expirada' where id = ${id}`.execute(this.bd);
+  }
+
+  async marcarRevogada(id: string, r: { revogadaEm: Date; motivo: string }): Promise<boolean> {
+    const { rows } = await sql`
+      update credencial set situacao = 'revogada', revogada_em = ${r.revogadaEm},
+        motivo_revogacao = ${r.motivo}
+      where id = ${id} and situacao = 'recebida' returning id`.execute(this.bd);
+    return rows.length > 0;
   }
 }

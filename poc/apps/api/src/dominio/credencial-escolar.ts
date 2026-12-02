@@ -109,7 +109,7 @@ export function podeEmitirEscolar(situacao: Situacao, temVigente: boolean): stri
   return null;
 }
 
-export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada';
+export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada';
 
 export function situacaoAtual(e: { situacao: SituacaoEmissao; expiraEm: Date }, agora: Date): SituacaoEmissao {
   return e.situacao === 'ofertada' && e.expiraEm < agora ? 'expirada' : e.situacao;

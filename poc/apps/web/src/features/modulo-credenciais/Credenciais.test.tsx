@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,7 @@ const ID = '3f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11';
 const URI = 'openid-credential-offer://x?y=1';
 const emissao = (situacao: string, extra = {}) => ({
   id: ID, tipo: 'escolar', numeroMatricula: 'M0', situacao,
-  emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, ofertaUri: URI, ...extra,
+  emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, revogadaEm: null, motivoRevogacao: null, ofertaUri: URI, ...extra,
 });
 
 type Rotas = Record<string, () => Response>;
@@ -136,5 +136,74 @@ describe('credenciais do aluno', () => {
     renderizar();
     await u.click(await screen.findByRole('button', { name: 'Emitir Credencial Escolar' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Emissor indisponível.');
+  });
+
+  describe('revogação', () => {
+    const REV = `POST /api/credenciais/${ID}/revogacao`;
+    const revogada = emissao('revogada', { recebidaEm: '2026-01-01T10:05:00Z', revogadaEm: '2026-01-02T09:30:00Z', motivoRevogacao: 'Emitida por engano' });
+
+    it('Revogar só aparece em recebida', async () => {
+      simular(comDetalhe(lista(emissao('ofertada'))));
+      renderizar();
+      await screen.findByText('Aguardando a carteira');
+      expect(screen.queryByRole('button', { name: 'Revogar' })).not.toBeInTheDocument();
+    });
+
+    it('cancelar fecha sem chamar a api', async () => {
+      const f = simular(comDetalhe(lista(emissao('recebida'))));
+      const u = userEvent.setup();
+      renderizar();
+      await u.click(await screen.findByRole('button', { name: 'Revogar' }));
+      expect(screen.getByRole('region', { name: 'Revogar credencial' })).toBeInTheDocument();
+      await u.click(screen.getByRole('button', { name: 'Cancelar' }));
+      expect(screen.queryByRole('region', { name: 'Revogar credencial' })).not.toBeInTheDocument();
+      expect(f.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(false);
+    });
+
+    it('confirmar desabilitado com motivo vazio', async () => {
+      simular(comDetalhe(lista(emissao('recebida'))));
+      const u = userEvent.setup();
+      renderizar();
+      await u.click(await screen.findByRole('button', { name: 'Revogar' }));
+      const painel = within(screen.getByRole('region', { name: 'Revogar credencial' }));
+      expect(painel.getByRole('button', { name: 'Revogar' })).toBeDisabled();
+      await u.type(painel.getByLabelText('Motivo'), '   ');
+      expect(painel.getByRole('button', { name: 'Revogar' })).toBeDisabled();
+    });
+
+    it('confirmar envia o motivo, mostra Revogada com data e motivo e libera emitir', async () => {
+      let feita = false;
+      const f = simular(comDetalhe({
+        'GET /api/alunos/11122233344/credenciais': () => Response.json({ itens: [feita ? revogada : emissao('recebida', { recebidaEm: '2026-01-01T10:05:00Z' })] }),
+        [REV]: () => { feita = true; return Response.json(revogada); },
+      }));
+      const u = userEvent.setup();
+      renderizar();
+      expect(screen.queryByRole('button', { name: 'Emitir Credencial Escolar' })).not.toBeInTheDocument();
+      await u.click(await screen.findByRole('button', { name: 'Revogar' }));
+      const painel = within(screen.getByRole('region', { name: 'Revogar credencial' }));
+      await u.type(painel.getByLabelText('Motivo'), 'Emitida por engano');
+      await u.click(painel.getByRole('button', { name: 'Revogar' }));
+      expect(await screen.findByText('Revogada')).toBeInTheDocument();
+      expect(screen.getByText(/em 02\/01\/2026 \d{2}:\d{2} · Emitida por engano/)).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Revogar credencial' })).not.toBeInTheDocument();
+      const post = f.mock.calls.find(([, i]) => i?.method === 'POST')!;
+      expect(JSON.parse(post[1]!.body as string)).toEqual({ motivo: 'Emitida por engano' });
+      expect(screen.getByRole('button', { name: 'Emitir Credencial Escolar' })).toBeInTheDocument();
+    });
+
+    it('409 mostra a mensagem e mantém a confirmação aberta', async () => {
+      simular(comDetalhe({
+        ...lista(emissao('recebida')),
+        [REV]: () => Response.json({ erro: 'Credencial já revogada.' }, { status: 409 }),
+      }));
+      const u = userEvent.setup();
+      renderizar();
+      await u.click(await screen.findByRole('button', { name: 'Revogar' }));
+      await u.type(screen.getByLabelText('Motivo'), 'x');
+      await u.click(within(screen.getByRole('region', { name: 'Revogar credencial' })).getByRole('button', { name: 'Revogar' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Credencial já revogada.');
+      expect(screen.getByRole('region', { name: 'Revogar credencial' })).toBeInTheDocument();
+    });
   });
 });

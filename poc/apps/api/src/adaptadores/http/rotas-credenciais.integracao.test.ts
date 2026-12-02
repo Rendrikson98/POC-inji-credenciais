@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { request } from 'node:https';
 import { sql } from 'kysely';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -45,6 +46,14 @@ const verificar = async (vc: unknown) => {
     body: JSON.stringify({ verifiableCredential: JSON.stringify(vc), includeClaims: true }),
   });
   return (await r.json()) as { allChecksSuccessful?: boolean };
+};
+
+/** Bit `indice` da status list publicada (multibase `u` + base64url de um GZIP; bit mais significativo primeiro). */
+const bitDaLista = async (idLista: string, indice: number) => {
+  const r = await fetch(`${certify}/credentials/status-list/${idLista}`);
+  const lista = (await r.json()) as { credentialSubject: { encodedList: string } };
+  const bytes = gunzipSync(Buffer.from(lista.credentialSubject.encodedList.slice(1), 'base64url'));
+  return (bytes[Math.floor(indice / 8)]! >> (7 - (indice % 8))) & 1;
 };
 
 describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('emissão da Credencial Escolar (ponta a ponta)', () => {
@@ -132,8 +141,27 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('emissão da Credencia
     expect(segunda.statusCode).toBe(409);
     expect(segunda.json().erro).toBe('A matrícula já tem uma Credencial Escolar vigente.');
 
+    // Revogação: pedido ao Certify, status list atualizada pelo job (a cada 10 s), Verify recusa.
+    const estado = credencial.credentialStatus as { statusListCredential: string; statusListIndex: string | number };
+    const idLista = estado.statusListCredential.split('/').pop()!;
+    const indice = Number(estado.statusListIndex);
+    expect(await bitDaLista(idLista, indice)).toBe(0);
+    const revogada = await app.inject({ method: 'POST', url: `/credenciais/${id}/revogacao`, payload: { motivo: 'Teste de revogação' } });
+    expect(revogada.statusCode).toBe(200);
+    expect(revogada.json()).toMatchObject({ situacao: 'revogada', motivoRevogacao: 'Teste de revogação' });
+    expect(revogada.json().revogadaEm).toBeTruthy();
+    const limite = Date.now() + 30_000;
+    while ((await bitDaLista(idLista, indice)) !== 1 && Date.now() < limite) await new Promise((r) => setTimeout(r, 1000));
+    expect(await bitDaLista(idLista, indice)).toBe(1);
+    expect((await verificar(credencial)).allChecksSuccessful).toBe(false);
+
+    const denovo = await app.inject({ method: 'POST', url: `/credenciais/${id}/revogacao`, payload: { motivo: 'Outra vez' } });
+    expect([denovo.statusCode, denovo.json().erro]).toEqual([409, 'A credencial já está revogada.']);
+    const nova = await app.inject({ method: 'POST', url: '/credenciais', payload: { tipo: 'escolar', matricula: numero } });
+    expect(nova.statusCode).toBe(201);
+
     expect(await postNoGateway('/v1/certify/pre-authorized-data')).toBe(403);
 
-    expect((await repoMatriculas.zerar()).credenciais).toBe(1);
+    expect((await repoMatriculas.zerar()).credenciais).toBe(2);
   }, 120_000);
 });

@@ -3,6 +3,7 @@ import { SituacaoMatricula } from '@poc/contratos';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { listarAlunos, obterCatalogo } from '../../api/cliente';
 import { Erro } from './Erro';
+import { ROTULO_EMISSAO } from './SecaoCredenciais';
 import { ROTULO_SITUACAO, cpfFormatado, dataBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
 
@@ -95,7 +96,7 @@ export function AbaAlunos() {
           <div className={estilos.rolagem}>
           <table className={estilos.tabela}>
             <thead>
-              <tr><th>CPF</th><th>Nome</th><th>Nascimento</th><th>Escola</th><th>Turma</th><th>Ano</th><th>Situação</th></tr>
+              <tr><th>CPF</th><th>Nome</th><th>Nascimento</th><th>Escola</th><th>Turma</th><th>Ano</th><th>Situação</th><th>Credencial</th></tr>
             </thead>
             <tbody>
               {dados.itens.map((a) => (
@@ -107,6 +108,7 @@ export function AbaAlunos() {
                   <td>{a.matriculaAtual?.turmaNome ?? '—'}</td>
                   <td>{a.matriculaAtual?.anoLetivo ?? '—'}</td>
                   <td>{a.matriculaAtual ? ROTULO_SITUACAO[a.matriculaAtual.situacao] : '—'}</td>
+                  <td>{a.credencialEscolar ? ROTULO_EMISSAO[a.credencialEscolar] : '—'}</td>
                 </tr>
               ))}
             </tbody>

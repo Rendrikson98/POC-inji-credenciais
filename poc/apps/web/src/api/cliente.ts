@@ -87,3 +87,5 @@ export const emitirCredencial = (matricula: string) =>
 export const obterEmissao = (id: string) => requisitar(`/credenciais/${encodeURIComponent(id)}`, undefined, EmissaoCredencial);
 export const listarCredenciaisDoAluno = (cpf: string) =>
   requisitar(`/alunos/${encodeURIComponent(cpf)}/credenciais`, undefined, ListaEmissoes);
+export const revogarCredencial = (id: string, motivo: string) =>
+  requisitar(`/credenciais/${encodeURIComponent(id)}/revogacao`, post({ motivo }), EmissaoCredencial);

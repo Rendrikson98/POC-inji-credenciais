@@ -6,9 +6,10 @@ export const ROTULO_EMISSAO: Record<EmissaoCredencial['situacao'], string> = {
   ofertada: 'Aguardando a carteira',
   recebida: 'Recebida',
   expirada: 'Oferta expirada',
+  revogada: 'Revogada',
 };
 
-export function SecaoCredenciais({ itens, aoVerOferta }: { itens: EmissaoCredencial[]; aoVerOferta: (id: string) => void }) {
+export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar }: { itens: EmissaoCredencial[]; aoVerOferta: (id: string) => void; aoRevogar: (id: string) => void }) {
   return (
     <section aria-labelledby="titulo-credenciais">
       <h2 id="titulo-credenciais">Credenciais</h2>
@@ -25,10 +26,16 @@ export function SecaoCredenciais({ itens, aoVerOferta }: { itens: EmissaoCredenc
                 <tr key={e.id}>
                   <td>Credencial Escolar</td>
                   <td>{e.numeroMatricula}</td>
-                  <td>{ROTULO_EMISSAO[e.situacao]}</td>
+                  <td>
+                    <span>{ROTULO_EMISSAO[e.situacao]}</span>
+                    {e.situacao === 'revogada' && e.revogadaEm && <small> em {dataHoraBr(e.revogadaEm)} · {e.motivoRevogacao}</small>}
+                  </td>
                   <td>{dataHoraBr(e.emitidaEm)}</td>
                   <td>{e.recebidaEm ? dataHoraBr(e.recebidaEm) : '—'}</td>
-                  <td>{e.situacao === 'ofertada' && <button onClick={() => aoVerOferta(e.id)}>Ver oferta</button>}</td>
+                  <td>
+                    {e.situacao === 'ofertada' && <button onClick={() => aoVerOferta(e.id)}>Ver oferta</button>}
+                    {e.situacao === 'recebida' && <button onClick={() => aoRevogar(e.id)}>Revogar</button>}
+                  </td>
                 </tr>
               ))}
             </tbody>

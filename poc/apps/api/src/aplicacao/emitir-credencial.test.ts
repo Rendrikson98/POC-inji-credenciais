@@ -44,6 +44,7 @@ function montar(opcoes: { matricula?: MatriculaParaEmissao | null; vigente?: boo
       return { ofertaUri: 'openid-credential-offer://?x=1' };
     },
     buscarRecebimento: async () => null,
+    revogar: async () => {},
   };
   const consulta: ConsultaAlunos = { listar: async () => ({ itens: [], total: 0 }), detalhar: async () => ALUNO };
   const emitir = emitirCredencialEscolar({ repo, consulta, emissor, agora: () => AGORA });

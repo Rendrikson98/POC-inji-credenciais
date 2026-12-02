@@ -1,4 +1,5 @@
 import { sql, type Kysely, type RawBuilder } from 'kysely';
+import { situacaoAtual } from '../../dominio/credencial-escolar.js';
 import type { Situacao } from '../../dominio/matricula.js';
 import type {
   AlunoDetalhado,
@@ -7,6 +8,7 @@ import type {
   FiltroAlunos,
   HistoricoMatricula,
 } from '../../portas/consulta-alunos.js';
+import type { SituacaoEmissao } from '../../portas/repositorio-credenciais.js';
 
 const escaparLike = (t: string) => t.replace(/[\\%_]/g, '\\$&');
 
@@ -19,11 +21,16 @@ interface LinhaLista {
   turma: string | null;
   ano_letivo: number | null;
   situacao: Situacao | null;
+  cred_situacao: SituacaoEmissao | null;
+  cred_expira_em: Date | null;
   total: string; // count(*) é bigint: o pg devolve texto
 }
 
 export class ConsultaAlunosPostgres implements ConsultaAlunos {
-  constructor(private readonly bd: Kysely<unknown>) {}
+  constructor(
+    private readonly bd: Kysely<unknown>,
+    private readonly agora: () => Date = () => new Date(),
+  ) {}
 
   async listar(f: FiltroAlunos): Promise<{ itens: AlunoResumo[]; total: number }> {
     const condicoes: RawBuilder<unknown>[] = [];
@@ -38,12 +45,18 @@ export class ConsultaAlunosPostgres implements ConsultaAlunos {
     const onde = condicoes.length ? sql`where ${sql.join(condicoes, sql` and `)}` : sql``;
     const base = sql`
       select a.cpf, a.nome, to_char(a.data_nascimento, 'YYYY-MM-DD') as data_nascimento,
-             m.numero, m.escola, m.turma, m.ano_letivo, m.situacao
+             m.numero, m.escola, m.turma, m.ano_letivo, m.situacao,
+             c.situacao as cred_situacao, c.expira_em as cred_expira_em
       from aluno a
       left join lateral (
         select * from matricula m where m.cpf = a.cpf
         order by m.ano_letivo desc, m.criada_em desc limit 1
       ) m on true
+      left join lateral (
+        select c.situacao, c.expira_em from credencial c
+        where c.matricula_id = m.id and c.tipo = 'escolar'
+        order by c.emitida_em desc limit 1
+      ) c on true
       ${onde}`;
     const { rows } = await sql<LinhaLista>`
       with base as (${base})
@@ -59,6 +72,7 @@ export class ConsultaAlunosPostgres implements ConsultaAlunos {
       );
       total = Number(r.rows[0]!.n);
     }
+    const agora = this.agora();
     return {
       total,
       itens: rows.map((r) => ({
@@ -73,6 +87,9 @@ export class ConsultaAlunosPostgres implements ConsultaAlunos {
               anoLetivo: r.ano_letivo!,
               situacao: r.situacao!,
             }
+          : null,
+        credencialEscolar: r.cred_situacao
+          ? situacaoAtual({ situacao: r.cred_situacao, expiraEm: r.cred_expira_em! }, agora)
           : null,
       })),
     };

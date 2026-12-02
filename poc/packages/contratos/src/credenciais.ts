@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const TipoCredencial = z.enum(['escolar']);
 export type TipoCredencial = z.infer<typeof TipoCredencial>;
 
-export const SituacaoEmissao = z.enum(['ofertada', 'recebida', 'expirada']);
+export const SituacaoEmissao = z.enum(['ofertada', 'recebida', 'expirada', 'revogada']);
 export type SituacaoEmissao = z.infer<typeof SituacaoEmissao>;
 
 export const NovaEmissao = z.object({
@@ -20,9 +20,14 @@ export const EmissaoCredencial = z.object({
   emitidaEm: z.string(),
   expiraEm: z.string(),
   recebidaEm: z.string().nullable(),
+  revogadaEm: z.string().nullable(),
+  motivoRevogacao: z.string().nullable(),
   ofertaUri: z.string().nullable(),
 });
 export type EmissaoCredencial = z.infer<typeof EmissaoCredencial>;
 
 export const ListaEmissoes = z.object({ itens: z.array(EmissaoCredencial) });
 export type ListaEmissoes = z.infer<typeof ListaEmissoes>;
+
+export const PedidoRevogacao = z.object({ motivo: z.string().min(1).max(500) });
+export type PedidoRevogacao = z.infer<typeof PedidoRevogacao>;

@@ -1,4 +1,5 @@
 import type { Situacao } from '../dominio/matricula.js';
+import type { SituacaoEmissao } from './repositorio-credenciais.js';
 
 export type { Situacao };
 
@@ -29,6 +30,7 @@ export interface AlunoResumo {
   nome: string;
   dataNascimento: string; // yyyy-mm-dd
   matriculaAtual: MatriculaResumo | null;
+  credencialEscolar: SituacaoEmissao | null;
 }
 
 export interface HistoricoMatricula extends MatriculaResumo {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados } from './cliente';
+import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados } from './cliente';
 
 function mockFetch(impl: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(impl));
@@ -102,7 +102,7 @@ describe('alunos', () => {
 describe('credenciais', () => {
   const emissao = {
     id: '3f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11', tipo: 'escolar', numeroMatricula: 'M1', situacao: 'ofertada',
-    emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, ofertaUri: 'openid-credential-offer://x',
+    emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, revogadaEm: null, motivoRevogacao: null, ofertaUri: 'openid-credential-offer://x',
   };
 
   it('emitirCredencial faz POST com tipo e matrícula', async () => {
@@ -112,6 +112,17 @@ describe('credenciais', () => {
     const [url, init] = f.mock.calls[0]!;
     expect(url).toBe('/api/credenciais');
     expect(JSON.parse(init!.body as string)).toEqual({ tipo: 'escolar', matricula: 'M1' });
+  });
+
+  it('revogarCredencial faz POST do motivo; 409 vira ErroDaApi', async () => {
+    const f = vi.fn<typeof fetch>(async () => Response.json({ ...emissao, situacao: 'revogada', revogadaEm: '2026-01-02T10:00:00Z', motivoRevogacao: 'Erro' }));
+    vi.stubGlobal('fetch', f);
+    await expect(revogarCredencial(emissao.id, 'Erro')).resolves.toMatchObject({ situacao: 'revogada' });
+    const [url, init] = f.mock.calls[0]!;
+    expect(url).toBe(`/api/credenciais/${emissao.id}/revogacao`);
+    expect(JSON.parse(init!.body as string)).toEqual({ motivo: 'Erro' });
+    mockFetch(async () => Response.json({ erro: 'Já revogada.' }, { status: 409 }));
+    await expect(revogarCredencial(emissao.id, 'x')).rejects.toMatchObject({ name: 'ErroDaApi', message: 'Já revogada.' });
   });
 
   it('obterEmissao e listarCredenciaisDoAluno chamam as rotas certas', async () => {

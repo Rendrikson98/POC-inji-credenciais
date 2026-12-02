@@ -1,7 +1,7 @@
 import type { Situacao } from '../dominio/matricula.js';
 
 export type TipoCredencial = 'escolar';
-export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada';
+export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada';
 
 export interface Emissao {
   id: string;
@@ -14,6 +14,8 @@ export interface Emissao {
   expiraEm: Date;
   emitidaEm: Date;
   recebidaEm: Date | null;
+  revogadaEm: Date | null;
+  motivoRevogacao: string | null;
   credentialId: string | null;
   statusListUrl: string | null;
   statusListIndex: number | null;
@@ -59,4 +61,6 @@ export interface RepositorioCredenciais {
   vigenteDaMatricula(matriculaId: string, tipo: TipoCredencial, agora: Date): Promise<boolean>;
   marcarRecebida(id: string, recebimento: Recebimento): Promise<void>;
   marcarExpirada(id: string): Promise<void>;
+  /** Só altera emissão 'recebida'; false se outra situação (ex.: já revogada). */
+  marcarRevogada(id: string, r: { revogadaEm: Date; motivo: string }): Promise<boolean>;
 }

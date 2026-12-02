@@ -65,6 +65,18 @@ export class EmissorCertify implements EmissorCredenciais {
     };
   }
 
+  async revogar(ref: { statusListUrl: string; statusListIndex: number; statusPurpose: string }): Promise<void> {
+    // O Certify espera o id da lista, não a URL.
+    await this.chamar('POST', '/credentials/status', {
+      credentialStatus: {
+        statusPurpose: ref.statusPurpose,
+        statusListIndex: ref.statusListIndex,
+        statusListCredential: ref.statusListUrl.split('/').pop(),
+      },
+      status: true,
+    });
+  }
+
   private garantirConfiguracao(): Promise<void> {
     this.configuracao ??= this.sincronizar().catch((erro: unknown) => {
       this.configuracao = null;

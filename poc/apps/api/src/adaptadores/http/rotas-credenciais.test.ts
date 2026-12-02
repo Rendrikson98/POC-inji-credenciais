@@ -25,23 +25,25 @@ const ID = '11111111-1111-4111-8111-111111111111';
 const EMISSAO: Emissao = {
   id: ID, tipo: 'escolar', matriculaId: 'mat-1', numeroMatricula: 'M-1', cpf: CPF, situacao: 'ofertada',
   ofertaUri: 'openid-credential-offer://?x=1', expiraEm: new Date('2026-12-03T12:00:00Z'), emitidaEm: AGORA,
-  recebidaEm: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {},
+  recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {},
 };
 
-function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolean; emissor?: Partial<EmissorCredenciais> } = {}) {
+function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolean; marcar?: boolean; emissao?: Partial<Emissao>; emissor?: Partial<EmissorCredenciais> } = {}) {
   const { matricula = MATRICULA, vigente = false } = o;
   const repo = {
     matriculaPorNumero: async () => matricula,
     vigenteDaMatricula: async () => vigente,
     registrar: async (n: { id: string }) => ({ ...EMISSAO, id: n.id }),
-    obter: async (id: string) => (id === ID ? EMISSAO : null),
+    obter: async (id: string) => (id === ID ? { ...EMISSAO, ...o.emissao } : null),
     listarPorCpf: async () => [EMISSAO],
     marcarRecebida: async () => {},
     marcarExpirada: async () => {},
+    marcarRevogada: async () => o.marcar ?? true,
   } as unknown as RepositorioCredenciais;
   const emissor: EmissorCredenciais = {
     criarOferta: async () => ({ ofertaUri: EMISSAO.ofertaUri }),
     buscarRecebimento: async () => null,
+    revogar: async () => {},
     ...o.emissor,
   };
   const consultaAlunos: ConsultaAlunos = {
@@ -127,5 +129,50 @@ describe('rotas de credenciais', () => {
       url: `/credenciais/${ID}`,
     });
     expect(res.json()).toMatchObject({ situacao: 'recebida', ofertaUri: null });
+  });
+
+  describe('POST /credenciais/:id/revogacao', () => {
+    const REC = { situacao: 'recebida' as const, recebidaEm: AGORA, statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation' };
+    const revogar = (app: ReturnType<typeof servidor>, payload: object = { motivo: ' Transferido ' }, id = ID) =>
+      app.inject({ method: 'POST', url: `/credenciais/${id}/revogacao`, payload });
+
+    it('200 com a emissão revogada', async () => {
+      const res = await revogar(servidor({ emissao: REC }));
+      expect(res.statusCode).toBe(200);
+      expect(EmissaoCredencial.parse(res.json())).toMatchObject({ situacao: 'revogada', motivoRevogacao: 'Transferido', ofertaUri: null });
+    });
+
+    it('400 com motivo em branco ou longo demais', async () => {
+      for (const motivo of ['   ', 'x'.repeat(201)]) {
+        const res = await revogar(servidor({ emissao: REC }), { motivo });
+        expect([res.statusCode, res.json().erro]).toEqual([400, 'Informe o motivo da revogação (até 200 caracteres).']);
+      }
+    });
+
+    it('404 emissão inexistente', async () => {
+      const res = await revogar(servidor(), undefined, '22222222-2222-4222-8222-222222222222');
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('409 não recebida e já revogada', async () => {
+      const r1 = await revogar(servidor());
+      expect([r1.statusCode, r1.json().erro]).toEqual([409, 'Só credencial recebida pela carteira pode ser revogada.']);
+      const r2 = await revogar(servidor({ emissao: { ...REC, situacao: 'revogada' } }));
+      expect([r2.statusCode, r2.json().erro]).toEqual([409, 'A credencial já está revogada.']);
+    });
+
+    it('502 sem vazar detalhes', async () => {
+      const res = await revogar(
+        servidor({
+          emissao: REC,
+          emissor: {
+            revogar: async () => {
+              throw new EmissorIndisponivel('http://localhost:8190 recusou');
+            },
+          },
+        }),
+      );
+      expect([res.statusCode, res.json()]).toEqual([502, { erro: 'Emissor indisponível.' }]);
+    });
   });
 });
