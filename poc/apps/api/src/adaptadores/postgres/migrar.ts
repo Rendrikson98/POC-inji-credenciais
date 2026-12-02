@@ -1,0 +1,19 @@
+import { Migrator } from 'kysely/migration';
+import * as m0001 from './migracoes/0001_poc_meta.js';
+import { criarBanco } from './conexao.js';
+import { lerConfig } from '../../config.js';
+
+const bd = criarBanco(lerConfig().DATABASE_URL);
+// provedor estático: nova migração = novo import aqui
+const migrador = new Migrator({
+  db: bd,
+  provider: { getMigrations: async () => ({ '0001_poc_meta': m0001 }) },
+});
+
+const { error, results } = await migrador.migrateToLatest();
+results?.forEach((r) => console.log(`${r.status}: ${r.migrationName}`));
+await bd.destroy();
+if (error) {
+  console.error('Falha na migração:', error instanceof Error ? error.message : 'erro');
+  process.exit(1);
+}

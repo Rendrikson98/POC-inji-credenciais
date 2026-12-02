@@ -1,0 +1,16 @@
+import { criarServidor } from './adaptadores/http/servidor.js';
+import { criarBanco } from './adaptadores/postgres/conexao.js';
+import { SondaPostgres } from './adaptadores/postgres/sonda-postgres.js';
+import { lerConfig } from './config.js';
+
+let config;
+try {
+  config = lerConfig();
+} catch (erro) {
+  console.error(erro instanceof Error ? erro.message : erro);
+  process.exit(1);
+}
+
+const bd = criarBanco(config.DATABASE_URL);
+const app = criarServidor([new SondaPostgres(bd)]);
+await app.listen({ port: config.API_PORTA, host: '127.0.0.1' });
