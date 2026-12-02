@@ -3,13 +3,13 @@ import type { LoteEmissao } from '@poc/contratos';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  contarElegiveis, criarLote, definirChave, listarChaves, listarLotesEmissao, obterLote, reprocessarLote,
+  contarDesatualizadas, contarElegiveis, criarLote, definirChave, listarChaves, listarLotesEmissao, obterLote, reprocessarLote,
 } from '../../api/cliente';
 import { Erro } from './Erro';
 import { cpfFormatado, dataHoraBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
 
-const ORIGEM = { manual: 'Manual', automatica: 'Automática' };
+const ORIGEM = { manual: 'Manual', automatica: 'Automática', reemissao: 'Atualização' };
 const SITUACAO = { na_fila: 'Na fila', em_andamento: 'Em andamento', concluido: 'Concluído' };
 const SITUACAO_ITEM = { pendente: 'Pendente', ignorada: 'Ignorada', falha: 'Falha' };
 const ativo = (l: LoteEmissao) => l.situacao !== 'concluido';
@@ -53,6 +53,7 @@ export function AbaEmissoes() {
   const [aberto, setAberto] = useState<string | null>(null);
   const chaves = useQuery({ queryKey: ['chaves'], queryFn: listarChaves, retry: false });
   const elegiveis = useQuery({ queryKey: ['elegiveis'], queryFn: contarElegiveis, retry: false });
+  const desatualizadas = useQuery({ queryKey: ['desatualizadas'], queryFn: contarDesatualizadas, retry: false });
   const lotes = useQuery({
     queryKey: ['lotes-emissao'],
     queryFn: listarLotesEmissao,
@@ -66,7 +67,7 @@ export function AbaEmissoes() {
   const lote = useMutation({
     mutationFn: criarLote,
     onSuccess: () =>
-      Promise.all(['lotes-emissao', 'elegiveis'].map((k) => cliente.invalidateQueries({ queryKey: [k] }))),
+      Promise.all(['lotes-emissao', 'elegiveis', 'desatualizadas'].map((k) => cliente.invalidateQueries({ queryKey: [k] }))),
   });
 
   // quando o último lote ativo termina, as elegíveis e os alunos mudaram
@@ -76,6 +77,7 @@ export function AbaEmissoes() {
     if (haAtivos === undefined) return;
     if (eraAtivo.current && !haAtivos) {
       void cliente.invalidateQueries({ queryKey: ['elegiveis'] });
+      void cliente.invalidateQueries({ queryKey: ['desatualizadas'] });
       void cliente.invalidateQueries({ queryKey: ['alunos'] });
     }
     eraAtivo.current = haAtivos;
@@ -83,6 +85,7 @@ export function AbaEmissoes() {
 
   const ligada = chaves.data?.itens.find((c) => c.tipo === 'escolar')?.ligada ?? false;
   const n = elegiveis.data?.total ?? 0;
+  const nDesatualizadas = desatualizadas.data?.total ?? 0;
 
   return (
     <>
@@ -97,9 +100,14 @@ export function AbaEmissoes() {
           />{' '}
           Emissão automática da Credencial Escolar
         </label>
-        <button disabled={n === 0 || lote.isPending} onClick={() => lote.mutate()}>Emitir em lote ({n})</button>
+        <button disabled={n === 0 || lote.isPending} onClick={() => lote.mutate({})}>Emitir em lote ({n})</button>
+        {nDesatualizadas > 0 && (
+          <button disabled={lote.isPending} onClick={() => lote.mutate({ reemissao: true })}>
+            Atualizar em lote ({nDesatualizadas})
+          </button>
+        )}
       </div>
-      {[chaves.error, elegiveis.error, chave.error, lote.error, lotes.error].map(
+      {[chaves.error, elegiveis.error, desatualizadas.error, chave.error, lote.error, lotes.error].map(
         (e, i) => e && <Erro key={i} erro={e} />,
       )}
 

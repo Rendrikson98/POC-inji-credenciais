@@ -26,6 +26,7 @@ interface Linha {
   status_list_index: number | null;
   status_purpose: string | null;
   dados: unknown;
+  desatualizada: boolean;
 }
 
 const paraEmissao = (l: Linha): Emissao => ({
@@ -46,6 +47,7 @@ const paraEmissao = (l: Linha): Emissao => ({
   statusListIndex: l.status_list_index,
   statusPurpose: l.status_purpose,
   dados: l.dados,
+  desatualizada: l.desatualizada,
 });
 
 export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
@@ -111,8 +113,59 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
   async listarOfertadas(): Promise<Emissao[]> {
     const { rows } = await sql<Linha>`
       select c.*, m.numero, m.cpf from credencial c join matricula m on m.id = c.matricula_id
-      where c.situacao = 'ofertada' order by c.emitida_em, c.id`.execute(this.bd);
+      where c.situacao = 'ofertada' or (c.situacao = 'substituida' and c.expira_em >= now())
+      order by c.emitida_em, c.id`.execute(this.bd);
     return rows.map(paraEmissao);
+  }
+
+  async listarVigentes(tipo: TipoCredencial, agora: Date): Promise<Emissao[]> {
+    const { rows } = await sql<Linha>`
+      select c.*, m.numero, m.cpf from credencial c join matricula m on m.id = c.matricula_id
+      where c.tipo = ${tipo} and not c.desatualizada
+        and (c.situacao = 'recebida' or (c.situacao = 'ofertada' and c.expira_em >= ${agora}))
+      order by c.emitida_em, c.id`.execute(this.bd);
+    return rows.map(paraEmissao);
+  }
+
+  async marcarDesatualizadas(ids: string[]): Promise<void> {
+    if (!ids.length) return;
+    await sql`update credencial set desatualizada = true
+      where id = any(${sql.val(ids)}::uuid[])`.execute(this.bd);
+  }
+
+  async marcarSubstituida(id: string): Promise<boolean> {
+    const { rows } = await sql`
+      update credencial set situacao = 'substituida'
+      where id = ${id} and situacao = 'ofertada' returning id`.execute(this.bd);
+    return rows.length > 0;
+  }
+
+  async vigenteDesatualizadaDaMatricula(
+    matriculaId: string,
+    tipo: TipoCredencial,
+    agora: Date,
+  ): Promise<Emissao | null> {
+    const { rows } = await sql<Linha>`
+      select c.*, m.numero, m.cpf from credencial c join matricula m on m.id = c.matricula_id
+      where c.matricula_id = ${matriculaId} and c.tipo = ${tipo} and c.desatualizada
+        and (c.situacao = 'recebida' or (c.situacao = 'ofertada' and c.expira_em >= ${agora}))
+      order by c.emitida_em desc limit 1`.execute(this.bd);
+    return rows[0] ? paraEmissao(rows[0]) : null;
+  }
+
+  async matriculasDesatualizadas(
+    tipo: TipoCredencial,
+    agora: Date,
+  ): Promise<{ id: string; numero: string }[]> {
+    const { rows } = await sql<{ id: string; numero: string }>`
+      select m.id, m.numero from matricula m
+      where m.situacao = 'ativa'
+        and exists (
+          select 1 from credencial c
+          where c.matricula_id = m.id and c.tipo = ${tipo} and c.desatualizada
+            and (c.situacao = 'recebida' or (c.situacao = 'ofertada' and c.expira_em >= ${agora})))
+      order by m.numero`.execute(this.bd);
+    return rows;
   }
 
   async marcarRecebida(id: string, r: Recebimento): Promise<void> {
@@ -120,7 +173,7 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
       update credencial set situacao = 'recebida', recebida_em = ${r.recebidaEm},
         credential_id = ${r.credentialId}, status_list_url = ${r.statusListUrl},
         status_list_index = ${r.statusListIndex}, status_purpose = ${r.statusPurpose}
-      where id = ${id}`.execute(this.bd);
+      where id = ${id} and situacao in ('ofertada', 'substituida')`.execute(this.bd);
   }
 
   async marcarExpirada(id: string): Promise<void> {
@@ -131,7 +184,7 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
     const { rows } = await sql`
       update credencial set situacao = 'revogada', revogada_em = ${r.revogadaEm},
         motivo_revogacao = ${r.motivo}
-      where id = ${id} and situacao = 'recebida' returning id`.execute(this.bd);
+      where id = ${id} and situacao in ('recebida', 'substituida') returning id`.execute(this.bd);
     return rows.length > 0;
   }
 }

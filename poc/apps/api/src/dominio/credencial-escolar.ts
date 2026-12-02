@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { contextoDaTurma } from './catalogo.js';
 import type { Situacao } from './matricula.js';
 
@@ -109,8 +110,26 @@ export function podeEmitirEscolar(situacao: Situacao, temVigente: boolean): stri
   return null;
 }
 
-export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada';
+export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada' | 'substituida';
 
 export function situacaoAtual(e: { situacao: SituacaoEmissao; expiraEm: Date }, agora: Date): SituacaoEmissao {
   return e.situacao === 'ofertada' && e.expiraEm < agora ? 'expirada' : e.situacao;
+}
+
+/** O jsonb não preserva a ordem das chaves; a igualdade profunda não depende dela. */
+export function historicoMudou(emitido: unknown, atual: EntradaHistorico[]): boolean {
+  return !isDeepStrictEqual(emitido, atual);
+}
+
+/** null = pode reemitir; senão, o motivo da recusa (emissão primeiro, depois a matrícula). */
+export function podeReemitir(
+  e: { situacao: SituacaoEmissao; expiraEm: Date; desatualizada: boolean },
+  situacaoMatricula: Situacao,
+  agora: Date,
+): string | null {
+  const s = situacaoAtual(e, agora);
+  if ((s !== 'recebida' && s !== 'ofertada') || !e.desatualizada)
+    return 'Só credencial vigente e desatualizada pode ser reemitida.';
+  if (situacaoMatricula !== 'ativa') return 'Só matrícula ativa recebe a Credencial Escolar.';
+  return null;
 }

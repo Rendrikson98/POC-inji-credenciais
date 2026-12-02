@@ -4,6 +4,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { listarEmissoesDoAluno, obterEmissao, type DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
 import { emitirCredencialEscolar } from '../../aplicacao/emitir-credencial.js';
+import { reemitirCredencial } from '../../aplicacao/reemitir-credencial.js';
 import { revogarCredencial } from '../../aplicacao/revogar-credencial.js';
 import type { Emissao } from '../../portas/repositorio-credenciais.js';
 
@@ -18,6 +19,7 @@ const paraContrato = (e: Emissao): EmissaoCredencial => ({
   revogadaEm: e.revogadaEm?.toISOString() ?? null,
   motivoRevogacao: e.motivoRevogacao,
   ofertaUri: e.situacao === 'ofertada' ? e.ofertaUri : null,
+  desatualizada: e.desatualizada,
 });
 
 export async function rotasCredenciais(app: FastifyInstance, deps: DepsConsulta): Promise<void> {
@@ -68,6 +70,22 @@ export async function rotasCredenciais(app: FastifyInstance, deps: DepsConsulta)
       if (r.tipo === 'recusada') return reply.code(409).send({ erro: r.mensagem });
       if (r.tipo === 'emissor-indisponivel') return reply.code(502).send({ erro: 'Emissor indisponível.' });
       return paraContrato(r.emissao);
+    },
+  );
+  a.post(
+    '/credenciais/:id/reemissao',
+    {
+      schema: {
+        params: z.object({ id: z.string().uuid() }),
+        response: { 201: EmissaoCredencial, 404: ErroResposta, 409: ErroResposta, 502: ErroResposta },
+      },
+    },
+    async (req, reply) => {
+      const r = await reemitirCredencial(deps)(req.params.id);
+      if (r.tipo === 'inexistente') return reply.code(404).send({ erro: 'Emissão não encontrada.' });
+      if (r.tipo === 'recusada') return reply.code(409).send({ erro: r.mensagem });
+      if (r.tipo === 'emissor-indisponivel') return reply.code(502).send({ erro: 'Emissor indisponível.' });
+      return reply.code(201).send(paraContrato(r.emissao));
     },
   );
   a.get(

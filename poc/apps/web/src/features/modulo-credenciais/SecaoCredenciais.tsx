@@ -7,9 +7,13 @@ export const ROTULO_EMISSAO: Record<EmissaoCredencial['situacao'], string> = {
   recebida: 'Recebida',
   expirada: 'Oferta expirada',
   revogada: 'Revogada',
+  substituida: 'Substituída',
 };
 
-export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar }: { itens: EmissaoCredencial[]; aoVerOferta: (id: string) => void; aoRevogar: (id: string) => void }) {
+// vigente: recebida, ou ofertada (a api já devolve 'expirada' após o prazo)
+const vigente = (e: EmissaoCredencial) => e.situacao === 'recebida' || e.situacao === 'ofertada';
+
+export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar, aoReemitir }: { itens: EmissaoCredencial[]; aoVerOferta: (id: string) => void; aoRevogar: (id: string) => void; aoReemitir: (id: string) => void }) {
   return (
     <section aria-labelledby="titulo-credenciais">
       <h2 id="titulo-credenciais">Credenciais</h2>
@@ -28,6 +32,7 @@ export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar }: { itens: Emi
                   <td>{e.numeroMatricula}</td>
                   <td>
                     <span>{ROTULO_EMISSAO[e.situacao]}</span>
+                    {e.desatualizada && vigente(e) && <span className={estilos.selo}>Desatualizada</span>}
                     {e.situacao === 'revogada' && e.revogadaEm && <small> em {dataHoraBr(e.revogadaEm)} · {e.motivoRevogacao}</small>}
                   </td>
                   <td>{dataHoraBr(e.emitidaEm)}</td>
@@ -35,6 +40,7 @@ export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar }: { itens: Emi
                   <td>
                     {e.situacao === 'ofertada' && <button onClick={() => aoVerOferta(e.id)}>Ver oferta</button>}
                     {e.situacao === 'recebida' && <button onClick={() => aoRevogar(e.id)}>Revogar</button>}
+                    {e.desatualizada && vigente(e) && <button onClick={() => aoReemitir(e.id)}>Reemitir</button>}
                   </td>
                 </tr>
               ))}

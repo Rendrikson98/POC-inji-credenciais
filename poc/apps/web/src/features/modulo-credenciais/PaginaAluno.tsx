@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { emitirCredencial, listarCredenciaisDoAluno, obterAluno } from '../../api/cliente';
+import { ConfirmarReemissao } from './ConfirmarReemissao';
 import { ConfirmarRevogacao } from './ConfirmarRevogacao';
 import { Erro } from './Erro';
 import { ROTULO_SITUACAO, cpfFormatado, dataBr, numeroBr } from './formatar';
@@ -17,6 +18,7 @@ export function PaginaAluno() {
   const cliente = useQueryClient();
   const [painel, setPainel] = useState<string | null>(null);
   const [revogando, setRevogando] = useState<string | null>(null);
+  const [reemitindo, setReemitindo] = useState<string | null>(null);
   const credenciais = useQuery({ queryKey: ['credenciais', cpf], queryFn: () => listarCredenciaisDoAluno(cpf), retry: false });
   const emitir = useMutation({
     mutationFn: emitirCredencial,
@@ -77,8 +79,17 @@ export function PaginaAluno() {
               </section>
           ))}
           {credenciais.error && <Erro erro={credenciais.error} />}
-          {credenciais.data && <SecaoCredenciais itens={itens} aoVerOferta={(id) => { setRevogando(null); setPainel(id); }} aoRevogar={(id) => { setPainel(null); setRevogando(id); }} />}
+          {credenciais.data && <SecaoCredenciais itens={itens} aoVerOferta={(id) => { setRevogando(null); setReemitindo(null); setPainel(id); }} aoRevogar={(id) => { setPainel(null); setReemitindo(null); setRevogando(id); }} aoReemitir={(id) => { setPainel(null); setRevogando(null); setReemitindo(id); }} />}
           {revogando && <ConfirmarRevogacao key={revogando} id={revogando} cpf={cpf} aoFechar={() => setRevogando(null)} />}
+          {reemitindo && (
+            <ConfirmarReemissao
+              key={reemitindo}
+              id={reemitindo}
+              cpf={cpf}
+              recebida={itens.find((e) => e.id === reemitindo)?.situacao === 'recebida'}
+              aoFechar={() => setReemitindo(null)}
+            />
+          )}
           {painel && <PainelOferta key={painel} id={painel} cpf={cpf} aoFechar={() => setPainel(null)} />}
         </>
       )}

@@ -23,6 +23,7 @@ interface LinhaLista {
   situacao: Situacao | null;
   cred_situacao: SituacaoEmissao | null;
   cred_expira_em: Date | null;
+  cred_desatualizada: boolean | null;
   total: string; // count(*) é bigint: o pg devolve texto
 }
 
@@ -46,14 +47,15 @@ export class ConsultaAlunosPostgres implements ConsultaAlunos {
     const base = sql`
       select a.cpf, a.nome, to_char(a.data_nascimento, 'YYYY-MM-DD') as data_nascimento,
              m.numero, m.escola, m.turma, m.ano_letivo, m.situacao,
-             c.situacao as cred_situacao, c.expira_em as cred_expira_em
+             c.situacao as cred_situacao, c.expira_em as cred_expira_em,
+             c.desatualizada as cred_desatualizada
       from aluno a
       left join lateral (
         select * from matricula m where m.cpf = a.cpf
         order by m.ano_letivo desc, m.criada_em desc limit 1
       ) m on true
       left join lateral (
-        select c.situacao, c.expira_em from credencial c
+        select c.situacao, c.expira_em, c.desatualizada from credencial c
         where c.matricula_id = m.id and c.tipo = 'escolar'
         order by c.emitida_em desc limit 1
       ) c on true
@@ -91,6 +93,7 @@ export class ConsultaAlunosPostgres implements ConsultaAlunos {
         credencialEscolar: r.cred_situacao
           ? situacaoAtual({ situacao: r.cred_situacao, expiraEm: r.cred_expira_em! }, agora)
           : null,
+        credencialEscolarDesatualizada: r.cred_desatualizada ?? false,
       })),
     };
   }

@@ -2,6 +2,7 @@ import {
   AlteracaoChave,
   ChaveEmissao,
   DetalheLote,
+  Desatualizadas,
   Elegiveis,
   ErroResposta,
   ListaChaves,
@@ -33,12 +34,18 @@ export async function rotasLotesEmissao(app: FastifyInstance, deps: DepsLotes): 
       return { tipo, total: (await deps.credenciais.matriculasElegiveis(tipo, deps.agora())).length };
     },
   );
+  a.get(
+    '/emissoes/desatualizadas',
+    { schema: { querystring: z.object({ tipo: TipoCredencial }), response: { 200: Desatualizadas } } },
+    async (req) => ({ total: (await deps.credenciais.matriculasDesatualizadas(req.query.tipo, deps.agora())).length }),
+  );
   a.post(
     '/lotes-emissao',
     { schema: { body: NovoLote, response: { 202: LoteEmissao, 409: ErroResposta } } },
     async (req, reply) => {
-      const r = await criarLote(deps)(req.body.tipo, 'manual');
-      if (r.tipo === 'nenhuma-elegivel') return reply.code(409).send({ erro: 'Nenhuma matrícula elegível.' });
+      const r = await criarLote(deps)(req.body.tipo, req.body.reemissao ? 'reemissao' : 'manual');
+      if (r.tipo === 'nenhuma-desatualizada') return reply.code(409).send({ erro: 'Nenhuma credencial desatualizada.' });
+      if (r.tipo !== 'ok') return reply.code(409).send({ erro: 'Nenhuma matrícula elegível.' });
       return reply.code(202).send(paraContrato(r.lote));
     },
   );

@@ -1,7 +1,7 @@
 import type { Situacao } from '../dominio/matricula.js';
 
 export type TipoCredencial = 'escolar';
-export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada';
+export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada' | 'substituida';
 
 export interface Emissao {
   id: string;
@@ -21,6 +21,7 @@ export interface Emissao {
   statusListIndex: number | null;
   statusPurpose: string | null;
   dados: unknown;
+  desatualizada: boolean;
 }
 
 export interface NovaEmissao {
@@ -61,10 +62,18 @@ export interface RepositorioCredenciais {
   vigenteDaMatricula(matriculaId: string, tipo: TipoCredencial, agora: Date): Promise<boolean>;
   /** Matrículas ativas sem emissão vigente (mesma regra de vigenteDaMatricula), por número. */
   matriculasElegiveis(tipo: TipoCredencial, agora: Date): Promise<{ id: string; numero: string }[]>;
-  /** Emissões 'ofertada' (mesmo vencidas), mais antigas primeiro. */
+  /** Emissões 'ofertada' (mesmo vencidas) e 'substituida' no prazo, mais antigas primeiro. */
   listarOfertadas(): Promise<Emissao[]>;
+  /** Vigentes (mesma regra de vigenteDaMatricula) ainda não marcadas como desatualizadas. */
+  listarVigentes(tipo: TipoCredencial, agora: Date): Promise<Emissao[]>;
+  marcarDesatualizadas(ids: string[]): Promise<void>;
+  /** Só altera emissão 'ofertada'; false se outra situação. */
+  marcarSubstituida(id: string): Promise<boolean>;
+  vigenteDesatualizadaDaMatricula(matriculaId: string, tipo: TipoCredencial, agora: Date): Promise<Emissao | null>;
+  /** Matrículas ativas com emissão vigente desatualizada, por número. */
+  matriculasDesatualizadas(tipo: TipoCredencial, agora: Date): Promise<{ id: string; numero: string }[]>;
   marcarRecebida(id: string, recebimento: Recebimento): Promise<void>;
   marcarExpirada(id: string): Promise<void>;
-  /** Só altera emissão 'recebida'; false se outra situação (ex.: já revogada). */
+  /** Só altera emissão 'recebida' ou 'substituida'; false se outra situação (ex.: já revogada). */
   marcarRevogada(id: string, r: { revogadaEm: Date; motivo: string }): Promise<boolean>;
 }

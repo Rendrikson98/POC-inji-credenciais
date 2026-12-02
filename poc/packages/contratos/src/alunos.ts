@@ -30,6 +30,7 @@ export const AlunoResumo = z.object({
   dataNascimento: z.string(),
   matriculaAtual: MatriculaAtual.nullable(),
   credencialEscolar: SituacaoEmissao.nullable(),
+  credencialEscolarDesatualizada: z.boolean(),
 });
 export type AlunoResumo = z.infer<typeof AlunoResumo>;
 

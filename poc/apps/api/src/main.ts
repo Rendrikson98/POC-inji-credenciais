@@ -1,4 +1,5 @@
 import { emitirCredencialEscolar } from './aplicacao/emitir-credencial.js';
+import { reemitirDaMatricula } from './aplicacao/reemitir-credencial.js';
 import { ProcessadorLotes, recuperarInterrompidos } from './aplicacao/lotes-emissao.js';
 import { varrerRecebimentos } from './aplicacao/varrer-recebimentos.js';
 import { criarServidor } from './adaptadores/http/servidor.js';
@@ -27,9 +28,11 @@ const repoLotes = new RepositorioLotesEmissaoPostgres(bd);
 const consultaAlunos = new ConsultaAlunosPostgres(bd);
 const emissor = new EmissorCertify(config.CERTIFY_URL);
 const agora = () => new Date();
+const depsEmissao = { repo: repoCredenciais, consulta: consultaAlunos, emissor, agora };
 const processador = new ProcessadorLotes(
   repoLotes,
-  emitirCredencialEscolar({ repo: repoCredenciais, consulta: consultaAlunos, emissor, agora }),
+  (numero, origem) =>
+    origem === 'reemissao' ? reemitirDaMatricula(depsEmissao)(numero) : emitirCredencialEscolar(depsEmissao)(numero),
   agora,
 );
 const app = criarServidor({

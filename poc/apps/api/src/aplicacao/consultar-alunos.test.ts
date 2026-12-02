@@ -22,9 +22,9 @@ function fake(detalhe: AlunoDetalhado | null = null) {
       filtros.push(f);
       return {
         itens: [
-          { cpf: '11122230109', nome: 'Ana', dataNascimento: '2014-03-12', matriculaAtual: mat('AL-MCZ-01', 'EF6A-M'), credencialEscolar: null },
-          { cpf: '22222222222', nome: 'Zé', dataNascimento: '2014-03-12', matriculaAtual: mat('XX-01', 'T9'), credencialEscolar: null },
-          { cpf: '33333333333', nome: 'Sem', dataNascimento: '2014-03-12', matriculaAtual: null, credencialEscolar: null },
+          { cpf: '11122230109', nome: 'Ana', dataNascimento: '2014-03-12', matriculaAtual: mat('AL-MCZ-01', 'EF6A-M'), credencialEscolar: null, credencialEscolarDesatualizada: false },
+          { cpf: '22222222222', nome: 'Zé', dataNascimento: '2014-03-12', matriculaAtual: mat('XX-01', 'T9'), credencialEscolar: null, credencialEscolarDesatualizada: false },
+          { cpf: '33333333333', nome: 'Sem', dataNascimento: '2014-03-12', matriculaAtual: null, credencialEscolar: null, credencialEscolarDesatualizada: false },
         ],
         total: 3,
       };

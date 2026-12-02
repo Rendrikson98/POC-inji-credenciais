@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AlteracaoChave, ChaveEmissao, DetalheLote, Elegiveis, ListaChaves, ListaLotesEmissao, LoteEmissao, NovoLote,
+  AlteracaoChave, ChaveEmissao, DetalheLote, Elegiveis, ListaChaves, ListaLotesEmissao, LoteEmissao, NovoLote, Desatualizadas,
 } from './lotes-emissao.js';
 
 const lote = {
@@ -13,11 +13,14 @@ describe('contratos de lotes de emissão', () => {
   it('NovoLote só aceita tipo escolar', () => {
     expect(NovoLote.safeParse({ tipo: 'escolar' }).success).toBe(true);
     expect(NovoLote.safeParse({ tipo: 'outro' }).success).toBe(false);
+    expect(NovoLote.safeParse({ tipo: 'escolar', reemissao: true }).success).toBe(true);
+    expect(NovoLote.safeParse({ tipo: 'escolar', reemissao: 'sim' }).success).toBe(false);
   });
   it('LoteEmissao aceita concluído e em andamento sem conclusão', () => {
     expect(LoteEmissao.safeParse(lote).success).toBe(true);
     expect(LoteEmissao.safeParse({ ...lote, situacao: 'em_andamento', concluidoEm: null }).success).toBe(true);
     expect(LoteEmissao.safeParse({ ...lote, situacao: 'parado' }).success).toBe(false);
+    expect(LoteEmissao.safeParse({ ...lote, origem: 'reemissao' }).success).toBe(true);
     expect(LoteEmissao.safeParse({ ...lote, origem: 'x' }).success).toBe(false);
   });
   it('DetalheLote e ListaLotesEmissao', () => {
@@ -28,6 +31,8 @@ describe('contratos de lotes de emissão', () => {
   });
   it('Elegiveis, chaves e alteração', () => {
     expect(Elegiveis.safeParse({ tipo: 'escolar', total: 531 }).success).toBe(true);
+    expect(Desatualizadas.safeParse({ total: 4 }).success).toBe(true);
+    expect(Desatualizadas.safeParse({}).success).toBe(false);
     expect(ChaveEmissao.safeParse({ tipo: 'escolar', ligada: true }).success).toBe(true);
     expect(ListaChaves.safeParse({ itens: [{ tipo: 'escolar', ligada: false }] }).success).toBe(true);
     expect(AlteracaoChave.safeParse({ ligada: 'sim' }).success).toBe(false);

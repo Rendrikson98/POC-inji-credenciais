@@ -8,7 +8,7 @@ const emissao = (o: Partial<Emissao> = {}): Emissao => ({
   id: 'e-1', tipo: 'escolar', matriculaId: 'm', numeroMatricula: 'M-1', cpf: '52998224725', situacao: 'recebida',
   ofertaUri: 'x', expiraEm: new Date('2026-12-03T12:00:00Z'), emitidaEm: AGORA, recebidaEm: AGORA,
   revogadaEm: null, motivoRevogacao: null, credentialId: 'c', statusListUrl: 'https://s/lista-1', statusListIndex: 7,
-  statusPurpose: 'revocation', dados: {}, ...o,
+  statusPurpose: 'revocation', dados: {}, desatualizada: false, ...o,
 });
 const RECEBIMENTO: Recebimento = {
   credentialId: 'c', recebidaEm: AGORA, statusListUrl: 'https://s/lista-1', statusListIndex: 7, statusPurpose: 'revocation',

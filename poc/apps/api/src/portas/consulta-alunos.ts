@@ -31,6 +31,7 @@ export interface AlunoResumo {
   dataNascimento: string; // yyyy-mm-dd
   matriculaAtual: MatriculaResumo | null;
   credencialEscolar: SituacaoEmissao | null;
+  credencialEscolarDesatualizada: boolean;
 }
 
 export interface HistoricoMatricula extends MatriculaResumo {

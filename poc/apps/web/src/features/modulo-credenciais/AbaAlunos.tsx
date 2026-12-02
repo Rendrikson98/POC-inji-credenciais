@@ -108,7 +108,10 @@ export function AbaAlunos() {
                   <td>{a.matriculaAtual?.turmaNome ?? '—'}</td>
                   <td>{a.matriculaAtual?.anoLetivo ?? '—'}</td>
                   <td>{a.matriculaAtual ? ROTULO_SITUACAO[a.matriculaAtual.situacao] : '—'}</td>
-                  <td>{a.credencialEscolar ? ROTULO_EMISSAO[a.credencialEscolar] : '—'}</td>
+                  <td>
+                    {a.credencialEscolar ? ROTULO_EMISSAO[a.credencialEscolar] : '—'}
+                    {a.credencialEscolarDesatualizada && <span className={estilos.selo}>Desatualizada</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>

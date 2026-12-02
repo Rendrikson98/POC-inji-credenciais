@@ -6,6 +6,7 @@ describe('podeRevogar', () => {
     expect(podeRevogar('recebida')).toBeNull();
     expect(podeRevogar('revogada')).toBe('A credencial já está revogada.');
     expect(podeRevogar('ofertada')).toBe('Só credencial recebida pela carteira pode ser revogada.');
+    expect(podeRevogar('substituida')).toBe('Só credencial recebida pela carteira pode ser revogada.');
     expect(podeRevogar('expirada')).toBe('Só credencial recebida pela carteira pode ser revogada.');
   });
 });

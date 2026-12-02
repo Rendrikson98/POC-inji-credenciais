@@ -144,6 +144,21 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
       expect(gravada.rows[0]!.situacao).toBe('ofertada'); // a lista não grava
     });
 
+    it('credencialEscolarDesatualizada segue a emissão mais recente da matrícula atual', async () => {
+      const { rows } = await sql<{ id: string; cpf: string }>`
+        select m.id, m.cpf from matricula m where m.situacao = 'ativa' order by m.numero desc limit 2`.execute(bd);
+      const [a, b] = rows as [{ id: string; cpf: string }, { id: string; cpf: string }];
+      await sql`insert into credencial (id, matricula_id, tipo, situacao, oferta_uri, expira_em, dados, desatualizada)
+        values (gen_random_uuid(), ${a.id}, 'escolar', 'recebida', 'x', now(), '{}'::jsonb, true)`.execute(bd);
+      await sql`insert into credencial (id, matricula_id, tipo, situacao, oferta_uri, expira_em, dados)
+        values (gen_random_uuid(), ${b.id}, 'escolar', 'recebida', 'x', now(), '{}'::jsonb)`.execute(bd);
+      const pegar = async (cpf: string) => (await consulta.listar({ pagina: 1, tamanho: 10, cpfContem: cpf })).itens.find((x) => x.cpf === cpf)!;
+      expect((await pegar(a.cpf)).credencialEscolarDesatualizada).toBe(true);
+      expect((await pegar(b.cpf)).credencialEscolarDesatualizada).toBe(false);
+      const livre = (await consulta.listar({ pagina: 1, tamanho: 100 })).itens.find((x) => x.credencialEscolar === null)!;
+      expect(livre.credencialEscolarDesatualizada).toBe(false);
+    });
+
     it('volume: 20.000 alunos sintéticos, busca por nome abaixo de 500 ms', async () => {
       await sql`
         insert into aluno (cpf, nome, data_nascimento)

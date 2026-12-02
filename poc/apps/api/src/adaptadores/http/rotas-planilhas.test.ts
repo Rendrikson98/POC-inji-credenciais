@@ -1,6 +1,7 @@
 import { Catalogo, ErroResposta, ListaLotes, ResumoLote, ResumoZerar } from '@poc/contratos';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { chaveMatricula, type Situacao } from '../../dominio/matricula.js';
+import type { DepsLotes } from '../../aplicacao/lotes-emissao.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { LoteGravado, RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import { criarServidor } from './servidor.js';
@@ -88,6 +89,38 @@ describe('rotas de catálogo, planilhas e dados', () => {
     expect(res.statusCode).toBe(500);
     expect(ErroResposta.parse(res.json()).erro).toBe('erro interno');
     expect(res.body).not.toContain('senha');
+  });
+
+  it('o gancho roda por tipo: matrícula cria lote, frequência e notas marcam, concluintes nada', async () => {
+    const chaves = vi.fn(async () => []);
+    const listarVigentes = vi.fn(async () => []);
+    const app = criarServidor({
+      sondas: [], repositorioMatriculas: repoFalso(), consultaAlunos,
+      lotes: { repo: { chaves }, agora: () => new Date() } as unknown as DepsLotes,
+      credenciais: { repo: { listarVigentes }, emissor: {}, agora: () => new Date() } as never,
+    });
+    const casos: [string, string, number, number][] = [
+      ['matricula', `${CAB}\n${LINHA}`, 1, 0],
+      ['frequencia', 'cpf,escola,turma,ano_letivo,aulas_dadas,faltas,percentual\n11122230109,AL-MCZ-01,EF6A-M,2026,100,5,95', 0, 1],
+      ['notas', `${CAB_NOTAS}\n${LINHA_NOTA}`, 0, 1],
+      ['concluintes', 'cpf,escola,turma,ano_letivo,data_conclusao\n11122230109,AL-MCZ-01,EF6A-M,2025,2025-12-15', 0, 0],
+    ];
+    for (const [tipo, conteudo, nChaves, nMarcar] of casos) {
+      chaves.mockClear();
+      listarVigentes.mockClear();
+      const res = await app.inject({ method: 'POST', url: '/planilhas', payload: envio(conteudo, tipo) });
+      expect([tipo, res.statusCode, chaves.mock.calls.length, listarVigentes.mock.calls.length]).toEqual([tipo, 201, nChaves, nMarcar]);
+    }
+  });
+
+  it('falha no gancho não desfaz a planilha: ainda 201', async () => {
+    const app = criarServidor({
+      sondas: [], repositorioMatriculas: repoFalso(), consultaAlunos,
+      credenciais: { repo: { listarVigentes: async () => { throw new Error('x'); } }, emissor: {}, agora: () => new Date() } as never,
+    });
+    const res = await app.inject({ method: 'POST', url: '/planilhas', payload: envio(`${CAB_NOTAS}
+${LINHA_NOTA}`, 'notas') });
+    expect(res.statusCode).toBe(201);
   });
 
   it('GET /planilhas 200 com lista de lotes', async () => {

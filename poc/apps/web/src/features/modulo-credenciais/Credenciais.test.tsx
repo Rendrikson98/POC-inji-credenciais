@@ -17,7 +17,7 @@ const ID = '3f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11';
 const URI = 'openid-credential-offer://x?y=1';
 const emissao = (situacao: string, extra = {}) => ({
   id: ID, tipo: 'escolar', numeroMatricula: 'M0', situacao,
-  emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, revogadaEm: null, motivoRevogacao: null, ofertaUri: URI, ...extra,
+  emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, revogadaEm: null, motivoRevogacao: null, ofertaUri: URI, desatualizada: false, ...extra,
 });
 
 type Rotas = Record<string, () => Response>;
@@ -204,6 +204,55 @@ describe('credenciais do aluno', () => {
       await u.click(within(screen.getByRole('region', { name: 'Revogar credencial' })).getByRole('button', { name: 'Revogar' }));
       expect(await screen.findByRole('alert')).toHaveTextContent('Credencial já revogada.');
       expect(screen.getByRole('region', { name: 'Revogar credencial' })).toBeInTheDocument();
+    });
+  });
+
+  describe('reemissão', () => {
+    const REE = `POST /api/credenciais/${ID}/reemissao`;
+    const recebida = emissao('recebida', { recebidaEm: '2026-01-01T10:05:00Z', desatualizada: true });
+
+    it('Substituída tem rótulo próprio e sem ações', async () => {
+      simular(comDetalhe(lista(emissao('substituida'))));
+      renderizar();
+      expect(await screen.findByText('Substituída')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Reemitir' })).not.toBeInTheDocument();
+    });
+
+    it('selo e Reemitir na vigente desatualizada; confirmar reemite e atualiza a lista', async () => {
+      let feita = false;
+      const nova = emissao('ofertada', { id: '4a1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b22' });
+      const f = simular(comDetalhe({
+        'GET /api/alunos/11122233344/credenciais': () => Response.json({ itens: feita ? [nova, emissao('revogada')] : [recebida] }),
+        [REE]: () => { feita = true; return Response.json(nova, { status: 201 }); },
+      }));
+      renderizar();
+      const u = userEvent.setup();
+      expect(await screen.findByText('Desatualizada')).toBeInTheDocument();
+      await u.click(screen.getByRole('button', { name: 'Reemitir' }));
+      const painel = within(screen.getByRole('region', { name: 'Reemitir credencial' }));
+      expect(painel.getByText('A credencial na carteira será revogada e uma nova oferta será criada com os dados atuais.')).toBeInTheDocument();
+      await u.click(painel.getByRole('button', { name: 'Reemitir' }));
+      expect(await screen.findByText('Aguardando a carteira')).toBeInTheDocument();
+      expect(screen.queryByText('Desatualizada')).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Reemitir credencial' })).not.toBeInTheDocument();
+      expect(f.mock.calls.filter(([, i]) => i?.method === 'POST')).toHaveLength(1);
+    });
+
+    it('oferta desatualizada usa o texto de oferta', async () => {
+      simular(comDetalhe(lista(emissao('ofertada', { desatualizada: true }))));
+      renderizar();
+      await userEvent.setup().click(await screen.findByRole('button', { name: 'Reemitir' }));
+      expect(screen.getByText('A oferta atual deixará de valer e uma nova será criada com os dados atuais.')).toBeInTheDocument();
+    });
+
+    it('502 mostra Emissor indisponível. e mantém a confirmação', async () => {
+      simular(comDetalhe({ ...lista(recebida), [REE]: () => Response.json({ erro: 'Emissor indisponível.' }, { status: 502 }) }));
+      renderizar();
+      const u = userEvent.setup();
+      await u.click(await screen.findByRole('button', { name: 'Reemitir' }));
+      await u.click(within(screen.getByRole('region', { name: 'Reemitir credencial' })).getByRole('button', { name: 'Reemitir' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Emissor indisponível.');
+      expect(screen.getByRole('region', { name: 'Reemitir credencial' })).toBeInTheDocument();
     });
   });
 });

@@ -61,6 +61,14 @@ const esperar = () => new Promise<void>((r) => setTimeout(r, 5));
 const situacoes = (l: { itens: Map<string, ResultadoItem | null> }) => [...l.itens.values()].map((r) => r?.situacao);
 
 describe('ProcessadorLotes', () => {
+  it('passa a origem do lote para emitir', async () => {
+    const { repo } = repoFalso();
+    await repo.criar('escolar', 'reemissao', ids(2));
+    const origens: string[] = [];
+    await new ProcessadorLotes(repo, async (_, o) => (origens.push(o), ok), () => AGORA).despertar();
+    expect(origens).toEqual(['reemissao', 'reemissao']);
+  });
+
   it('10 itens com 2 falhas: 8 emitidas, 2 falhas e o lote concluído', async () => {
     const { repo, lotes } = repoFalso();
     await repo.criar('escolar', 'manual', ids(10));
@@ -175,6 +183,24 @@ describe('criarLote, reprocessar e recuperar', () => {
     const r = await criarLote(cheio.deps)('escolar', 'manual');
     expect(r).toMatchObject({ tipo: 'ok', lote: { total: 3, origem: 'manual' } });
     expect(cheio.despertar).toHaveBeenCalledOnce();
+  });
+
+  it('criarLote de reemissão usa as desatualizadas; sem nenhuma, nenhuma-desatualizada', async () => {
+    const { repo, lotes } = repoFalso();
+    const montarR = (n: number): DepsLotes => ({
+      repo,
+      credenciais: {
+        matriculasDesatualizadas: async () => ids(n).map((id) => ({ id, numero: `N-${id}` })),
+        matriculasElegiveis: async () => [],
+      } as unknown as RepositorioCredenciais,
+      processador: { despertar: async () => {} },
+      agora: () => AGORA,
+    });
+    expect(await criarLote(montarR(0))('escolar', 'reemissao')).toEqual({ tipo: 'nenhuma-desatualizada' });
+    expect(lotes).toHaveLength(0);
+    expect(await criarLote(montarR(2))('escolar', 'reemissao')).toMatchObject({
+      tipo: 'ok', lote: { total: 2, origem: 'reemissao' },
+    });
   });
 
   it('reprocessar só reabre falhas de lote concluído', async () => {

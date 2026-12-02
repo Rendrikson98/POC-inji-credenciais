@@ -118,8 +118,9 @@ describe('contratos de alunos', () => {
           dataNascimento: '2010-01-01',
           matriculaAtual: matricula,
           credencialEscolar: 'recebida',
+          credencialEscolarDesatualizada: true,
         },
-        { cpf: '55566677788', nome: 'Bruno', dataNascimento: '2011-02-02', matriculaAtual: null, credencialEscolar: null },
+        { cpf: '55566677788', nome: 'Bruno', dataNascimento: '2011-02-02', matriculaAtual: null, credencialEscolar: null, credencialEscolarDesatualizada: false },
       ],
       total: 2,
       pagina: 1,
@@ -163,16 +164,19 @@ describe('contratos de alunos', () => {
       revogadaEm: null,
       motivoRevogacao: null,
       ofertaUri: 'openid-credential-offer://?x=1',
+      desatualizada: false,
     };
     expect(EmissaoCredencial.safeParse(e).success).toBe(true);
     expect(EmissaoCredencial.safeParse({ ...e, situacao: 'revogada', revogadaEm: '2026-03-02T10:00:00.000Z', motivoRevogacao: 'x' }).success).toBe(true);
+    expect(EmissaoCredencial.safeParse({ ...e, situacao: 'substituida' }).success).toBe(true);
+    expect(EmissaoCredencial.safeParse({ ...e, desatualizada: undefined }).success).toBe(false);
     expect(EmissaoCredencial.safeParse({ ...e, situacao: 'cancelada' }).success).toBe(false);
     expect(EmissaoCredencial.safeParse({ ...e, revogadaEm: undefined }).success).toBe(false);
     expect(PedidoRevogacao.safeParse({ motivo: 'x' }).success).toBe(true);
     expect(PedidoRevogacao.safeParse({ motivo: '' }).success).toBe(false);
     expect(PedidoRevogacao.safeParse({ motivo: 'x'.repeat(501) }).success).toBe(false);
     expect(AlunoResumo.safeParse({ cpf: 'c', nome: 'n', dataNascimento: 'd', matriculaAtual: null }).success).toBe(false);
-    expect(AlunoResumo.safeParse({ cpf: 'c', nome: 'n', dataNascimento: 'd', matriculaAtual: null, credencialEscolar: 'revogada' }).success).toBe(true);
+    expect(AlunoResumo.safeParse({ cpf: 'c', nome: 'n', dataNascimento: 'd', matriculaAtual: null, credencialEscolar: 'revogada', credencialEscolarDesatualizada: false }).success).toBe(true);
     expect(EmissaoCredencial.safeParse({ ...e, id: 'x' }).success).toBe(false);
     expect(ListaEmissoes.safeParse({ itens: [e] }).success).toBe(true);
   });

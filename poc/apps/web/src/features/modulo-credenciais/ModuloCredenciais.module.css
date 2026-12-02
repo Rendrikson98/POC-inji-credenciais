@@ -83,3 +83,13 @@
   align-items: center;
   margin-bottom: var(--espaco-2);
 }
+
+.selo {
+  margin-left: var(--espaco-1);
+  padding: 0 var(--espaco-1);
+  border: 1px solid var(--cor-erro);
+  border-radius: 0.25rem;
+  color: var(--cor-erro);
+  font-size: 0.85em;
+  font-weight: 600;
+}

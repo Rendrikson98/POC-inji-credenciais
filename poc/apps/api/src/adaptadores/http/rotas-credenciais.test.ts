@@ -25,7 +25,7 @@ const ID = '11111111-1111-4111-8111-111111111111';
 const EMISSAO: Emissao = {
   id: ID, tipo: 'escolar', matriculaId: 'mat-1', numeroMatricula: 'M-1', cpf: CPF, situacao: 'ofertada',
   ofertaUri: 'openid-credential-offer://?x=1', expiraEm: new Date('2026-12-03T12:00:00Z'), emitidaEm: AGORA,
-  recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {},
+  recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {}, desatualizada: false,
 };
 
 function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolean; marcar?: boolean; emissao?: Partial<Emissao>; emissor?: Partial<EmissorCredenciais> } = {}) {
@@ -39,6 +39,7 @@ function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolea
     marcarRecebida: async () => {},
     marcarExpirada: async () => {},
     marcarRevogada: async () => o.marcar ?? true,
+    marcarSubstituida: async () => true,
   } as unknown as RepositorioCredenciais;
   const emissor: EmissorCredenciais = {
     criarOferta: async () => ({ ofertaUri: EMISSAO.ofertaUri }),
@@ -173,6 +174,43 @@ describe('rotas de credenciais', () => {
         }),
       );
       expect([res.statusCode, res.json()]).toEqual([502, { erro: 'Emissor indisponível.' }]);
+    });
+  });
+
+  describe('POST /credenciais/:id/reemissao', () => {
+    const DESAT = { desatualizada: true };
+    const REC = { ...DESAT, situacao: 'recebida' as const, recebidaEm: AGORA, statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation' };
+    const reemitir = (app: ReturnType<typeof servidor>, id = ID) =>
+      app.inject({ method: 'POST', url: `/credenciais/${id}/reemissao` });
+
+    it('201 com a nova emissão (ofertada e recebida)', async () => {
+      for (const emissao of [DESAT, REC]) {
+        const res = await reemitir(servidor({ emissao }));
+        expect(res.statusCode).toBe(201);
+        expect(EmissaoCredencial.parse(res.json())).toMatchObject({ situacao: 'ofertada', ofertaUri: EMISSAO.ofertaUri });
+      }
+    });
+
+    it('404 emissão inexistente', async () => {
+      const res = await reemitir(servidor(), '22222222-2222-4222-8222-222222222222');
+      expect([res.statusCode, res.json().erro]).toEqual([404, 'Emissão não encontrada.']);
+    });
+
+    it('409 em dia e matrícula não ativa', async () => {
+      const r1 = await reemitir(servidor());
+      expect([r1.statusCode, r1.json().erro]).toEqual([409, 'Só credencial vigente e desatualizada pode ser reemitida.']);
+      const r2 = await reemitir(servidor({ emissao: DESAT, matricula: { ...MATRICULA, situacao: 'concluida' } }));
+      expect([r2.statusCode, r2.json().erro]).toEqual([409, 'Só matrícula ativa recebe a Credencial Escolar.']);
+    });
+
+    it('502 na revogação e na emissão, sem vazar detalhes', async () => {
+      const falha = async () => {
+        throw new EmissorIndisponivel('http://localhost:8190 recusou');
+      };
+      const r1 = await reemitir(servidor({ emissao: REC, emissor: { revogar: falha } }));
+      expect([r1.statusCode, r1.json()]).toEqual([502, { erro: 'Emissor indisponível.' }]);
+      const r2 = await reemitir(servidor({ emissao: DESAT, emissor: { criarOferta: falha } }));
+      expect([r2.statusCode, r2.json()]).toEqual([502, { erro: 'Emissor indisponível.' }]);
     });
   });
 });

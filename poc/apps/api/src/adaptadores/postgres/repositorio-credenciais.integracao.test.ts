@@ -173,6 +173,75 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
       });
     });
 
+    it('desatualizada: listarVigentes, marcarDesatualizadas, vigenteDesatualizadaDaMatricula e matriculasDesatualizadas', async () => {
+      const m = (await repo.matriculaPorNumero(
+        (await sql<{ numero: string }>`select numero from matricula where situacao = 'ativa' order by numero offset 8 limit 1`.execute(bd)).rows[0]!.numero,
+      ))!;
+      const agora = new Date();
+      expect(await repo.vigenteDesatualizadaDaMatricula(m.id, 'escolar', agora)).toBeNull();
+      const venc = await repo.registrar(nova(m, em(-1000)));
+      const oferta = await repo.registrar(nova(m, em(3_600_000)));
+      const vigentes = async () => (await repo.listarVigentes('escolar', agora)).map((e) => e.id);
+      expect(await vigentes()).toContain(oferta.id);
+      expect(await vigentes()).not.toContain(venc.id);
+      expect(oferta.desatualizada).toBe(false);
+
+      await repo.marcarDesatualizadas([]); // sem ids não faz nada
+      await repo.marcarDesatualizadas([oferta.id, venc.id]);
+      expect(await vigentes()).not.toContain(oferta.id); // já marcada
+      expect((await repo.obter(oferta.id))!.desatualizada).toBe(true);
+      expect((await repo.vigenteDesatualizadaDaMatricula(m.id, 'escolar', agora))!.id).toBe(oferta.id);
+      expect((await repo.matriculasDesatualizadas('escolar', agora)).map((x) => x.numero)).toContain(m.numero);
+
+      // com matrícula não ativa ou sem vigente, sai da lista
+      await sql`update matricula set situacao = 'cancelada' where id = ${m.id}`.execute(bd);
+      expect((await repo.matriculasDesatualizadas('escolar', agora)).map((x) => x.numero)).not.toContain(m.numero);
+      await sql`update matricula set situacao = 'ativa' where id = ${m.id}`.execute(bd);
+      await repo.marcarExpirada(oferta.id);
+      expect(await repo.vigenteDesatualizadaDaMatricula(m.id, 'escolar', agora)).toBeNull();
+      expect((await repo.matriculasDesatualizadas('escolar', agora)).map((x) => x.numero)).not.toContain(m.numero);
+    });
+
+    it('substituida: só de ofertada; entra em listarOfertadas no prazo; resgate e revogação a aceitam', async () => {
+      const rec = {
+        credentialId: 'urn:uuid:sub', recebidaEm: new Date('2026-03-01T12:00:00Z'),
+        statusListUrl: null, statusListIndex: null, statusPurpose: null,
+      };
+      const no_prazo = await repo.registrar(nova(mat, em(3_600_000)));
+      const vencida = await repo.registrar(nova(mat, em(-1000)));
+      expect(await repo.marcarSubstituida(no_prazo.id)).toBe(true);
+      expect(await repo.marcarSubstituida(no_prazo.id)).toBe(false); // já substituída
+      await repo.marcarSubstituida(vencida.id);
+      const ids = (await repo.listarOfertadas()).map((e) => e.id);
+      expect(ids).toContain(no_prazo.id);
+      expect(ids).not.toContain(vencida.id);
+      await repo.marcarRecebida(no_prazo.id, rec);
+      expect((await repo.obter(no_prazo.id))!.situacao).toBe('recebida');
+
+      const outra_sub = await repo.registrar(nova(mat, em(3_600_000)));
+      await repo.marcarSubstituida(outra_sub.id);
+      await repo.marcarRecebida(outra_sub.id, rec);
+      await repo.marcarSubstituida(outra_sub.id); // recebida não volta a substituida
+      expect((await repo.obter(outra_sub.id))!.situacao).toBe('recebida');
+
+      const s = await repo.registrar(nova(mat, em(3_600_000)));
+      await repo.marcarSubstituida(s.id);
+      expect(await repo.marcarRevogada(s.id, { revogadaEm: new Date(), motivo: 'Substituída' })).toBe(true);
+      expect((await repo.obter(s.id))!.situacao).toBe('revogada');
+    });
+
+    it('os checks da migração aceitam substituida e reemissao e recusam o resto', async () => {
+      const e = await repo.registrar(nova(mat, em(3_600_000)));
+      await sql`update credencial set situacao = 'substituida' where id = ${e.id}`.execute(bd);
+      await expect(sql`update credencial set situacao = 'x' where id = ${e.id}`.execute(bd)).rejects.toThrow();
+      const id = randomUUID();
+      await sql`insert into lote_emissao (id, tipo, origem, situacao) values (${id}, 'escolar', 'reemissao', 'na_fila')`.execute(bd);
+      await expect(
+        sql`insert into lote_emissao (id, tipo, origem, situacao) values (${randomUUID()}, 'escolar', 'x', 'na_fila')`.execute(bd),
+      ).rejects.toThrow();
+      await sql`delete from lote_emissao where id = ${id}`.execute(bd);
+    });
+
     it('zerar remove as credenciais e conta', async () => {
       const antes =
         (await repo.listarPorCpf(mat.cpf)).length + (await repo.listarPorCpf(outra.cpf)).length;

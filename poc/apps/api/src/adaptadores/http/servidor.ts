@@ -1,9 +1,10 @@
-import type { ErroResposta } from '@poc/contratos';
+import type { ErroResposta, TipoPlanilha } from '@poc/contratos';
 import Fastify, { type FastifyError } from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import type { DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
 import { aoImportarMatriculas } from '../../aplicacao/emissao-automatica.js';
 import type { DepsLotes } from '../../aplicacao/lotes-emissao.js';
+import { marcarDesatualizadas } from '../../aplicacao/reemitir-credencial.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import type { SondaSaude } from '../../portas/sonda-saude.js';
@@ -54,7 +55,13 @@ export function criarServidor({
   });
   app.register(async (a) => rotasSaude(a, sondas));
   app.register(rotasCatalogo);
-  app.register(async (a) => rotasPlanilhas(a, repositorioMatriculas, lotes && aoImportarMatriculas(lotes)));
+  const aoImportar = async (tipo: TipoPlanilha) => {
+    if (tipo === 'matricula' && lotes) await aoImportarMatriculas(lotes)();
+    if ((tipo === 'frequencia' || tipo === 'notas') && credenciais) {
+      await marcarDesatualizadas({ ...credenciais, consulta: consultaAlunos })();
+    }
+  };
+  app.register(async (a) => rotasPlanilhas(a, repositorioMatriculas, aoImportar));
   app.register(async (a) => rotasDados(a, repositorioMatriculas));
   app.register(async (a) => rotasAlunos(a, consultaAlunos));
   if (credenciais) app.register(async (a) => rotasCredenciais(a, { ...credenciais, consulta: consultaAlunos }));

@@ -9,7 +9,7 @@ const CPF = '52998224725';
 const emissao = (sobrescrever: Partial<Emissao> = {}): Emissao => ({
   id: 'e-1', tipo: 'escolar', matriculaId: 'm', numeroMatricula: 'M-1', cpf: CPF, situacao: 'ofertada',
   ofertaUri: 'openid-credential-offer://x', expiraEm: new Date('2026-12-03T12:00:00Z'), emitidaEm: AGORA,
-  recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {},
+  recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {}, desatualizada: false,
   ...sobrescrever,
 });
 const RECEBIMENTO: Recebimento = {
@@ -17,17 +17,21 @@ const RECEBIMENTO: Recebimento = {
   statusListUrl: 'https://s/1', statusListIndex: 7, statusPurpose: 'revocation',
 };
 
-function montar(e: Emissao | null, ledger: Recebimento | null | Error) {
+function montar(e: Emissao | null, ledger: Recebimento | null | Error, revogarFalha = false) {
   const chamadas: string[] = [];
   const repo = {
     obter: async () => e,
     listarPorCpf: async () => (e ? [e] : []),
     marcarRecebida: async (id: string) => void chamadas.push(`recebida:${id}`),
     marcarExpirada: async (id: string) => void chamadas.push(`expirada:${id}`),
+    marcarRevogada: async (id: string, r: { motivo: string }) => (chamadas.push(`revogada:${id}:${r.motivo}`), true),
   } as unknown as RepositorioCredenciais;
   const emissor: EmissorCredenciais = {
     criarOferta: async () => ({ ofertaUri: '' }),
-    revogar: async () => {},
+    revogar: async () => {
+      chamadas.push('revogar');
+      if (revogarFalha) throw new EmissorIndisponivel('HTTP 500');
+    },
     buscarRecebimento: async () => {
       chamadas.push('ledger');
       if (ledger instanceof Error) throw ledger;
@@ -74,6 +78,31 @@ describe('obterEmissao / atualizarRecebimento', () => {
     const { deps, chamadas } = montar(emissao({ situacao: 'recebida' }), null);
     expect((await obterEmissao(deps, 'e-1'))?.situacao).toBe('recebida');
     expect(chamadas).toEqual([]);
+  });
+
+  it('substituída resgatada: revoga no Certify e fica revogada com o motivo', async () => {
+    const { deps, chamadas } = montar(emissao({ situacao: 'substituida' }), RECEBIMENTO);
+    expect(await obterEmissao(deps, 'e-1')).toMatchObject({
+      situacao: 'revogada', motivoRevogacao: 'Substituída por emissão com dados atualizados.', statusListIndex: 7,
+    });
+    expect(chamadas).toEqual([
+      'ledger', 'revogar', 'recebida:e-1', 'revogada:e-1:Substituída por emissão com dados atualizados.',
+    ]);
+  });
+
+  it('substituída resgatada com o emissor fora na revogação: continua substituída, nada gravado', async () => {
+    const { deps, chamadas } = montar(emissao({ situacao: 'substituida' }), RECEBIMENTO, true);
+    expect((await obterEmissao(deps, 'e-1'))?.situacao).toBe('substituida');
+    expect(chamadas).toEqual(['ledger', 'revogar']);
+  });
+
+  it('substituída não resgatada: continua substituída; vencida nem consulta o ledger', async () => {
+    const a = montar(emissao({ situacao: 'substituida' }), null);
+    expect((await obterEmissao(a.deps, 'e-1'))?.situacao).toBe('substituida');
+    expect(a.chamadas).toEqual(['ledger']);
+    const b = montar(emissao({ situacao: 'substituida', expiraEm: new Date('2026-12-01T00:00:00Z') }), RECEBIMENTO);
+    expect((await obterEmissao(b.deps, 'e-1'))?.situacao).toBe('substituida');
+    expect(b.chamadas).toEqual([]);
   });
 
   it('id inexistente: null', async () => {

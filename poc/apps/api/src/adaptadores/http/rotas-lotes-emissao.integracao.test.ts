@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import { resgatarOferta } from '../../../scripts/carteira-teste.js';
 import { emitirCredencialEscolar } from '../../aplicacao/emitir-credencial.js';
 import { ProcessadorLotes } from '../../aplicacao/lotes-emissao.js';
+import { reemitirDaMatricula } from '../../aplicacao/reemitir-credencial.js';
 import { varrerRecebimentos } from '../../aplicacao/varrer-recebimentos.js';
 import type { EmissorCredenciais } from '../../portas/emissor-credenciais.js';
 import { EmissorCertify } from '../inji-certify/emissor-certify.js';
@@ -21,6 +23,18 @@ const CSV = readFileSync(new URL('../../../../../exemplos/01-matriculas.csv', im
   .trim().split(/\r?\n/).slice(0, 4).join('\n');
 const PLANILHA = { tipo: 'matricula', arquivo: 'tres.csv', conteudo: CSV };
 
+/** Bit `indice` da status list publicada (multibase `u` + base64url de um GZIP; bit mais significativo primeiro). */
+const bitDaLista = async (idLista: string, indice: number) => {
+  const r = await fetch(`${certify}/credentials/status-list/${idLista}`);
+  const lista = (await r.json()) as { credentialSubject: { encodedList: string } };
+  const bytes = gunzipSync(Buffer.from(lista.credentialSubject.encodedList.slice(1), 'base64url'));
+  return (bytes[Math.floor(indice / 8)]! >> (7 - (indice % 8))) & 1;
+};
+
+const LINHAS = CSV.split('\n').slice(1).map((l) => l.split(','));
+const notas = (valor: number, linhas = LINHAS) =>
+  ['cpf,escola,turma,ano_letivo,disciplina,nota', ...linhas.map((l) => `${l[0]},${l[3]},${l[4]},${l[5]},Matemática,${valor}`)].join('\n');
+
 describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('lotes de emissão (ponta a ponta)', () => {
   const bd = criarBanco(urlBd);
   const repoMatriculas = new RepositorioMatriculasPostgres(bd);
@@ -34,7 +48,10 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('lotes de emissão (po
   const montar = (emissor: EmissorCredenciais) => {
     const processador = new ProcessadorLotes(
       repoLotes,
-      emitirCredencialEscolar({ repo: repoCredenciais, consulta: consultaAlunos, emissor, agora }),
+      (numero, origem) => {
+        const deps = { repo: repoCredenciais, consulta: consultaAlunos, emissor, agora };
+        return origem === 'reemissao' ? reemitirDaMatricula(deps)(numero) : emitirCredencialEscolar(deps)(numero);
+      },
       agora,
     );
     const app = criarServidor({
@@ -115,4 +132,57 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('lotes de emissão (po
 
     await repoMatriculas.zerar();
   }, 120_000);
+
+  it('reemissão: notas novas marcam desatualizadas; reemitir revoga a recebida; o lote atualiza a outra', async () => {
+    await repoMatriculas.zerar();
+    await repoLotes.definirChave('escolar', false);
+    await importar();
+    const enviar = async (conteudo: string) =>
+      expect((await app.inject({ method: 'POST', url: '/planilhas', payload: { tipo: 'notas', arquivo: 'n.csv', conteudo } })).statusCode).toBe(201);
+    const desatualizadas = async () => (await app.inject({ method: 'GET', url: '/emissoes/desatualizadas?tipo=escolar' })).json().total;
+    await enviar(notas(7));
+
+    await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar' } });
+    await processador.despertar();
+    expect(await ultimoLote()).toMatchObject({ situacao: 'concluido', emitidas: 3 });
+    expect(await desatualizadas()).toBe(0);
+
+    // resgata uma com a carteira de teste
+    const oferta = (await repoCredenciais.listarOfertadas())[0]!;
+    const credencial = await resgatarOferta(oferta.ofertaUri, { certifyUrl: certify });
+    const estado = credencial.credentialStatus as { statusListCredential: string; statusListIndex: string | number };
+    const idLista = estado.statusListCredential.split('/').pop()!;
+    const indice = Number(estado.statusListIndex);
+    await varrerRecebimentos({ repo: repoCredenciais, emissor: real, agora });
+    expect((await repoCredenciais.obter(oferta.id))!.situacao).toBe('recebida');
+    expect(await bitDaLista(idLista, indice)).toBe(0);
+
+    // notas novas para a recebida e para uma ofertada
+    const outra = (await repoCredenciais.listarOfertadas())[0]!;
+    const cpfs = [oferta.cpf, outra.cpf];
+    await enviar(notas(9, LINHAS.filter((l) => cpfs.includes(l[0]!))));
+    expect(await desatualizadas()).toBe(2);
+
+    // reemissão individual da recebida
+    const reemitida = await app.inject({ method: 'POST', url: `/credenciais/${oferta.id}/reemissao` });
+    expect(reemitida.statusCode).toBe(201);
+    expect(reemitida.json()).toMatchObject({ situacao: 'ofertada', desatualizada: false });
+    expect(await repoCredenciais.obter(oferta.id)).toMatchObject({ situacao: 'revogada', motivoRevogacao: 'Reemitida com dados atualizados.' });
+    const limite = Date.now() + 30_000;
+    while ((await bitDaLista(idLista, indice)) !== 1 && Date.now() < limite) await new Promise((r) => setTimeout(r, 1000));
+    expect(await bitDaLista(idLista, indice)).toBe(1);
+    expect(await desatualizadas()).toBe(1);
+
+    // lote de reemissão para a outra
+    const lote = await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar', reemissao: true } });
+    expect(lote.statusCode).toBe(202);
+    await processador.despertar();
+    expect(await ultimoLote()).toMatchObject({ situacao: 'concluido', origem: 'reemissao', total: 1, emitidas: 1, falhas: 0 });
+    expect(await repoCredenciais.obter(outra.id)).toMatchObject({ situacao: 'substituida' });
+    expect(await desatualizadas()).toBe(0);
+    const vazio = await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar', reemissao: true } });
+    expect([vazio.statusCode, vazio.json().erro]).toEqual([409, 'Nenhuma credencial desatualizada.']);
+
+    await repoMatriculas.zerar();
+  }, 180_000);
 });

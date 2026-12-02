@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados, contarElegiveis, criarLote, listarLotesEmissao, obterLote, reprocessarLote, listarChaves, definirChave } from './cliente';
+import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados, contarElegiveis, criarLote, listarLotesEmissao, obterLote, reprocessarLote, listarChaves, definirChave, contarDesatualizadas, reemitirCredencial } from './cliente';
 
 function mockFetch(impl: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(impl));
@@ -102,7 +102,7 @@ describe('alunos', () => {
 describe('credenciais', () => {
   const emissao = {
     id: '3f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11', tipo: 'escolar', numeroMatricula: 'M1', situacao: 'ofertada',
-    emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, revogadaEm: null, motivoRevogacao: null, ofertaUri: 'openid-credential-offer://x',
+    emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, revogadaEm: null, motivoRevogacao: null, ofertaUri: 'openid-credential-offer://x', desatualizada: false,
   };
 
   it('emitirCredencial faz POST com tipo e matrícula', async () => {
@@ -171,5 +171,24 @@ describe('lotes de emissão', () => {
   it('409 vira ErroDaApi com a mensagem', async () => {
     mockFetch(async () => Response.json({ erro: 'Nenhuma matrícula elegível.' }, { status: 409 }));
     await expect(criarLote()).rejects.toMatchObject({ name: 'ErroDaApi', message: 'Nenhuma matrícula elegível.' });
+  });
+
+  it('reemissão: rotas e corpo do lote', async () => {
+    const f = vi.fn<typeof fetch>(async (url) => {
+      const u = String(url);
+      if (u.includes('desatualizadas')) return Response.json({ total: 2 });
+      if (u.endsWith('/reemissao')) return Response.json({ erro: 'Emissor indisponível.' }, { status: 502 });
+      return Response.json(lote, { status: 202 });
+    });
+    vi.stubGlobal('fetch', f);
+    await expect(contarDesatualizadas()).resolves.toEqual({ total: 2 });
+    await expect(reemitirCredencial('abc')).rejects.toMatchObject({ name: 'ErroDaApi', message: 'Emissor indisponível.' });
+    await criarLote({ reemissao: true });
+    expect(f.mock.calls.map(([u, i]) => `${i?.method ?? 'GET'} ${u}`)).toEqual([
+      'GET /api/emissoes/desatualizadas?tipo=escolar',
+      'POST /api/credenciais/abc/reemissao',
+      'POST /api/lotes-emissao',
+    ]);
+    expect(JSON.parse(f.mock.calls[2]![1]!.body as string)).toEqual({ tipo: 'escolar', reemissao: true });
   });
 });

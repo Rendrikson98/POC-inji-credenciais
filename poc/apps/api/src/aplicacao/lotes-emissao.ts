@@ -11,7 +11,7 @@ export class ProcessadorLotes {
 
   constructor(
     private readonly repo: RepositorioLotesEmissao,
-    private readonly emitir: (numeroMatricula: string) => Promise<ResultadoEmissao>,
+    private readonly emitir: (numeroMatricula: string, origem: OrigemLote) => Promise<ResultadoEmissao>,
     private readonly agora: () => Date,
   ) {}
 
@@ -47,7 +47,7 @@ export class ProcessadorLotes {
           const item = itens[indice++]!;
           let resultado: ResultadoItem;
           try {
-            resultado = resultadoDoItem(await this.emitir(item.numero));
+            resultado = resultadoDoItem(await this.emitir(item.numero, lote.origem));
           } catch (erro) {
             console.error(`Erro inesperado ao emitir a matrícula ${item.numero}.`, erro);
             resultado = { situacao: 'falha', mensagem: 'Erro inesperado.', emissaoId: null };
@@ -68,13 +68,16 @@ export interface DepsLotes {
   agora: () => Date;
 }
 
-export type ResultadoCriarLote = { tipo: 'nenhuma-elegivel' } | { tipo: 'ok'; lote: Lote };
+export type ResultadoCriarLote = { tipo: 'nenhuma-elegivel' } | { tipo: 'nenhuma-desatualizada' } | { tipo: 'ok'; lote: Lote };
 
 export const criarLote =
   ({ repo, credenciais, processador, agora }: DepsLotes) =>
   async (tipo: TipoCredencial, origem: OrigemLote): Promise<ResultadoCriarLote> => {
-    const elegiveis = await credenciais.matriculasElegiveis(tipo, agora());
-    if (elegiveis.length === 0) return { tipo: 'nenhuma-elegivel' };
+    const reemissao = origem === 'reemissao';
+    const elegiveis = reemissao
+      ? await credenciais.matriculasDesatualizadas(tipo, agora())
+      : await credenciais.matriculasElegiveis(tipo, agora());
+    if (elegiveis.length === 0) return { tipo: reemissao ? 'nenhuma-desatualizada' : 'nenhuma-elegivel' };
     const lote = await repo.criar(tipo, origem, elegiveis.map((e) => e.id));
     void processador.despertar(); // o processamento segue em segundo plano
     return { tipo: 'ok', lote };

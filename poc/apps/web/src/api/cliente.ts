@@ -3,6 +3,7 @@ import {
   ChaveEmissao,
   DetalheAluno,
   DetalheLote,
+  Desatualizadas,
   Elegiveis,
   ListaChaves,
   ListaLotesEmissao,
@@ -97,7 +98,11 @@ export const revogarCredencial = (id: string, motivo: string) =>
   requisitar(`/credenciais/${encodeURIComponent(id)}/revogacao`, post({ motivo }), EmissaoCredencial);
 
 export const contarElegiveis = () => requisitar('/emissoes/elegiveis?tipo=escolar', undefined, Elegiveis);
-export const criarLote = () => requisitar('/lotes-emissao', post({ tipo: 'escolar' }), LoteEmissao);
+export const criarLote = ({ reemissao }: { reemissao?: boolean } = {}) =>
+  requisitar('/lotes-emissao', post({ tipo: 'escolar', ...(reemissao && { reemissao }) }), LoteEmissao);
+export const contarDesatualizadas = () => requisitar('/emissoes/desatualizadas?tipo=escolar', undefined, Desatualizadas);
+export const reemitirCredencial = (id: string) =>
+  requisitar(`/credenciais/${encodeURIComponent(id)}/reemissao`, post(), EmissaoCredencial);
 export const listarLotesEmissao = () => requisitar('/lotes-emissao', undefined, ListaLotesEmissao);
 export const obterLote = (id: string) => requisitar(`/lotes-emissao/${encodeURIComponent(id)}`, undefined, DetalheLote);
 export const reprocessarLote = (id: string) =>

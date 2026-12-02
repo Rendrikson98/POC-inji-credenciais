@@ -90,14 +90,16 @@ API correspondente (a tela só consome estas rotas):
 | `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo, arquivo, conteudo }`, em que `tipo` aceita `matricula`, `frequencia`, `notas` ou `concluintes` |
 | `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
 | `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões, envios, credenciais registradas e lotes de emissão, sem mexer no catálogo, nas chaves de emissão nem no Certify; o resumo traz `lotesEmissao`; 409 com "Há um lote de emissão em andamento." enquanto houver lote na fila ou em andamento |
-| `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente); cada item traz `credencialEscolar`, com a situação registrada da Credencial Escolar da matrícula atual |
+| `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente); cada item traz `credencialEscolar`, com a situação registrada da Credencial Escolar da matrícula atual, e `credencialEscolarDesatualizada`, que diz se ela está desatualizada |
 | `GET /alunos/:cpf` | detalhe do aluno, com todas as matrículas (da mais recente para a mais antiga), frequência, notas e conclusão; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
 | `POST /credenciais` | emite a Credencial Escolar de uma matrícula; corpo JSON `{ "tipo": "escolar", "matricula": "<número>" }`; 201 com a emissão e a oferta (`openid-credential-offer://…`), 404 se a matrícula não existe, 409 se ela não está ativa ou já tem credencial vigente, 502 se o Certify falhar |
 | `GET /credenciais/:id` | uma emissão, com a situação atualizada pelo ledger do Certify, `revogadaEm` e `motivoRevogacao`; 404 com "Emissão não encontrada." |
 | `GET /alunos/:cpf/credenciais` | as emissões do aluno, com `revogadaEm` e `motivoRevogacao`; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
 | `POST /credenciais/:id/revogacao` | revoga uma Credencial Escolar recebida; corpo JSON `{ "motivo": "..." }`, com até 200 caracteres; 200 com a emissão revogada, 400 se o motivo estiver vazio ou longo, 404 se a emissão não existe, 409 se ela não foi recebida ou já foi revogada, 502 se o emissor estiver indisponível (nada é gravado, e pode repetir) |
+| `POST /credenciais/:id/reemissao` | reemite uma Credencial Escolar desatualizada de matrícula ativa: revoga a recebida ou substitui a oferta não resgatada, e cria nova emissão; 201 com a nova emissão, 404 com "Emissão não encontrada.", 409 com a mensagem da regra, 502 com "Emissor indisponível." |
 | `GET /emissoes/elegiveis?tipo=escolar` | quantas matrículas o próximo lote incluiria; 200 com `{ tipo, total }` |
-| `POST /lotes-emissao` | cria um lote com as matrículas elegíveis e o põe na fila; corpo JSON `{ "tipo": "escolar" }`; 202 com o lote, 409 com "Nenhuma matrícula elegível." |
+| `GET /emissoes/desatualizadas?tipo=escolar` | quantas matrículas ativas têm Credencial Escolar desatualizada; 200 com `{ total }` |
+| `POST /lotes-emissao` | cria um lote com as matrículas elegíveis e o põe na fila; corpo JSON `{ "tipo": "escolar" }`; com `"reemissao": true`, o lote tem origem "Atualização" e leva as matrículas com credencial desatualizada; 202 com o lote, 409 com "Nenhuma matrícula elegível." (ou "Nenhuma credencial desatualizada." na reemissão) |
 | `GET /lotes-emissao` | os 20 lotes mais recentes, com origem, situação e contagens |
 | `GET /lotes-emissao/:id` | um lote com os itens não emitidos (aluno, matrícula, situação e mensagem); 404 com "Lote não encontrado." |
 | `POST /lotes-emissao/:id/reprocessamento` | devolve à fila só os itens com falha; 202 com o lote, 404 se o lote não existe, 409 se ele ainda não terminou ou não tem falhas |
@@ -138,6 +140,15 @@ Depois de mudar esse arquivo, recrie só o Certify, nunca com `down -v`:
 docker compose -f infra/docker-compose.yml up -d --force-recreate --no-deps certify
 ```
 
+### Reemitir a Credencial Escolar desatualizada
+
+- **Marcação:** ao aceitar uma planilha de frequência ou de notas, a api marca como **Desatualizada** as Credenciais Escolares vigentes cujo histórico (notas e frequência) mudou. O selo aparece na página do aluno e na coluna Credencial da aba Alunos. Com os exemplos, `05-notas-atualizacao.csv` marca as credenciais de 68 alunos.
+- **Reemitir:** na página do aluno, o botão "Reemitir" (com confirmação) faz a nova emissão com os dados atuais:
+  - credencial **recebida** pela carteira: é revogada no Certify com o motivo "Reemitida com dados atualizados.", e uma nova oferta é criada;
+  - oferta **ainda não resgatada**: a antiga fica "Substituída", e uma nova oferta é criada.
+- **Oferta substituída resgatada:** se a carteira ainda resgatar a oferta antiga, a varredura do recebimento a revoga sozinha, com o motivo "Substituída por emissão com dados atualizados.".
+- A reemissão é decisão da secretaria: a emissão automática não reemite quando chegam notas.
+
 ### Emissões em lote
 
 Na aba Emissões do módulo de credenciais:
@@ -147,6 +158,7 @@ Na aba Emissões do módulo de credenciais:
 - **Andamento:** cada lote mostra a situação (na fila, em andamento ou concluído), a barra de progresso e as contagens de emitidas, ignoradas e falhas. Enquanto houver lote na fila ou em andamento, a lista se atualiza sozinha.
 - **Falhas e ignoradas:** em um lote com itens não emitidos, "Ver detalhes" mostra cada aluno, com a matrícula, a situação e a mensagem. Ignorada quer dizer que a regra recusou a emissão, por exemplo porque a matrícula deixou de ser ativa. Falha quer dizer que o emissor não respondeu ou houve erro inesperado.
 - **Reprocessar falhas:** com o lote concluído e com falhas, o botão devolve só essas falhas à fila.
+- **Atualizar em lote (N):** aparece quando há credenciais desatualizadas. Cria um lote de origem "Atualização" com as matrículas delas, e as falhas são reprocessadas como nos outros lotes.
 - O lote não envia nada aos alunos. Cada oferta continua sendo compartilhada pela página do aluno, como na emissão individual.
 
 ### Simular a carteira

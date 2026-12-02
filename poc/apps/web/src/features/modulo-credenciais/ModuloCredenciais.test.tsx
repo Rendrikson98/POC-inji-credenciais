@@ -8,7 +8,7 @@ import { PaginaAluno } from './PaginaAluno';
 import { PaginaModuloCredenciais } from './PaginaModuloCredenciais';
 
 const matricula = { numero: 'M1', escola: 'AL-MCZ-01', escolaNome: 'Escola Jaraguá', turma: 'EF6A-M', turmaNome: '6º ano A', anoLetivo: 2025, situacao: 'concluida' as const };
-const aluno = (n: number): AlunoResumo => ({ cpf: `1112223${String(n).padStart(4, '0')}`.slice(0, 11), nome: `Aluno ${n}`, dataNascimento: '2010-03-09', matriculaAtual: matricula, credencialEscolar: null });
+const aluno = (n: number): AlunoResumo => ({ cpf: `1112223${String(n).padStart(4, '0')}`.slice(0, 11), nome: `Aluno ${n}`, dataNascimento: '2010-03-09', matriculaAtual: matricula, credencialEscolar: null, credencialEscolarDesatualizada: false });
 const pagina = (total: number, numero = 1, itens = [aluno(1), aluno(2)]) => ({ itens, total, pagina: numero, tamanho: 50 });
 
 const catalogo = {
@@ -68,6 +68,16 @@ describe('coluna Credencial', () => {
     expect(screen.getByRole('columnheader', { name: 'Credencial' })).toBeInTheDocument();
     expect(within(linhas[1]!).getAllByRole('cell').at(-1)).toHaveTextContent('Revogada');
     expect(within(linhas[2]!).getAllByRole('cell').at(-1)).toHaveTextContent('—');
+  });
+});
+
+describe('selo Desatualizada', () => {
+  it('aparece ao lado da situação da credencial', async () => {
+    simular(() => Response.json(pagina(2, 1, [{ ...aluno(1), credencialEscolar: 'recebida', credencialEscolarDesatualizada: true }, aluno(2)])));
+    renderizar();
+    const linhas = await screen.findAllByRole('row');
+    expect(within(linhas[1]!).getByText('Desatualizada')).toBeInTheDocument();
+    expect(within(linhas[2]!).queryByText('Desatualizada')).not.toBeInTheDocument();
   });
 });
 

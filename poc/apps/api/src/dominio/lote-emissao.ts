@@ -1,6 +1,6 @@
 export type SituacaoLote = 'na_fila' | 'em_andamento' | 'concluido';
 export type SituacaoItem = 'pendente' | 'emitida' | 'ignorada' | 'falha';
-export type OrigemLote = 'manual' | 'automatica';
+export type OrigemLote = 'manual' | 'automatica' | 'reemissao';
 
 // Estruturalmente igual a ResultadoEmissao (aplicacao): o dominio nao importa de fora.
 export type ResultadoDaEmissao =

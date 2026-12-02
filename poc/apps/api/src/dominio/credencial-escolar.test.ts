@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  historicoMudou,
+  podeReemitir,
   montarCredencialEscolar,
   podeEmitirEscolar,
   situacaoAtual,
@@ -153,5 +155,41 @@ describe('situacaoAtual', () => {
     expect(situacaoAtual({ situacao: 'ofertada', expiraEm }, new Date('2026-12-02T11:59:59Z'))).toBe('ofertada');
     expect(situacaoAtual({ situacao: 'recebida', expiraEm }, new Date('2027-01-01T00:00:00Z'))).toBe('recebida');
     expect(situacaoAtual({ situacao: 'expirada', expiraEm }, new Date('2026-01-01T00:00:00Z'))).toBe('expirada');
+  });
+});
+
+describe('historicoMudou', () => {
+  const h = [{ anoLetivo: 2024, etapa: 'e', serie: 's', escola: 'x', frequencia: 90, disciplinas: [{ disciplina: 'Arte', nota: 7 }] }];
+  it('igual, mesmo com chaves em outra ordem, não mudou', () => {
+    const emitido = [{ disciplinas: [{ nota: 7, disciplina: 'Arte' }], frequencia: 90, escola: 'x', serie: 's', etapa: 'e', anoLetivo: 2024 }];
+    expect(historicoMudou(emitido, h)).toBe(false);
+  });
+  it('nota, ano ou frequência diferentes mudaram', () => {
+    const nota = [{ ...h[0]!, disciplinas: [{ disciplina: 'Arte', nota: 8 }] }];
+    expect(historicoMudou(nota, h)).toBe(true);
+    expect(historicoMudou(h, [...h, { ...h[0]!, anoLetivo: 2025 }])).toBe(true);
+    expect(historicoMudou([{ ...h[0]!, frequencia: undefined }], h)).toBe(true);
+    expect(historicoMudou(undefined, h)).toBe(true);
+  });
+});
+
+describe('podeReemitir', () => {
+  const agora = new Date('2026-12-02T12:00:00Z');
+  const futuro = new Date('2026-12-03T12:00:00Z');
+  const base = { situacao: 'recebida' as const, expiraEm: futuro, desatualizada: true };
+  const msgEmissao = 'Só credencial vigente e desatualizada pode ser reemitida.';
+  it('aceita recebida ou ofertada no prazo, desatualizada, matrícula ativa', () => {
+    expect(podeReemitir(base, 'ativa', agora)).toBeNull();
+    expect(podeReemitir({ ...base, situacao: 'ofertada' }, 'ativa', agora)).toBeNull();
+  });
+  it('recusa emissão não vigente ou em dia', () => {
+    expect(podeReemitir({ ...base, desatualizada: false }, 'ativa', agora)).toBe(msgEmissao);
+    expect(podeReemitir({ ...base, situacao: 'ofertada', expiraEm: new Date('2026-12-01T00:00:00Z') }, 'ativa', agora)).toBe(msgEmissao);
+    for (const s of ['revogada', 'expirada', 'substituida'] as const)
+      expect(podeReemitir({ ...base, situacao: s }, 'ativa', agora)).toBe(msgEmissao);
+  });
+  it('recusa matrícula não ativa, depois da emissão', () => {
+    expect(podeReemitir(base, 'transferida', agora)).toBe('Só matrícula ativa recebe a Credencial Escolar.');
+    expect(podeReemitir({ ...base, desatualizada: false }, 'transferida', agora)).toBe(msgEmissao);
   });
 });

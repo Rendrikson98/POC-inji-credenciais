@@ -1,4 +1,4 @@
-import { ChaveEmissao, DetalheLote, Elegiveis, ErroResposta, ListaChaves, ListaLotesEmissao, LoteEmissao } from '@poc/contratos';
+import { ChaveEmissao, Desatualizadas, DetalheLote, Elegiveis, ErroResposta, ListaChaves, ListaLotesEmissao, LoteEmissao } from '@poc/contratos';
 import { describe, expect, it, vi } from 'vitest';
 import type { DepsLotes } from '../../aplicacao/lotes-emissao.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
@@ -13,8 +13,8 @@ const lote = (s: Partial<Lote> = {}): Lote => ({
   concluidoEm: new Date('2026-12-02T12:01:00Z'), total: 3, pendentes: 0, emitidas: 1, ignoradas: 1, falhas: 1, ...s,
 });
 
-function montar(opcoes: { lote?: Lote | null; elegiveis?: number; chaveLigada?: boolean } = {}) {
-  const { lote: l = lote(), elegiveis = 2, chaveLigada = false } = opcoes;
+function montar(opcoes: { lote?: Lote | null; elegiveis?: number; desatualizadas?: number; chaveLigada?: boolean } = {}) {
+  const { lote: l = lote(), elegiveis = 2, desatualizadas = 3, chaveLigada = false } = opcoes;
   const despertar = vi.fn(async () => {});
   const criar = vi.fn(async () => lote({ situacao: 'na_fila', concluidoEm: null, origem: 'manual' }));
   const repo = {
@@ -30,7 +30,10 @@ function montar(opcoes: { lote?: Lote | null; elegiveis?: number; chaveLigada?: 
   } as unknown as RepositorioLotesEmissao;
   const lotes: DepsLotes = {
     repo,
-    credenciais: { matriculasElegiveis: async () => Array.from({ length: elegiveis }, (_, i) => ({ id: `${i}`, numero: `N${i}` })) } as unknown as RepositorioCredenciais,
+    credenciais: {
+      matriculasElegiveis: async () => Array.from({ length: elegiveis }, (_, i) => ({ id: `${i}`, numero: `N${i}` })),
+      matriculasDesatualizadas: async () => Array.from({ length: desatualizadas }, (_, i) => ({ id: `${i}`, numero: `D${i}` })),
+    } as unknown as RepositorioCredenciais,
     processador: { despertar },
     agora: () => new Date('2026-12-02T12:00:00Z'),
   };
@@ -57,6 +60,22 @@ describe('rotas de lotes de emissão', () => {
     expect(despertar).toHaveBeenCalledOnce();
     const vazio = await montar({ elegiveis: 0 }).app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar' } });
     expect([vazio.statusCode, ErroResposta.parse(vazio.json()).erro]).toEqual([409, 'Nenhuma matrícula elegível.']);
+  });
+
+  it('GET /emissoes/desatualizadas', async () => {
+    const res = await montar({ desatualizadas: 4 }).app.inject({ method: 'GET', url: '/emissoes/desatualizadas?tipo=escolar' });
+    expect(Desatualizadas.parse(res.json())).toEqual({ total: 4 });
+  });
+
+  it('POST /lotes-emissao com reemissao: origem reemissao; 409 sem desatualizadas', async () => {
+    const { app, criar } = montar();
+    const res = await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar', reemissao: true } });
+    expect(res.statusCode).toBe(202);
+    expect(criar).toHaveBeenCalledWith('escolar', 'reemissao', ['0', '1', '2']);
+    const vazio = await montar({ desatualizadas: 0 }).app.inject({
+      method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar', reemissao: true },
+    });
+    expect([vazio.statusCode, vazio.json().erro]).toEqual([409, 'Nenhuma credencial desatualizada.']);
   });
 
   it('GET /lotes-emissao e /lotes-emissao/:id', async () => {

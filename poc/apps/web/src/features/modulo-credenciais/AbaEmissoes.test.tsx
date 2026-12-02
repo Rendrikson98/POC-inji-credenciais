@@ -26,9 +26,11 @@ const chamadas = (f: ReturnType<typeof simular>, chave: string) =>
   f.mock.calls.filter(([u, i]) => `${i?.method ?? 'GET'} ${u}` === chave).length;
 
 const ELEGIVEIS = 'GET /api/emissoes/elegiveis?tipo=escolar';
+const DESAT = 'GET /api/emissoes/desatualizadas?tipo=escolar';
 const base = (total = 3): Record<string, Rota> => ({
   [ELEGIVEIS]: () => Response.json({ tipo: 'escolar', total }),
   'GET /api/chaves-emissao': () => Response.json({ itens: [{ tipo: 'escolar', ligada: false }] }),
+  [DESAT]: () => Response.json({ total: 0 }),
 });
 
 async function abrir() {
@@ -164,5 +166,27 @@ describe('aba Emissões', () => {
     const u = await abrir();
     await u.click(await screen.findByRole('button', { name: 'Emitir em lote (3)' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Nenhuma matrícula elegível.');
+  });
+
+  it('Atualizar em lote (N) cria o lote de reemissão, mostra origem Atualização e some com 0', async () => {
+    let total = 2;
+    const f = simular({
+      ...base(),
+      [DESAT]: () => Response.json({ total }),
+      'GET /api/lotes-emissao': () => Response.json({ itens: [lote({ origem: 'reemissao' })] }),
+      'POST /api/lotes-emissao': () => { total = 0; return Response.json(lote({ origem: 'reemissao' }), { status: 202 }); },
+    });
+    const u = await abrir();
+    expect(await screen.findByText('Atualização')).toBeInTheDocument();
+    await u.click(await screen.findByRole('button', { name: 'Atualizar em lote (2)' }));
+    expect(JSON.parse(f.mock.calls.find(([, i]) => i?.method === 'POST')![1]!.body as string)).toEqual({ tipo: 'escolar', reemissao: true });
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Atualizar em lote/ })).not.toBeInTheDocument());
+  });
+
+  it('sem desatualizadas não há botão de atualizar', async () => {
+    simular({ ...base(), 'GET /api/lotes-emissao': () => Response.json({ itens: [] }) });
+    await abrir();
+    await screen.findByRole('button', { name: 'Emitir em lote (3)' });
+    expect(screen.queryByRole('button', { name: /Atualizar em lote/ })).not.toBeInTheDocument();
   });
 });
