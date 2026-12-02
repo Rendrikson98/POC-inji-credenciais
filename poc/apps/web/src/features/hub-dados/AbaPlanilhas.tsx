@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiForaDoAr, ErroDaApi, enviarPlanilha, listarLotes, zerarDados } from '../../api/cliente';
+import type { TipoPlanilha } from '@poc/contratos';
 import estilos from './Hub.module.css';
+import { TIPOS_PLANILHA } from './tipos-planilha';
 
 const AVISO_ZERAR =
-  'Os alunos, as matrículas e os envios serão apagados. O catálogo é mantido. Deseja continuar?';
+  'Os alunos, as matrículas, as frequências, as notas, as conclusões e os envios serão apagados. O catálogo é mantido. Deseja continuar?';
 
 function Erro({ erro }: { erro: unknown }) {
   if (erro instanceof ApiForaDoAr) return <p role="alert" className={estilos.erro}>api fora do ar</p>;
@@ -25,7 +27,11 @@ export function AbaPlanilhas() {
   const [arquivo, setArquivo] = useState<File | null>(null);
   const lotes = useQuery({ queryKey: ['lotes'], queryFn: listarLotes, retry: false });
   const atualizar = () => cliente.invalidateQueries({ queryKey: ['lotes'] });
-  const envio = useMutation({ mutationFn: enviarPlanilha, onSuccess: atualizar });
+  const [tipo, setTipo] = useState<TipoPlanilha>('matricula');
+  const envio = useMutation({
+    mutationFn: (a: File) => enviarPlanilha(a, tipo),
+    onSuccess: atualizar,
+  });
   const zerar = useMutation({ mutationFn: zerarDados, onSuccess: atualizar });
 
   const aoZerar = () => {
@@ -36,7 +42,24 @@ export function AbaPlanilhas() {
   return (
     <>
       <section aria-labelledby="titulo-envio">
-        <h2 id="titulo-envio">Enviar planilha de matrícula</h2>
+        <h2 id="titulo-envio">Enviar planilha</h2>
+        <p>
+          <label>
+            Tipo da planilha{' '}
+            <select
+              value={tipo}
+              onChange={(e) => {
+                setTipo(e.target.value as TipoPlanilha);
+                envio.reset();
+              }}
+            >
+              {Object.entries(TIPOS_PLANILHA).map(([valor, t]) => (
+                <option key={valor} value={valor}>{t.rotulo}</option>
+              ))}
+            </select>
+          </label>
+        </p>
+        <p>Colunas: {TIPOS_PLANILHA[tipo].colunas.join(', ')}</p>
         <label>
           Arquivo CSV{' '}
           <input type="file" accept=".csv" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
@@ -48,8 +71,8 @@ export function AbaPlanilhas() {
         {resumo && !envio.error && (
           <div aria-live="polite">
             <p>
-              Total: {resumo.total} · Aceitas: {resumo.aceitas} · Rejeitadas: {resumo.rejeitadas} · Novas:{' '}
-              {resumo.novas} · Atualizadas: {resumo.atualizadas}
+              Total: {resumo.total} · Aceitas: {resumo.aceitas} · Rejeitadas: {resumo.rejeitadas} · Novos:{' '}
+              {resumo.novas} · Atualizados: {resumo.atualizadas}
             </p>
             {resumo.rejeicoes.length > 0 && (
               <table className={estilos.tabela}>
@@ -74,11 +97,12 @@ export function AbaPlanilhas() {
         {!!lotes.data?.length && (
           <table className={estilos.tabela}>
             <thead>
-              <tr><th>Arquivo</th><th>Data</th><th>Aceitas</th><th>Rejeitadas</th><th>Novas</th><th>Atualizadas</th></tr>
+              <tr><th>Tipo</th><th>Arquivo</th><th>Data</th><th>Aceitas</th><th>Rejeitadas</th><th>Novos</th><th>Atualizados</th></tr>
             </thead>
             <tbody>
               {lotes.data.map((l) => (
                 <tr key={l.id}>
+                  <td>{TIPOS_PLANILHA[l.tipo].rotulo}</td>
                   <td>{l.arquivo}</td>
                   <td>{new Date(l.recebidoEm).toLocaleString('pt-BR')}</td>
                   <td>{l.aceitas}</td><td>{l.rejeitadas}</td><td>{l.novas}</td><td>{l.atualizadas}</td>
@@ -95,7 +119,8 @@ export function AbaPlanilhas() {
         {zerar.error && <Erro erro={zerar.error} />}
         {zerar.data && !zerar.error && (
           <p aria-live="polite">
-            Apagados: {zerar.data.alunos} alunos, {zerar.data.matriculas} matrículas, {zerar.data.lotes} envios.
+            Apagados: {zerar.data.alunos} alunos, {zerar.data.matriculas} matrículas, {zerar.data.frequencias}{' '}
+            frequências, {zerar.data.notas} notas, {zerar.data.conclusoes} conclusões, {zerar.data.lotes} envios.
           </p>
         )}
       </section>

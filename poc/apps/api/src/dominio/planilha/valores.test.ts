@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anoLetivo, data, normalizarTexto } from './valores.js';
+import { anoLetivo, data, normalizarTexto, numero } from './valores.js';
 
 describe('data', () => {
   it('aceita AAAA-MM-DD e DD/MM/AAAA', () => {
@@ -33,5 +33,20 @@ describe('normalizarTexto', () => {
     expect(normalizarTexto(' Data Nascimento ')).toBe('data_nascimento');
     expect(normalizarTexto('Ano-Letivo')).toBe('ano_letivo');
     expect(normalizarTexto('Situação')).toBe('situacao');
+  });
+});
+
+describe('numero', () => {
+  it('aceita vírgula, ponto, negativo e inteiro', () => {
+    expect(numero('7,5')).toBe(7.5);
+    expect(numero('7.5')).toBe(7.5);
+    expect(numero('-1')).toBe(-1);
+    expect(numero('10')).toBe(10);
+  });
+  it('devolve null para o que não é número', () => {
+    expect(numero('abc')).toBeNull();
+    expect(numero('')).toBeNull();
+    expect(numero('7,5,2')).toBeNull();
+    expect(numero('1e3')).toBeNull();
   });
 });

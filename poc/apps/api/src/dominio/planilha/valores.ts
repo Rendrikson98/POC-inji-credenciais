@@ -18,3 +18,11 @@ export function anoLetivo(v: string): number | null {
   const n = Number(v);
   return n >= 2000 && n <= 2100 ? n : null;
 }
+
+// Número com ponto ou vírgula decimal (`7,5`, `7.5`, `-1`); `null` se não for número.
+export function numero(v: string): number | null {
+  return /^-?\d+([.,]\d+)?$/.test(v.trim()) ? Number(v.trim().replace(',', '.')) : null;
+}
+
+// Uma casa decimal; o epsilon evita 7,85 virar 7,8 por ponto flutuante.
+export const arredondar1 = (n: number): number => Math.round(n * 10 + 1e-9) / 10;

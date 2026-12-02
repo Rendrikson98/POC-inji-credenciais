@@ -1,4 +1,12 @@
-import { Catalogo, ErroResposta, ListaLotes, ResumoLote, ResumoZerar, SaudeResposta } from '@poc/contratos';
+import {
+  Catalogo,
+  ErroResposta,
+  ListaLotes,
+  ResumoLote,
+  ResumoZerar,
+  SaudeResposta,
+  type TipoPlanilha,
+} from '@poc/contratos';
 import type { ZodType } from 'zod';
 
 export class ApiForaDoAr extends Error {
@@ -54,7 +62,7 @@ export const obterSaude = () => requisitar('/saude', undefined, SaudeResposta);
 export const obterCatalogo = () => requisitar('/catalogo', undefined, Catalogo);
 export const listarLotes = () => requisitar('/planilhas', undefined, ListaLotes);
 export const zerarDados = () => requisitar('/dados/zerar', post(), ResumoZerar);
-export async function enviarPlanilha(arquivo: File): Promise<ResumoLote> {
+export async function enviarPlanilha(arquivo: File, tipo: TipoPlanilha): Promise<ResumoLote> {
   const conteudo = await arquivo.text();
-  return requisitar('/planilhas', post({ tipo: 'matricula', arquivo: arquivo.name, conteudo }), ResumoLote);
+  return requisitar('/planilhas', post({ tipo, arquivo: arquivo.name, conteudo }), ResumoLote);
 }

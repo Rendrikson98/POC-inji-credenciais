@@ -51,19 +51,43 @@ Depois abra http://localhost:5173.
 
 Com a api e a tela no ar, abra http://localhost:5173/hub-dados (ou entre pelo portal, pela área Hub).
 
-- **Aba Planilhas:** envie `poc/exemplos/01-matriculas.csv`. O resumo mostra **550 linhas aceitas**.
+- **Aba Planilhas:** escolha o **Tipo da planilha** (Matrícula, Frequência, Notas ou Concluintes). A tela mostra as colunas esperadas do tipo escolhido.
 - **Reenviar não duplica:** enviando o mesmo arquivo de novo, as 550 linhas aparecem como **atualizadas**, e o número de alunos e matrículas não muda.
-- **Zerar dados:** apaga alunos, matrículas e envios, e mantém o catálogo. Pede confirmação.
+- **Zerar dados:** apaga alunos, matrículas, frequências, notas, conclusões e envios, e mantém o catálogo. Pede confirmação.
 - **Aba Catálogo:** lista UFs, municípios, escolas e turmas. Dá para filtrar por UF (por exemplo, PE).
+
+### Roteiro das seis planilhas
+
+Num banco zerado, envie os arquivos de `poc/exemplos/` nesta ordem, escolhendo o tipo de cada um. Nenhuma linha é rejeitada.
+
+| Arquivo | Tipo | Aceitas | Novos | Atualizados |
+|---|---|---|---|---|
+| `01-matriculas.csv` | Matrícula | 550 | 550 | 0 |
+| `02-frequencia.csv` | Frequência | 534 | 534 | 0 |
+| `03-notas-parcial.csv` | Notas | 1225 | 1225 | 0 |
+| `04-concluintes-2025.csv` | Concluintes | 19 | 19 | 0 |
+| `05-notas-atualizacao.csv` | Notas | 190 | 142 | 48 |
+| `06-concluintes-2026.csv` | Concluintes | 124 | 124 | 0 |
+
+Ao final, ficam **143 matrículas concluídas** (19 de 2025 e 124 de 2026).
+
+### Regras de envio
+
+- Frequência, notas e concluintes exigem a matrícula enviada antes (mesmo CPF, escola e turma).
+- O percentual de frequência precisa bater com (aulas − faltas) / aulas, com tolerância de 0,1.
+- A nota vai de 0 a 10, e a disciplina precisa existir na etapa da turma.
+- Nota reenviada substitui a anterior.
+- Matrícula transferida ou cancelada não pode ser concluída.
+- Reenviar a planilha de matrícula não desfaz conclusões.
 
 API correspondente (a tela só consome estas rotas):
 
 | Método e rota | Uso |
 |---|---|
 | `GET /catalogo` | UFs, municípios, escolas e turmas |
-| `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo: "matricula", arquivo, conteudo }` |
+| `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo, arquivo, conteudo }`, em que `tipo` aceita `matricula`, `frequencia`, `notas` ou `concluintes` |
 | `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
-| `POST /dados/zerar` | zera alunos, matrículas e envios, sem mexer no catálogo |
+| `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões e envios, sem mexer no catálogo |
 
 ## CPFs do roteiro
 
@@ -106,7 +130,7 @@ No PowerShell: `$env:POC_TESTE_INTEGRACAO = '1'; npm run test -w @poc/api`.
 
 O único teste de integração (`apps/api/src/adaptadores/postgres/sonda-postgres.integracao.test.ts`) lê a variável `DATABASE_URL`. Se ela não estiver definida, usa `postgres://poc:poc@localhost:5435/gestao_escolar`, que é o mesmo valor do `.env.exemplo`. O Vitest não carrega o `.env` sozinho, então, para outra URL, exporte `DATABASE_URL` no shell. Sem `POC_TESTE_INTEGRACAO=1`, o teste é pulado.
 
-> **Aviso:** os testes de integração zeram o banco da POC (alunos, matrículas e envios). Depois de rodá-los, reenvie `poc/exemplos/01-matriculas.csv` pelo Hub de dados para voltar às 550 matrículas.
+> **Aviso:** os testes de integração zeram o banco da POC (alunos, matrículas, frequências, notas, conclusões e envios). Depois de rodá-los, reenvie as planilhas de `poc/exemplos/` pelo Hub de dados, na ordem do roteiro.
 
 Verificação manual do emissor, pelo gateway HTTPS:
 

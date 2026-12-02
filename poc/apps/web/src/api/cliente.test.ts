@@ -58,14 +58,14 @@ describe('requisitar (funções do Hub)', () => {
     const lote = { id: '1', tipo: 'matricula', arquivo: 'm.csv', recebidoEm: 'x', total: 1, aceitas: 1, rejeitadas: 0, novas: 1, atualizadas: 0, rejeicoes: [] };
     const f = vi.fn<typeof fetch>(async () => Response.json(lote, { status: 201 }));
     vi.stubGlobal('fetch', f);
-    await expect(enviarPlanilha(new File(['cpf\n1'], 'm.csv'))).resolves.toEqual(lote);
+    await expect(enviarPlanilha(new File(['cpf\n1'], 'm.csv'), 'notas')).resolves.toEqual(lote);
     const [url, init] = f.mock.calls[0]!;
     expect(url).toBe('/api/planilhas');
-    expect(JSON.parse(init!.body as string)).toEqual({ tipo: 'matricula', arquivo: 'm.csv', conteudo: 'cpf\n1' });
+    expect(JSON.parse(init!.body as string)).toEqual({ tipo: 'notas', arquivo: 'm.csv', conteudo: 'cpf\n1' });
   });
 
   it('zerarDados faz POST sem corpo e sem content-type JSON', async () => {
-    const f = vi.fn<typeof fetch>(async () => Response.json({ alunos: 0, matriculas: 0, lotes: 0 }));
+    const f = vi.fn<typeof fetch>(async () => Response.json({ alunos: 0, matriculas: 0, frequencias: 0, notas: 0, conclusoes: 0, lotes: 0 }));
     vi.stubGlobal('fetch', f);
     await zerarDados();
     const [url, init] = f.mock.calls[0]!;

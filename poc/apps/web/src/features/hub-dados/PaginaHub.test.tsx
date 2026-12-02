@@ -99,7 +99,7 @@ describe('Hub de dados', () => {
     expect(await screen.findByRole('button', { name: 'Enviando…' })).toBeDisabled();
     liberar();
     expect(await screen.findByText(/Aceitas: 550/)).toBeInTheDocument();
-    expect(screen.getByText(/Novas: 550/)).toBeInTheDocument();
+    expect(screen.getByText(/Novos: 550/)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Nenhum envio ainda.')).not.toBeInTheDocument());
     expect(chamadas(f, 'GET /api/planilhas')).toBe(2);
     expect(within(screen.getByRole('table')).getByText('m.csv')).toBeInTheDocument();
@@ -139,7 +139,7 @@ describe('Hub de dados', () => {
     const u = userEvent.setup();
     renderizar();
     await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/alunos.*matrículas.*envios.*catálogo é mantido/));
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/alunos.*matrículas.*frequências.*notas.*conclusões.*envios.*catálogo é mantido/));
     expect(chamadas(f, 'POST /api/dados/zerar')).toBe(0);
   });
 
@@ -149,7 +149,7 @@ describe('Hub de dados', () => {
       'GET /api/planilhas': () => Response.json(lotes),
       'POST /api/dados/zerar': () => {
         lotes = [];
-        return Response.json({ alunos: 550, matriculas: 550, lotes: 1 });
+        return Response.json({ alunos: 550, matriculas: 550, frequencias: 540, notas: 3000, conclusoes: 20, lotes: 1 });
       },
     });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -157,8 +157,62 @@ describe('Hub de dados', () => {
     renderizar();
     await screen.findByRole('table');
     await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
-    expect(await screen.findByText(/550 alunos, 550 matrículas, 1 envios/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/550 alunos, 550 matrículas, 540\s+frequências, 3000 notas, 20 conclusões, 1 envios/),
+    ).toBeInTheDocument();
     expect(await screen.findByText('Nenhum envio ainda.')).toBeInTheDocument();
+  });
+
+  it('envio de notas manda tipo notas no corpo', async () => {
+    const f = simular({
+      'GET /api/planilhas': () => Response.json([]),
+      'POST /api/planilhas': () => Response.json(lote({ tipo: 'notas' }), { status: 201 }),
+    });
+    const u = userEvent.setup();
+    renderizar();
+    await u.selectOptions(screen.getByLabelText('Tipo da planilha'), 'notas');
+    await escolher(u);
+    await u.click(screen.getByRole('button', { name: 'Enviar' }));
+    await screen.findByText(/Aceitas: 2/);
+    const post = f.mock.calls.find(([, i]) => i?.method === 'POST')!;
+    expect(JSON.parse(post[1]!.body as string).tipo).toBe('notas');
+  });
+
+  it('o tipo padrão é Matrícula e Frequência mostra as colunas de frequência', async () => {
+    simular({ 'GET /api/planilhas': () => Response.json([]) });
+    const u = userEvent.setup();
+    renderizar();
+    const seletor = screen.getByLabelText('Tipo da planilha');
+    expect(seletor).toHaveValue('matricula');
+    expect(screen.getByText(/Colunas: cpf, nome, data_nascimento/)).toBeInTheDocument();
+    await u.selectOptions(seletor, 'frequencia');
+    expect(screen.getByText('Colunas: cpf, escola, turma, ano_letivo, aulas_dadas, faltas, percentual')).toBeInTheDocument();
+  });
+
+  it('o histórico mostra o tipo de cada lote', async () => {
+    simular({
+      'GET /api/planilhas': () =>
+        Response.json([lote({ id: '2', tipo: 'notas', arquivo: 'n.csv' }), lote({ id: '1', tipo: 'matricula' })]),
+    });
+    renderizar();
+    const linhas = within(await screen.findByRole('table')).getAllByRole('row');
+    expect(within(linhas[0]!).getByText('Atualizados')).toBeInTheDocument();
+    expect(within(linhas[1]!).getAllByRole('cell')[0]).toHaveTextContent('Notas');
+    expect(within(linhas[2]!).getAllByRole('cell')[0]).toHaveTextContent('Matrícula');
+  });
+
+  it('trocar o tipo limpa o resumo do envio anterior', async () => {
+    simular({
+      'GET /api/planilhas': () => Response.json([]),
+      'POST /api/planilhas': () => Response.json(lote(), { status: 201 }),
+    });
+    const u = userEvent.setup();
+    renderizar();
+    await escolher(u);
+    await u.click(screen.getByRole('button', { name: 'Enviar' }));
+    await screen.findByText(/Aceitas: 2/);
+    await u.selectOptions(screen.getByLabelText('Tipo da planilha'), 'concluintes');
+    expect(screen.queryByText(/Aceitas:/)).not.toBeInTheDocument();
   });
 
   it('api fora do ar nas planilhas', async () => {

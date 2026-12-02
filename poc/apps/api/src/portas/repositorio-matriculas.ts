@@ -1,6 +1,22 @@
-import type { MatriculaValida } from '../dominio/matricula.js';
+import type { ConclusaoValida } from '../dominio/conclusao.js';
+import type { FrequenciaValida } from '../dominio/frequencia.js';
+import type { MatriculaValida, Situacao } from '../dominio/matricula.js';
+import type { NotaValida } from '../dominio/nota.js';
+import type { TipoPlanilha } from '../dominio/planilha/tipos.js';
 
-export type TipoPlanilha = 'matricula';
+export type { TipoPlanilha };
+
+export interface ChaveMatricula {
+  cpf: string;
+  escola: string;
+  turma: string;
+}
+
+export type RegistrosLote =
+  | { tipo: 'matricula'; itens: MatriculaValida[] }
+  | { tipo: 'frequencia'; itens: FrequenciaValida[] }
+  | { tipo: 'notas'; itens: NotaValida[] }
+  | { tipo: 'concluintes'; itens: ConclusaoValida[] };
 
 export interface Rejeicao {
   linha: number;
@@ -28,14 +44,19 @@ export interface LoteGravado {
 }
 
 export interface ResumoZerar {
+  frequencias: number;
+  notas: number;
+  conclusoes: number;
   alunos: number;
   matriculas: number;
   lotes: number;
 }
 
 export interface RepositorioMatriculas {
-  /** Uma transação: lote e matrículas gravam juntos ou nada grava. aceitas = matriculas.length; rejeitadas = rejeicoes.length. */
-  gravarLote(lote: LoteNovo, matriculas: MatriculaValida[]): Promise<LoteGravado>;
+  /** Uma transação: lote e registros gravam juntos ou nada grava. aceitas = registros.itens.length; rejeitadas = rejeicoes.length. */
+  gravarLote(lote: LoteNovo, registros: RegistrosLote): Promise<LoteGravado>;
+  /** Situação de cada matrícula existente; a chave do Map é chaveMatricula(...). Chave sem matrícula não aparece. */
+  situacoesDasMatriculas(chaves: ChaveMatricula[]): Promise<Map<string, Situacao>>;
   /** Mais recentes primeiro. */
   listarLotes(): Promise<LoteGravado[]>;
   zerar(): Promise<ResumoZerar>;

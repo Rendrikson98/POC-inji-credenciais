@@ -1,6 +1,5 @@
-import { cpfValido, normalizarCpf } from './cpf.js';
-import { contextoDaTurma } from './catalogo.js';
-import { anoLetivo, data, normalizarTexto } from './planilha/valores.js';
+import { data, normalizarTexto } from './planilha/valores.js';
+import { validarBase, type ResultadoLinha } from './planilha/linha-base.js';
 
 export const COLUNAS_MATRICULA = ['cpf', 'nome', 'data_nascimento', 'escola', 'turma', 'ano_letivo', 'situacao'] as const;
 
@@ -17,28 +16,15 @@ export interface MatriculaValida {
   situacao: Situacao;
 }
 
-export type ResultadoLinha = { ok: true; dados: MatriculaValida } | { ok: false; motivo: string };
+export const chaveMatricula = (m: { cpf: string; escola: string; turma: string }): string =>
+  `${m.cpf}|${m.escola}|${m.turma}`;
 
-export function validarLinhaMatricula(v: Record<string, string>): ResultadoLinha {
-  const vazios = COLUNAS_MATRICULA.filter((c) => !v[c]);
-  if (vazios.length) return { ok: false, motivo: `Campo obrigatório vazio: ${vazios.join(', ')}.` };
-  const [cpfBruto, nome, nascBruto, escolaBruta, turmaBruta, anoBruto, sitBruta] = COLUNAS_MATRICULA.map((c) => v[c]!) as [
-    string, string, string, string, string, string, string,
-  ];
-
-  const cpf = normalizarCpf(cpfBruto);
-  if (!cpfValido(cpf)) {
-    return { ok: false, motivo: `CPF inválido: "${cpfBruto}" (precisa ter 11 dígitos e dígitos verificadores corretos).` };
-  }
-
-  const escola = escolaBruta.toUpperCase();
-  const turma = turmaBruta.toUpperCase();
-  if (!contextoDaTurma(escola, turma)) {
-    return { ok: false, motivo: `Escola ou turma fora do catálogo: escola "${escolaBruta}", turma "${turmaBruta}".` };
-  }
-
-  const ano = anoLetivo(anoBruto);
-  if (ano === null) return { ok: false, motivo: `Ano letivo inválido: "${anoBruto}".` };
+export function validarLinhaMatricula(v: Record<string, string>): ResultadoLinha<MatriculaValida> {
+  const base = validarBase(v, COLUNAS_MATRICULA);
+  if (!base.ok) return base;
+  const { cpf, escola, turma, anoLetivo } = base.dados;
+  const nascBruto = v.data_nascimento ?? '';
+  const sitBruta = v.situacao ?? '';
 
   const nascimento = data(nascBruto);
   if (!nascimento) {
@@ -50,5 +36,5 @@ export function validarLinhaMatricula(v: Record<string, string>): ResultadoLinha
     return { ok: false, motivo: `Situação inválida: "${sitBruta}" (use ativa, transferida, cancelada ou concluida).` };
   }
 
-  return { ok: true, dados: { cpf, nome, nascimento, escola, turma, anoLetivo: ano, situacao } };
+  return { ok: true, dados: { cpf, nome: v.nome ?? '', nascimento, escola, turma, anoLetivo, situacao } };
 }

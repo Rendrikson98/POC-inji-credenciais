@@ -15,9 +15,10 @@ const lote = {
 };
 
 describe('contratos de planilhas e erros', () => {
-  it('EnvioPlanilha aceita matricula e recusa notas ou arquivo vazio', () => {
+  it('EnvioPlanilha aceita os quatro tipos e recusa boletim ou arquivo vazio', () => {
     expect(EnvioPlanilha.safeParse({ tipo: 'matricula', arquivo: 'a.csv', conteudo: '' }).success).toBe(true);
-    expect(EnvioPlanilha.safeParse({ tipo: 'notas', arquivo: 'a.csv', conteudo: 'x' }).success).toBe(false);
+    expect(EnvioPlanilha.safeParse({ tipo: 'notas', arquivo: 'a.csv', conteudo: 'x' }).success).toBe(true);
+    expect(EnvioPlanilha.safeParse({ tipo: 'boletim', arquivo: 'a.csv', conteudo: 'x' }).success).toBe(false);
     expect(EnvioPlanilha.safeParse({ tipo: 'matricula', arquivo: '', conteudo: 'x' }).success).toBe(false);
   });
 
@@ -28,7 +29,10 @@ describe('contratos de planilhas e erros', () => {
   });
 
   it('ResumoZerar e ErroResposta', () => {
-    expect(ResumoZerar.safeParse({ alunos: 1, matriculas: 2, lotes: 3 }).success).toBe(true);
+    expect(
+      ResumoZerar.safeParse({ alunos: 1, matriculas: 2, frequencias: 3, notas: 4, conclusoes: 5, lotes: 6 }).success,
+    ).toBe(true);
+    expect(ResumoZerar.safeParse({ alunos: 1, matriculas: 2, lotes: 3 }).success).toBe(false);
     expect(ErroResposta.safeParse({ erro: 'x', colunasFaltando: ['cpf'] }).success).toBe(true);
     expect(ErroResposta.safeParse({}).success).toBe(false);
   });
