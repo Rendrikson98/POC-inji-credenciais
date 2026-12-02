@@ -49,6 +49,19 @@ export default tseslint.config(
   },
 
   {
+    files: ['apps/api/src/**/*.ts'],
+    ignores: ['apps/api/src/adaptadores/**', '**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'fetch',
+          message: 'Dominio e aplicacao nao fazem I/O; use uma porta (portas/) implementada em adaptadores/.',
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/web/src/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
   },

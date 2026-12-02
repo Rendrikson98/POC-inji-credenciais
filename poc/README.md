@@ -7,9 +7,20 @@ O código próprio fica em `apps/api` (Node/TypeScript) e `apps/web` (React/Vite
 ## Pré-requisitos
 
 - Node 22 (versão em `.nvmrc`; `engines` exige `>=22`)
-- Docker, para o Postgres de `infra/`
+- Docker, para a stack de `infra/` (Postgres do domínio, banco do Inji, Certify, Verify e gateway)
+- No Windows, o Git Bash, para rodar `infra/gerar-certificado.sh`
 
-Portas usadas: api `4000`, tela `5173`, Postgres `5435` (escutando só em `127.0.0.1`).
+Portas usadas, todas em `127.0.0.1`:
+
+| Porta | Serviço |
+|---|---|
+| 4000 | api |
+| 5173 | tela |
+| 5435 | Postgres do domínio (`postgres-poc`) |
+| 5436 | banco do Inji (`inji-db`) |
+| 8190 | Inji Certify (emissor) |
+| 8192 | Inji Verify (verificador) |
+| 8443 | gateway HTTPS de `emissor.poc.test` |
 
 ## Como subir
 
@@ -18,6 +29,7 @@ Na pasta `poc/`, nesta ordem:
 ```bash
 npm install
 cp .env.exemplo .env
+bash infra/gerar-certificado.sh
 docker compose -f infra/docker-compose.yml up -d
 npm run migrar -w @poc/api
 npm run dev -w @poc/api     # terminal 1
@@ -26,9 +38,14 @@ npm run dev -w @poc/web     # terminal 2
 
 No PowerShell, o `cp` vira `Copy-Item .env.exemplo .env`.
 
+- `gerar-certificado.sh` cria `infra/certs/` (`cert.pem` e `key.pem`, ignorados pelo git), com o certificado de teste de `emissor.poc.test`. Se os arquivos já existem, não faz nada. Usa a imagem `alpine/openssl` pelo Docker, então não precisa de `openssl` no host. Rode antes do compose, porque o compose monta esses arquivos.
+- `docker compose -f infra/docker-compose.yml up -d` sobe tudo: `postgres-poc`, `inji-db`, `certify`, `verify` e `gateway`.
+- O Certify leva 1–3 minutos para subir. Até terminar, aparece como "indisponível" no portal, e isso é esperado.
+- `CERTIFY_URL` (padrão `http://localhost:8190/v1/certify`) e `VERIFY_URL` (padrão `http://localhost:8192/v1/verify`) vêm do `.env.exemplo`. A api usa as duas nas sondas de saúde.
+
 Depois abra http://localhost:5173.
 
-> Hoje o `infra/docker-compose.yml` sobe só o Postgres. Certify e Verify ainda não estão no compose.
+> Memória: a stack de testes de avaliação (`inji-certify/docker-compose/docker-compose-injistack`, a partir de `poc/`: `../inji-certify/docker-compose/docker-compose-injistack`) ocupa bastante memória. Quando não estiver em uso, pare-a com `docker compose -f ../inji-certify/docker-compose/docker-compose-injistack/docker-compose.yaml stop`. As duas podem rodar juntas, mas é melhor parar a de testes quando não for usada.
 
 ## Como verificar
 
@@ -47,6 +64,28 @@ POC_TESTE_INTEGRACAO=1 npm run test -w @poc/api
 No PowerShell: `$env:POC_TESTE_INTEGRACAO = '1'; npm run test -w @poc/api`.
 
 O único teste de integração (`apps/api/src/adaptadores/postgres/sonda-postgres.integracao.test.ts`) lê a variável `DATABASE_URL`. Se ela não estiver definida, usa `postgres://poc:poc@localhost:5435/gestao_escolar`, que é o mesmo valor do `.env.exemplo`. O Vitest não carrega o `.env` sozinho, então, para outra URL, exporte `DATABASE_URL` no shell. Sem `POC_TESTE_INTEGRACAO=1`, o teste é pulado.
+
+Verificação manual do emissor, pelo gateway HTTPS:
+
+```bash
+curl -sk --resolve emissor.poc.test:8443:127.0.0.1 https://emissor.poc.test:8443/.well-known/did.json
+```
+
+`-k` aceita o certificado de teste, e `--resolve` faz o nome apontar para `127.0.0.1` sem editar o arquivo `hosts`. A resposta deve ter `id` igual a `did:web:emissor.poc.test`. A chave (`verificationMethod`) só aparece depois que houver configuração de credencial cadastrada (atividade 6).
+
+## Zerar o ambiente Inji
+
+Use estes comandos para recriar só os serviços do Inji e seus dados. **Não use `docker compose down -v`:** ele apagaria também o volume `postgres-poc-dados`, que é o domínio da POC.
+
+```bash
+docker compose -f infra/docker-compose.yml rm -sf certify verify gateway inji-db
+docker volume rm poc-inji-db poc-certify-chaves
+docker compose -f infra/docker-compose.yml up -d
+```
+
+Atenção:
+- Isso gera uma **nova chave do emissor**. O `did:web` continua o mesmo, mas credenciais emitidas antes deixam de verificar.
+- Os dois volumes, `poc-certify-chaves` (chave do Certify) e `poc-inji-db` (registros de chave e banco do Verify), só devem ser removidos **juntos**. Remover um só deixa o emissor inconsistente.
 
 ## Estrutura
 
@@ -89,3 +128,4 @@ Cada decisão está em um ADR, em `docs/adr/`:
 - [0002: Backend em Node + TypeScript](docs/adr/0002-backend-node-typescript.md)
 - [0003: Telas em React com TypeScript (Vite)](docs/adr/0003-telas-react-typescript.md)
 - [0004: Carteira Inji Mobile com credenciais ldp_vc VCDM 2.0](docs/adr/0004-carteira-inji-mobile-ldp-vc.md)
+- [0005: Ambiente Inji próprio da POC](docs/adr/0005-ambiente-inji-proprio.md)

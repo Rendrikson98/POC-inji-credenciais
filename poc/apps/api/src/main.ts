@@ -1,5 +1,7 @@
 import { criarServidor } from './adaptadores/http/servidor.js';
 import { criarBanco } from './adaptadores/postgres/conexao.js';
+import { SondaCertify } from './adaptadores/inji-certify/sonda-certify.js';
+import { SondaVerify } from './adaptadores/inji-verify/sonda-verify.js';
 import { SondaPostgres } from './adaptadores/postgres/sonda-postgres.js';
 import { lerConfig } from './config.js';
 
@@ -12,5 +14,9 @@ try {
 }
 
 const bd = criarBanco(config.DATABASE_URL);
-const app = criarServidor([new SondaPostgres(bd)]);
+const app = criarServidor([
+  new SondaPostgres(bd),
+  new SondaCertify(config.CERTIFY_URL),
+  new SondaVerify(config.VERIFY_URL),
+]);
 await app.listen({ port: config.API_PORTA, host: '127.0.0.1' });

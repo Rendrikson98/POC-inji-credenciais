@@ -1,6 +1,6 @@
 # repositórios do Inji clonados localmente (as alterações de config estão em config-inji-certify/)
-inji-certify/
-inji-verify/
+/inji-certify/
+/inji-verify/
 node_modules/
 target/
 # chaves de teste geradas localmente

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ApiForaDoAr, obterSaude } from '../api/cliente';
 import estilos from './IndicadorSaude.module.css';
+import { rotuloServico } from './rotulos-servicos';
 
 export function IndicadorSaude() {
   const { data, error, isPending } = useQuery({
@@ -29,7 +30,7 @@ export function IndicadorSaude() {
                 <span className={s.disponivel ? estilos.ok : estilos.erro}>
                   {s.disponivel ? '✔ disponível' : '✖ indisponível'}
                 </span>{' '}
-                {s.nome}
+                {rotuloServico(s.nome)}
                 {s.detalhe && <span className={estilos.detalhe}> ({s.detalhe})</span>}
               </li>
             ))}

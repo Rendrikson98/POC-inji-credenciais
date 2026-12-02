@@ -40,6 +40,12 @@ describe('regras de camada do ESLint', () => {
     expect(await regras(bom, 'apps/web/src/features/portal/x.ts')).toEqual([]);
   });
 
+  it('fetch na api so e permitido em adaptadores', async () => {
+    const codigo = `export const f = () => fetch('/x');\n`;
+    expect(await regras(codigo, 'apps/api/src/aplicacao/x.ts')).toContain('no-restricted-globals');
+    expect(await regras(codigo, 'apps/api/src/adaptadores/inji-certify/x.ts')).toEqual([]);
+  });
+
   it('fetch so e permitido em web/src/api', async () => {
     const codigo = `export const f = () => fetch('/x');\n`;
     expect(await regras(codigo, 'apps/web/src/features/portal/x.tsx')).toContain(
