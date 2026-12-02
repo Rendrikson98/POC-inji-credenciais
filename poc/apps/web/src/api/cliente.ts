@@ -1,4 +1,5 @@
-import { SaudeResposta } from '@poc/contratos';
+import { Catalogo, ErroResposta, ListaLotes, ResumoLote, ResumoZerar, SaudeResposta } from '@poc/contratos';
+import type { ZodType } from 'zod';
 
 export class ApiForaDoAr extends Error {
   constructor(causa?: unknown) {
@@ -14,17 +15,46 @@ export class RespostaInvalida extends Error {
   }
 }
 
-export async function obterSaude(): Promise<SaudeResposta> {
+export class ErroDaApi extends Error {
+  constructor(
+    mensagem: string,
+    readonly colunasFaltando?: string[],
+  ) {
+    super(mensagem);
+    this.name = 'ErroDaApi';
+  }
+}
+
+async function requisitar<T>(caminho: string, init: RequestInit | undefined, esquema: ZodType<T>): Promise<T> {
   let resposta: Response;
   try {
-    resposta = await fetch('/api/saude');
+    resposta = await fetch(`/api${caminho}`, init);
   } catch (erro) {
     throw new ApiForaDoAr(erro);
   }
-  if (resposta.status !== 200) throw new ApiForaDoAr(resposta.status);
+  if (resposta.status >= 500) throw new ApiForaDoAr(resposta.status);
   try {
-    return SaudeResposta.parse(await resposta.json());
+    const corpo: unknown = await resposta.json();
+    if (resposta.ok) return esquema.parse(corpo);
+    const { erro, colunasFaltando } = ErroResposta.parse(corpo);
+    throw new ErroDaApi(erro, colunasFaltando);
   } catch (erro) {
+    if (erro instanceof ErroDaApi) throw erro;
     throw new RespostaInvalida(erro);
   }
+}
+
+// sem corpo, sem content-type: o Fastify recusa JSON vazio
+const post = (corpo?: unknown): RequestInit =>
+  corpo === undefined
+    ? { method: 'POST' }
+    : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) };
+
+export const obterSaude = () => requisitar('/saude', undefined, SaudeResposta);
+export const obterCatalogo = () => requisitar('/catalogo', undefined, Catalogo);
+export const listarLotes = () => requisitar('/planilhas', undefined, ListaLotes);
+export const zerarDados = () => requisitar('/dados/zerar', post(), ResumoZerar);
+export async function enviarPlanilha(arquivo: File): Promise<ResumoLote> {
+  const conteudo = await arquivo.text();
+  return requisitar('/planilhas', post({ tipo: 'matricula', arquivo: arquivo.name, conteudo }), ResumoLote);
 }

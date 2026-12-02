@@ -1,5 +1,6 @@
 import { Migrator } from 'kysely/migration';
 import * as m0001 from './migracoes/0001_poc_meta.js';
+import * as m0002 from './migracoes/0002_matriculas.js';
 import { criarBanco } from './conexao.js';
 import { lerConfig } from '../../config.js';
 
@@ -7,7 +8,7 @@ const bd = criarBanco(lerConfig().DATABASE_URL);
 // provedor estático: nova migração = novo import aqui
 const migrador = new Migrator({
   db: bd,
-  provider: { getMigrations: async () => ({ '0001_poc_meta': m0001 }) },
+  provider: { getMigrations: async () => ({ '0001_poc_meta': m0001, '0002_matriculas': m0002 }) },
 });
 
 const { error, results } = await migrador.migrateToLatest();

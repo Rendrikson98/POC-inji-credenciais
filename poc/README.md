@@ -47,6 +47,47 @@ Depois abra http://localhost:5173.
 
 > Memória: a stack de testes de avaliação (`inji-certify/docker-compose/docker-compose-injistack`, a partir de `poc/`: `../inji-certify/docker-compose/docker-compose-injistack`) ocupa bastante memória. Quando não estiver em uso, pare-a com `docker compose -f ../inji-certify/docker-compose/docker-compose-injistack/docker-compose.yaml stop`. As duas podem rodar juntas, mas é melhor parar a de testes quando não for usada.
 
+## Hub de dados
+
+Com a api e a tela no ar, abra http://localhost:5173/hub-dados (ou entre pelo portal, pela área Hub).
+
+- **Aba Planilhas:** envie `poc/exemplos/01-matriculas.csv`. O resumo mostra **550 linhas aceitas**.
+- **Reenviar não duplica:** enviando o mesmo arquivo de novo, as 550 linhas aparecem como **atualizadas**, e o número de alunos e matrículas não muda.
+- **Zerar dados:** apaga alunos, matrículas e envios, e mantém o catálogo. Pede confirmação.
+- **Aba Catálogo:** lista UFs, municípios, escolas e turmas. Dá para filtrar por UF (por exemplo, PE).
+
+API correspondente (a tela só consome estas rotas):
+
+| Método e rota | Uso |
+|---|---|
+| `GET /catalogo` | UFs, municípios, escolas e turmas |
+| `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo: "matricula", arquivo, conteudo }` |
+| `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
+| `POST /dados/zerar` | zera alunos, matrículas e envios, sem mexer no catálogo |
+
+## CPFs do roteiro
+
+Os 14 alunos do roteiro da POC Sunbird RC tinham CPFs sem dígitos verificadores válidos. Na planilha de exemplo, cada um foi trocado por um CPF válido. Os nomes não mudaram.
+
+| Antigo | Novo | Aluno |
+|---|---|---|
+| 11122233301 | 11122230109 | Ana Clara Ribeiro |
+| 11122233302 | 11122230290 | Bruno Henrique Santos |
+| 11122233303 | 11122230370 | Carla Beatriz Lima |
+| 11122233304 | 11122230451 | Diego Alves Pereira |
+| 11122233305 | 11122230532 | Elisa Moura Cardoso |
+| 11122233306 | 11122230613 | Felipe Augusto Rocha |
+| 11122233307 | 11122230702 | Gabriela Nunes Teixeira |
+| 11122233308 | 11122230885 | Heitor Martins Costa |
+| 11122233309 | 11122230966 | Isabela Ferreira Gomes |
+| 11122233310 | 11122231008 | João Pedro Barbosa |
+| 11122233311 | 11122231180 | Karina Silveira Duarte |
+| 11122233312 | 11122231261 | Lucas Araújo Freitas |
+| 11122233313 | 11122231342 | Mateus Oliveira Prado |
+| 11122233314 | 11122231423 | Natália Cristina Vieira |
+
+Se a planilha de exemplo for usada no roteiro antigo, os CPFs antigos não existem mais no CSV.
+
 ## Como verificar
 
 Lint, testes e build de todos os workspaces:
@@ -64,6 +105,8 @@ POC_TESTE_INTEGRACAO=1 npm run test -w @poc/api
 No PowerShell: `$env:POC_TESTE_INTEGRACAO = '1'; npm run test -w @poc/api`.
 
 O único teste de integração (`apps/api/src/adaptadores/postgres/sonda-postgres.integracao.test.ts`) lê a variável `DATABASE_URL`. Se ela não estiver definida, usa `postgres://poc:poc@localhost:5435/gestao_escolar`, que é o mesmo valor do `.env.exemplo`. O Vitest não carrega o `.env` sozinho, então, para outra URL, exporte `DATABASE_URL` no shell. Sem `POC_TESTE_INTEGRACAO=1`, o teste é pulado.
+
+> **Aviso:** os testes de integração zeram o banco da POC (alunos, matrículas e envios). Depois de rodá-los, reenvie `poc/exemplos/01-matriculas.csv` pelo Hub de dados para voltar às 550 matrículas.
 
 Verificação manual do emissor, pelo gateway HTTPS:
 

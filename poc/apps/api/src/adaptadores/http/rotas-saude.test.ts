@@ -1,24 +1,30 @@
 import { SaudeResposta } from '@poc/contratos';
 import { describe, expect, it } from 'vitest';
+import type { RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import { criarServidor } from './servidor.js';
+
+const repositorioMatriculas = {} as RepositorioMatriculas; // /saude não toca o repositório
 
 describe('GET /saude', () => {
   it('200 e ok com sondas disponíveis', async () => {
-    const app = criarServidor([{ nome: 'banco', verificar: async () => {} }]);
+    const app = criarServidor({ sondas: [{ nome: 'banco', verificar: async () => {} }], repositorioMatriculas });
     const res = await app.inject({ method: 'GET', url: '/saude' });
     expect(res.statusCode).toBe(200);
     expect(SaudeResposta.parse(res.json()).estado).toBe('ok');
   });
 
   it('200 e degradado quando a sonda falha', async () => {
-    const app = criarServidor([
-      {
-        nome: 'banco',
-        verificar: async () => {
-          throw new Error('ECONNREFUSED conexão recusada');
+    const app = criarServidor({
+      sondas: [
+        {
+          nome: 'banco',
+          verificar: async () => {
+            throw new Error('ECONNREFUSED conexão recusada');
+          },
         },
-      },
-    ]);
+      ],
+      repositorioMatriculas,
+    });
     const res = await app.inject({ method: 'GET', url: '/saude' });
     expect(res.statusCode).toBe(200);
     const corpo = SaudeResposta.parse(res.json());
