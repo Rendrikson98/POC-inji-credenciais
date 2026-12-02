@@ -1,7 +1,10 @@
 import {
   Catalogo,
+  DetalheAluno,
   ErroResposta,
+  type FiltroAlunos,
   ListaLotes,
+  PaginaAlunos,
   ResumoLote,
   ResumoZerar,
   SaudeResposta,
@@ -62,6 +65,13 @@ export const obterSaude = () => requisitar('/saude', undefined, SaudeResposta);
 export const obterCatalogo = () => requisitar('/catalogo', undefined, Catalogo);
 export const listarLotes = () => requisitar('/planilhas', undefined, ListaLotes);
 export const zerarDados = () => requisitar('/dados/zerar', post(), ResumoZerar);
+export function listarAlunos(filtro: Partial<Record<keyof FiltroAlunos, string | number>>) {
+  const params = new URLSearchParams();
+  for (const [campo, valor] of Object.entries(filtro)) if (valor !== undefined && valor !== '') params.set(campo, String(valor));
+  const qs = params.toString();
+  return requisitar(`/alunos${qs ? `?${qs}` : ''}`, undefined, PaginaAlunos);
+}
+export const obterAluno = (cpf: string) => requisitar(`/alunos/${encodeURIComponent(cpf)}`, undefined, DetalheAluno);
 export async function enviarPlanilha(arquivo: File, tipo: TipoPlanilha): Promise<ResumoLote> {
   const conteudo = await arquivo.text();
   return requisitar('/planilhas', post({ tipo, arquivo: arquivo.name, conteudo }), ResumoLote);

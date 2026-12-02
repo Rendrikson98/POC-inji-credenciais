@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { Catalogo, EnvioPlanilha, ErroResposta, ListaLotes, ResumoLote, ResumoZerar } from './index.js';
+import {
+  Catalogo,
+  DetalheAluno,
+  EnvioPlanilha,
+  ErroResposta,
+  FiltroAlunos,
+  ListaLotes,
+  PaginaAlunos,
+  ResumoLote,
+  ResumoZerar,
+} from './index.js';
 
 const lote = {
   id: 'a1',
@@ -41,5 +51,61 @@ describe('contratos de planilhas e erros', () => {
     const vazio = { estados: [], municipios: [], escolas: [], turmas: [], etapas: [], turnos: [], disciplinas: { EF: [], EM: [] } };
     expect(Catalogo.safeParse(vazio).success).toBe(true);
     expect(Catalogo.safeParse({ ...vazio, disciplinas: { EF: [] } }).success).toBe(false);
+  });
+});
+
+const matricula = {
+  numero: '1',
+  escola: 'E1',
+  escolaNome: 'Escola Um',
+  turma: 'T1',
+  turmaNome: 'Turma 1',
+  anoLetivo: 2026,
+  situacao: 'ativa',
+};
+
+describe('contratos de alunos', () => {
+  it('FiltroAlunos usa os padrões e converte a querystring', () => {
+    expect(FiltroAlunos.parse({})).toMatchObject({ pagina: 1, tamanho: 50 });
+    expect(FiltroAlunos.parse({ pagina: '2', tamanho: '100' })).toMatchObject({ pagina: 2, tamanho: 100 });
+  });
+
+  it('FiltroAlunos recusa valores fora do limite ou desconhecidos', () => {
+    expect(FiltroAlunos.safeParse({ tamanho: '500' }).success).toBe(false);
+    expect(FiltroAlunos.safeParse({ pagina: '0' }).success).toBe(false);
+    expect(FiltroAlunos.safeParse({ situacao: 'x' }).success).toBe(false);
+  });
+
+  it('PaginaAlunos aceita uma página com e sem matrícula', () => {
+    const pagina = {
+      itens: [
+        { cpf: '11122233344', nome: 'Ana', dataNascimento: '2010-01-01', matriculaAtual: matricula },
+        { cpf: '55566677788', nome: 'Bruno', dataNascimento: '2011-02-02', matriculaAtual: null },
+      ],
+      total: 2,
+      pagina: 1,
+      tamanho: 50,
+    };
+    expect(PaginaAlunos.safeParse(pagina).success).toBe(true);
+  });
+
+  it('DetalheAluno aceita histórico completo e matrícula sem notas', () => {
+    const detalhe = {
+      cpf: '11122233344',
+      nome: 'Ana',
+      dataNascimento: '2010-01-01',
+      matriculas: [
+        {
+          ...matricula,
+          situacao: 'concluida',
+          etapa: 'EM',
+          frequencias: [{ anoLetivo: 2025, aulasDadas: 800, faltas: 20, percentual: 97.5 }],
+          notas: [{ anoLetivo: 2025, disciplina: 'Matemática', nota: 8.5 }],
+          conclusao: { anoLetivo: 2025, dataConclusao: '2025-12-15' },
+        },
+        { ...matricula, etapa: null, frequencias: [], notas: [], conclusao: null },
+      ],
+    };
+    expect(DetalheAluno.safeParse(detalhe).success).toBe(true);
   });
 });

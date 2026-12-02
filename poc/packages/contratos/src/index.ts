@@ -1,3 +1,4 @@
+export * from './alunos.js';
 export * from './catalogo.js';
 export * from './erros.js';
 export * from './planilhas.js';

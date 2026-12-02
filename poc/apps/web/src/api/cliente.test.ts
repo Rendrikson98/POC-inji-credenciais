@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiForaDoAr, ErroDaApi, RespostaInvalida, enviarPlanilha, listarLotes, obterSaude, zerarDados } from './cliente';
+import { ApiForaDoAr, ErroDaApi, RespostaInvalida, enviarPlanilha, listarAlunos, listarLotes, obterAluno, obterSaude, zerarDados } from './cliente';
 
 function mockFetch(impl: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(impl));
@@ -71,5 +71,25 @@ describe('requisitar (funções do Hub)', () => {
     const [url, init] = f.mock.calls[0]!;
     expect(url).toBe('/api/dados/zerar');
     expect(init).toEqual({ method: 'POST' });
+  });
+});
+
+describe('alunos', () => {
+  const pagina = { itens: [], total: 0, pagina: 1, tamanho: 50 };
+
+  it('listarAlunos só leva na querystring os campos preenchidos', async () => {
+    const f = vi.fn<typeof fetch>(async () => Response.json(pagina));
+    vi.stubGlobal('fetch', f);
+    await listarAlunos({ pagina: 2, busca: 'Júlia', escola: '', situacao: undefined });
+    expect(f.mock.calls[0]![0]).toBe('/api/alunos?pagina=2&busca=J%C3%BAlia');
+    await listarAlunos({});
+    expect(f.mock.calls[1]![0]).toBe('/api/alunos');
+  });
+
+  it('obterAluno codifica o CPF e 404 vira ErroDaApi', async () => {
+    const f = vi.fn<typeof fetch>(async () => Response.json({ erro: 'Aluno não encontrado.' }, { status: 404 }));
+    vi.stubGlobal('fetch', f);
+    await expect(obterAluno('1/2')).rejects.toMatchObject({ message: 'Aluno não encontrado.' });
+    expect(f.mock.calls[0]![0]).toBe('/api/alunos/1%2F2');
   });
 });

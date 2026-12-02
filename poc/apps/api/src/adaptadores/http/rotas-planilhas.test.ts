@@ -1,6 +1,7 @@
 import { Catalogo, ErroResposta, ListaLotes, ResumoLote, ResumoZerar } from '@poc/contratos';
 import { describe, expect, it } from 'vitest';
 import { chaveMatricula, type Situacao } from '../../dominio/matricula.js';
+import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { LoteGravado, RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import { criarServidor } from './servidor.js';
 
@@ -22,7 +23,8 @@ const repoFalso = (sobrescrever: Partial<RepositorioMatriculas> = {}): Repositor
   ...sobrescrever,
 });
 
-const servidor = (repo = repoFalso()) => criarServidor({ sondas: [], repositorioMatriculas: repo });
+const consultaAlunos = {} as ConsultaAlunos; // estas rotas não leem alunos
+const servidor = (repo = repoFalso()) => criarServidor({ sondas: [], repositorioMatriculas: repo, consultaAlunos });
 const envio = (conteudo: string, tipo = 'matricula') => ({ tipo, arquivo: 'a.csv', conteudo });
 
 describe('rotas de catálogo, planilhas e dados', () => {

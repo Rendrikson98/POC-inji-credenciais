@@ -1,8 +1,10 @@
 import type { ErroResposta } from '@poc/contratos';
 import Fastify, { type FastifyError } from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import type { SondaSaude } from '../../portas/sonda-saude.js';
+import { rotasAlunos } from './rotas-alunos.js';
 import { rotasCatalogo } from './rotas-catalogo.js';
 import { rotasDados } from './rotas-dados.js';
 import { rotasPlanilhas } from './rotas-planilhas.js';
@@ -13,9 +15,11 @@ const LIMITE_CORPO_BYTES = 2 * 1024 * 1024; // cerca de 25 000 linhas de planilh
 export function criarServidor({
   sondas,
   repositorioMatriculas,
+  consultaAlunos,
 }: {
   sondas: SondaSaude[];
   repositorioMatriculas: RepositorioMatriculas;
+  consultaAlunos: ConsultaAlunos;
 }) {
   // logger só em erro: o 500 esconde o detalhe do cliente, então ele precisa ir para o console
   const app = Fastify({ bodyLimit: LIMITE_CORPO_BYTES, logger: { level: 'error' } });
@@ -43,5 +47,6 @@ export function criarServidor({
   app.register(rotasCatalogo);
   app.register(async (a) => rotasPlanilhas(a, repositorioMatriculas));
   app.register(async (a) => rotasDados(a, repositorioMatriculas));
+  app.register(async (a) => rotasAlunos(a, consultaAlunos));
   return app;
 }

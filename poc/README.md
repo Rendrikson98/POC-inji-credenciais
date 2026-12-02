@@ -88,6 +88,21 @@ API correspondente (a tela só consome estas rotas):
 | `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo, arquivo, conteudo }`, em que `tipo` aceita `matricula`, `frequencia`, `notas` ou `concluintes` |
 | `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
 | `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões e envios, sem mexer no catálogo |
+| `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente) |
+| `GET /alunos/:cpf` | detalhe do aluno, com todas as matrículas (da mais recente para a mais antiga), frequência, notas e conclusão; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
+
+## Módulo de credenciais
+
+Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entre pelo portal, pela área Módulo de credenciais). A tela abre na aba Alunos, que é a única nesta versão.
+
+- **Lista vazia até o envio das planilhas:** com o banco zerado, a aba mostra "Nenhum aluno encontrado." e indica o Hub de dados. Envie as planilhas pelo Hub antes de usar a aba.
+- **Busca:** por nome, sem acento e sem diferença entre maiúsculas e minúsculas, ou por CPF, com ou sem pontuação.
+- **Filtros:** escola (do catálogo) e situação. Os dois valem para a matrícula mais recente de cada aluno.
+- **Paginação:** 50 alunos por página, com o total de alunos encontrados. Mudar a busca ou um filtro volta à página 1.
+- **Endereço:** página, busca e filtros ficam na URL. Recarregar a tela ou voltar do detalhe mantém a mesma lista.
+- **Detalhe:** clique no nome do aluno para abrir `/modulo-credenciais/alunos/:cpf`. Ele mostra os dados do aluno e uma seção por matrícula, com frequência, notas por disciplina e data de conclusão, quando houver. Dados ainda não recebidos aparecem como "Ainda não recebida(s)".
+
+As credenciais emitidas entram na próxima atividade (emissão, atividade 6).
 
 ## CPFs do roteiro
 
