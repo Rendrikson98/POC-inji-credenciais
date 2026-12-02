@@ -1,0 +1,32 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "CredencialEscolar": "https://emissor.poc.test/vocab#CredencialEscolar",
+    "numeroMatricula": "https://emissor.poc.test/vocab#numeroMatricula",
+    "nomeCompleto": "https://emissor.poc.test/vocab#nomeCompleto",
+    "cpf": "https://emissor.poc.test/vocab#cpf",
+    "dataNascimento": "https://emissor.poc.test/vocab#dataNascimento",
+    "escola": "https://emissor.poc.test/vocab#escola",
+    "municipio": "https://emissor.poc.test/vocab#municipio",
+    "estado": "https://emissor.poc.test/vocab#estado",
+    "etapa": "https://emissor.poc.test/vocab#etapa",
+    "serie": "https://emissor.poc.test/vocab#serie",
+    "turma": "https://emissor.poc.test/vocab#turma",
+    "turno": "https://emissor.poc.test/vocab#turno",
+    "anoLetivo": "https://emissor.poc.test/vocab#anoLetivo",
+    "situacaoMatricula": "https://emissor.poc.test/vocab#situacaoMatricula",
+    "historicoConsolidadoEm": "https://emissor.poc.test/vocab#historicoConsolidadoEm",
+    "historico": {
+      "@id": "https://emissor.poc.test/vocab#historico",
+      "@container": "@list"
+    },
+    "frequencia": "https://emissor.poc.test/vocab#frequencia",
+    "disciplinas": {
+      "@id": "https://emissor.poc.test/vocab#disciplinas",
+      "@container": "@list"
+    },
+    "disciplina": "https://emissor.poc.test/vocab#disciplina",
+    "nota": "https://emissor.poc.test/vocab#nota"
+  }
+}

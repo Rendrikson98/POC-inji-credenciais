@@ -1,0 +1,62 @@
+import type { Situacao } from '../dominio/matricula.js';
+
+export type TipoCredencial = 'escolar';
+export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada';
+
+export interface Emissao {
+  id: string;
+  tipo: TipoCredencial;
+  matriculaId: string;
+  numeroMatricula: string;
+  cpf: string;
+  situacao: SituacaoEmissao;
+  ofertaUri: string;
+  expiraEm: Date;
+  emitidaEm: Date;
+  recebidaEm: Date | null;
+  credentialId: string | null;
+  statusListUrl: string | null;
+  statusListIndex: number | null;
+  statusPurpose: string | null;
+  dados: unknown;
+}
+
+export interface NovaEmissao {
+  id: string;
+  tipo: TipoCredencial;
+  matriculaId: string;
+  ofertaUri: string;
+  expiraEm: Date;
+  dados: unknown;
+}
+
+/** Vem do ledger do Certify; o que o ledger não trouxer fica null. */
+export interface Recebimento {
+  credentialId: string;
+  recebidaEm: Date;
+  statusListUrl: string | null;
+  statusListIndex: number | null;
+  statusPurpose: string | null;
+}
+
+export interface MatriculaParaEmissao {
+  id: string;
+  numero: string;
+  cpf: string;
+  escola: string;
+  turma: string;
+  anoLetivo: number;
+  situacao: Situacao;
+}
+
+export interface RepositorioCredenciais {
+  matriculaPorNumero(numero: string): Promise<MatriculaParaEmissao | null>;
+  registrar(nova: NovaEmissao): Promise<Emissao>;
+  obter(id: string): Promise<Emissao | null>;
+  /** Mais recentes primeiro. */
+  listarPorCpf(cpf: string): Promise<Emissao[]>;
+  /** true se há uma 'recebida' ou uma 'ofertada' ainda no prazo (expira_em >= agora). */
+  vigenteDaMatricula(matriculaId: string, tipo: TipoCredencial, agora: Date): Promise<boolean>;
+  marcarRecebida(id: string, recebimento: Recebimento): Promise<void>;
+  marcarExpirada(id: string): Promise<void>;
+}

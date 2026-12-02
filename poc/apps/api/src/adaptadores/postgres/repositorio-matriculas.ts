@@ -226,8 +226,9 @@ export class RepositorioMatriculasPostgres implements RepositorioMatriculas {
                (select count(*) from lote_importacao)::int as lotes,
                (select count(*) from frequencia)::int as frequencias,
                (select count(*) from nota)::int as notas,
-               (select count(*) from conclusao)::int as conclusoes`.execute(tx);
-      await sql`truncate lote_importacao, conclusao, nota, frequencia, matricula, aluno`.execute(
+               (select count(*) from conclusao)::int as conclusoes,
+               (select count(*) from credencial)::int as credenciais`.execute(tx);
+      await sql`truncate credencial, lote_importacao, conclusao, nota, frequencia, matricula, aluno`.execute(
         tx,
       );
       await sql`alter sequence matricula_numero_seq restart`.execute(tx);

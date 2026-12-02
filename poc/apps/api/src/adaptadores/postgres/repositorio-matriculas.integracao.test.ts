@@ -112,7 +112,7 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         lotes: 1,
         frequencias: 0,
         notas: 0,
-        conclusoes: 0,
+        conclusoes: 0, credenciais: 0,
       });
       expect(await contar('matricula')).toBe(0);
       await repo.gravarLote(lote(1), { tipo: 'matricula', itens: [mat[0]!] });
@@ -232,7 +232,7 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         matriculas: 550,
         lotes: 6,
         frequencias: 534,
-        conclusoes: 143,
+        conclusoes: 143, credenciais: 0,
       });
       expect(r.notas).toBeGreaterThan(0);
       for (const t of ['frequencia', 'nota', 'conclusao'] as const) expect(await contar(t)).toBe(0);

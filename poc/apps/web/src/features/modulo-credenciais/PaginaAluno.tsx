@@ -1,14 +1,30 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { obterAluno } from '../../api/cliente';
+import { emitirCredencial, listarCredenciaisDoAluno, obterAluno } from '../../api/cliente';
 import { Erro } from './Erro';
 import { ROTULO_SITUACAO, cpfFormatado, dataBr, numeroBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
+import { PainelOferta } from './PainelOferta';
+import { SecaoCredenciais } from './SecaoCredenciais';
 
 export function PaginaAluno() {
   const { cpf = '' } = useParams();
   const state = useLocation().state as { lista?: string } | null;
   const { data, error, isPending } = useQuery({ queryKey: ['aluno', cpf], queryFn: () => obterAluno(cpf), retry: false });
+
+  const cliente = useQueryClient();
+  const [painel, setPainel] = useState<string | null>(null);
+  const credenciais = useQuery({ queryKey: ['credenciais', cpf], queryFn: () => listarCredenciaisDoAluno(cpf), retry: false });
+  const emitir = useMutation({
+    mutationFn: emitirCredencial,
+    onSuccess: (e) => {
+      void cliente.invalidateQueries({ queryKey: ['credenciais', cpf] });
+      setPainel(e.id);
+    },
+  });
+  const itens = credenciais.data?.itens ?? [];
+  const vigente = (numero: string) => itens.some((e) => e.numeroMatricula === numero && e.situacao !== 'expirada');
 
   return (
     <main className={estilos.pagina}>
@@ -47,8 +63,19 @@ export function PaginaAluno() {
                   <p>Ainda não recebidas</p>
                 )}
                 {m.conclusao && <p>Concluída em {dataBr(m.conclusao.dataConclusao)}</p>}
+                {m.situacao === 'ativa' && credenciais.data && !vigente(m.numero) && (
+                  <p>
+                    <button disabled={emitir.isPending} onClick={() => { emitir.reset(); emitir.mutate(m.numero); }}>
+                      Emitir Credencial Escolar
+                    </button>
+                    {emitir.error && emitir.variables === m.numero && <Erro erro={emitir.error} />}
+                  </p>
+                )}
               </section>
           ))}
+          {credenciais.error && <Erro erro={credenciais.error} />}
+          {credenciais.data && <SecaoCredenciais itens={itens} aoVerOferta={setPainel} />}
+          {painel && <PainelOferta key={painel} id={painel} cpf={cpf} aoFechar={() => setPainel(null)} />}
         </>
       )}
     </main>

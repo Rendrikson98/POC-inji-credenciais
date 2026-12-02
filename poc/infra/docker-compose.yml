@@ -49,6 +49,11 @@ services:
     container_name: poc-certify
     user: root
     restart: unless-stopped
+    # O Certify busca o próprio jwks.json por https://emissor.poc.test ao emitir; o configure_start.sh
+    # da imagem ignora USE_SYSTEM_CA_CERTS, então importamos o certificado do gateway no cacerts antes.
+    # Sobrescrever o entrypoint apaga o CMD da imagem, por isso ele é repetido em command ($$ = $ literal).
+    entrypoint: ["/bin/bash", "-c", "keytool -importcert -cacerts -storepass changeit -noprompt -alias emissor-poc -file /certificates/emissor-poc.crt >/dev/null 2>&1 || true; exec ./configure_start.sh \"$$@\"", "--"]
+    command: ["java", "-jar", "-Dloader.path=$${loader_path_env}", "-Dspring.cloud.config.label=$${spring_config_label_env}", "-Dspring.profiles.active=$${active_profile_env}", "-Dspring.cloud.config.uri=$${spring_config_url_env}", "certify-service.jar"]
     ports:
       - "127.0.0.1:8190:8090"
     environment:
@@ -59,10 +64,10 @@ services:
       enable_certify_artifactory: "false"
       download_hsm_client: "false"
       mosip_certify_domain_url: https://emissor.poc.test
-      USE_SYSTEM_CA_CERTS: "1"
     volumes:
       - ./certify/certify-default.properties:/home/mosip/config/certify-default.properties:ro
       - ./certify/certify-poc.properties:/home/mosip/config/certify-poc.properties:ro
+      - ./gateway/contexts:/home/mosip/contexts:ro
       - ./certs/cert.pem:/certificates/emissor-poc.crt:ro
       - poc-certify-chaves:/home/mosip/CERTIFY_PKCS12
     depends_on:

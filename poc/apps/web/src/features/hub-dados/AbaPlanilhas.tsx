@@ -6,7 +6,7 @@ import estilos from './Hub.module.css';
 import { TIPOS_PLANILHA } from './tipos-planilha';
 
 const AVISO_ZERAR =
-  'Os alunos, as matrículas, as frequências, as notas, as conclusões e os envios serão apagados. O catálogo é mantido. Deseja continuar?';
+  'Os alunos, as matrículas, as frequências, as notas, as conclusões, o registro das credenciais e os envios serão apagados. O catálogo é mantido e as credenciais já recebidas continuam na carteira. Deseja continuar?';
 
 function Erro({ erro }: { erro: unknown }) {
   if (erro instanceof ApiForaDoAr) return <p role="alert" className={estilos.erro}>api fora do ar</p>;
@@ -120,7 +120,7 @@ export function AbaPlanilhas() {
         {zerar.data && !zerar.error && (
           <p aria-live="polite">
             Apagados: {zerar.data.alunos} alunos, {zerar.data.matriculas} matrículas, {zerar.data.frequencias}{' '}
-            frequências, {zerar.data.notas} notas, {zerar.data.conclusoes} conclusões, {zerar.data.lotes} envios.
+            frequências, {zerar.data.notas} notas, {zerar.data.conclusoes} conclusões, {zerar.data.credenciais} credenciais, {zerar.data.lotes} envios.
           </p>
         )}
       </section>

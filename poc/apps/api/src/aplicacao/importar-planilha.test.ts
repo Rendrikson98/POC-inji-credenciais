@@ -51,7 +51,7 @@ function repoFalso(situacoes: Record<string, Situacao> = {}) {
       lotes: 1,
       frequencias: 0,
       notas: 0,
-      conclusoes: 0,
+      conclusoes: 0, credenciais: 0,
     }),
   };
   return { repo, chamadas, consultas };
@@ -175,7 +175,7 @@ describe('listarLotes e zerarDados', () => {
       lotes: 1,
       frequencias: 0,
       notas: 0,
-      conclusoes: 0,
+      conclusoes: 0, credenciais: 0,
     });
   });
 });

@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import type { DadosCredencialEscolar } from '../../dominio/credencial-escolar.js';
+import { EmissorIndisponivel } from '../../portas/emissor-credenciais.js';
+import { VC_TEMPLATE } from './configuracao-credencial-escolar.js';
+import { EmissorCertify } from './emissor-certify.js';
+
+const base = 'http://user:senha@host:8190/v1/certify';
+const OFERTA = 'openid-credential-offer://?credential_offer_uri=x';
+
+const dados = {
+  idEmissao: 'e1',
+  nomeCompleto: 'Zé "Z" Silva',
+  anoLetivo: 2026,
+  historico: [],
+} as unknown as DadosCredencialEscolar;
+
+interface Chamada {
+  method: string;
+  caminho: string;
+  corpo: unknown;
+  init: RequestInit;
+}
+type Roteador = (c: Chamada) => Response | Promise<Response>;
+
+function fake(rota: Roteador) {
+  const chamadas: Chamada[] = [];
+  const buscar = (async (url: string, init: RequestInit) => {
+    const c = {
+      method: init.method ?? 'GET',
+      caminho: url.replace(base, ''),
+      corpo: init.body ? JSON.parse(init.body as string) : undefined,
+      init,
+    };
+    chamadas.push(c);
+    return rota(c);
+  }) as unknown as typeof fetch;
+  return { chamadas, buscar };
+}
+
+const json = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo), { status });
+const naoEncontrada = () => json({ response: null, errors: [{ errorCode: 'invalid_request' }] }, 404);
+
+function certifyOk(configExiste: boolean): Roteador {
+  return (c) => {
+    if (c.caminho.startsWith('/credential-configurations')) {
+      if (c.method === 'GET') return configExiste ? json({ response: {}, errors: null }) : naoEncontrada();
+      return json({ response: {}, errors: null });
+    }
+    if (c.caminho === '/pre-authorized-data') return json({ credential_offer_uri: OFERTA });
+    return new Response(null, { status: 204 });
+  };
+}
+
+async function detalhe(p: Promise<unknown>): Promise<string> {
+  try {
+    await p;
+  } catch (e) {
+    expect(e).toBeInstanceOf(EmissorIndisponivel);
+    return (e as Error).message;
+  }
+  throw new Error('deveria falhar');
+}
+
+describe('EmissorCertify.criarOferta', () => {
+  it('configuração ausente (404) → POST, depois a oferta com expires_in e claims', async () => {
+    const { chamadas, buscar } = fake(certifyOk(false));
+    const r = await new EmissorCertify(base, buscar).criarOferta(dados, 3600);
+    expect(r).toEqual({ ofertaUri: OFERTA });
+    expect(chamadas.map((c) => `${c.method} ${c.caminho}`)).toEqual([
+      'GET /credential-configurations/CredencialEscolar',
+      'POST /credential-configurations',
+      'POST /pre-authorized-data',
+    ]);
+    const cfg = chamadas[1]!.corpo as { credentialConfigKeyId: string; vcTemplate: string };
+    expect(cfg.credentialConfigKeyId).toBe('CredencialEscolar');
+    expect(Buffer.from(cfg.vcTemplate, 'base64').toString()).toBe(VC_TEMPLATE);
+    expect(chamadas[2]!.corpo).toEqual({ credential_configuration_id: 'CredencialEscolar', claims: dados, expires_in: 3600 });
+    expect(chamadas[2]!.init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('configuração existente (200) → PUT; sincroniza uma vez por processo', async () => {
+    const { chamadas, buscar } = fake(certifyOk(true));
+    const emissor = new EmissorCertify(base, buscar);
+    await emissor.criarOferta(dados, 60);
+    await emissor.criarOferta(dados, 60);
+    const rotas = chamadas.map((c) => `${c.method} ${c.caminho}`);
+    expect(rotas.filter((r) => r.startsWith('PUT'))).toEqual(['PUT /credential-configurations/CredencialEscolar']);
+    expect(rotas.filter((r) => r.startsWith('GET'))).toHaveLength(1);
+    expect(rotas.filter((r) => r === 'POST /pre-authorized-data')).toHaveLength(2);
+  });
+
+  it('tenta de novo a sincronização depois de uma falha', async () => {
+    let falhar = true;
+    const ok = certifyOk(false);
+    const { chamadas, buscar } = fake((c) => (falhar ? json({}, 500) : ok(c)));
+    const emissor = new EmissorCertify(base, buscar);
+    expect(await detalhe(emissor.criarOferta(dados, 60))).toBe('HTTP 500');
+    falhar = false;
+    await expect(emissor.criarOferta(dados, 60)).resolves.toEqual({ ofertaUri: OFERTA });
+    expect(chamadas.filter((c) => c.method === 'GET')).toHaveLength(2);
+  });
+
+  it('erro de validação com HTTP 200 e `errors` no corpo falha', async () => {
+    const ok = certifyOk(false);
+    const { buscar } = fake((c) =>
+      c.method === 'POST' && c.caminho === '/credential-configurations'
+        ? json({ response: null, errors: [{ errorCode: 'invalid_scope' }] })
+        : ok(c),
+    );
+    expect(await detalhe(new EmissorCertify(base, buscar).criarOferta(dados, 60))).toBe('recusado pelo emissor: invalid_scope');
+  });
+
+  it('oferta recusada ou sem credential_offer_uri falha', async () => {
+    const ok = certifyOk(true);
+    const recusa = fake((c) => (c.caminho === '/pre-authorized-data' ? json({ errors: [{ errorCode: 'x' }] }) : ok(c)));
+    await detalhe(new EmissorCertify(base, recusa.buscar).criarOferta(dados, 60));
+    const vazia = fake((c) => (c.caminho === '/pre-authorized-data' ? json({}) : ok(c)));
+    expect(await detalhe(new EmissorCertify(base, vazia.buscar).criarOferta(dados, 60))).toBe('resposta sem oferta');
+  });
+
+  it('erro de rede não vaza URL nem credenciais', async () => {
+    const buscar = (async () => {
+      throw Object.assign(new TypeError('fetch failed http://user:senha@host:8190'), { cause: { code: 'ECONNREFUSED' } });
+    }) as unknown as typeof fetch;
+    const d = await detalhe(new EmissorCertify(base, buscar).criarOferta(dados, 60));
+    expect(d).toBe('ECONNREFUSED conexão recusada');
+    for (const s of ['host', 'senha', '8190']) expect(d).not.toContain(s);
+  });
+});
+
+describe('EmissorCertify.buscarRecebimento', () => {
+  const entrada = {
+    credentialId: 'c1',
+    issuerId: 'did:web:emissor.poc.test',
+    statusListCredentialUrl: 'abc',
+    statusListIndex: 7,
+    statusPurpose: 'revocation',
+    issuanceDate: '2026-12-02T16:40:05',
+    credentialType: 'CredencialEscolar,VerifiableCredential',
+  };
+
+  it('consulta o ledger pelo idEmissao', async () => {
+    const { chamadas, buscar } = fake(() => json([entrada]));
+    await new EmissorCertify(base, buscar).buscarRecebimento('e1');
+    expect(chamadas[0]!.caminho).toBe('/ledger-search');
+    expect(chamadas[0]!.corpo).toEqual({
+      issuerId: 'did:web:emissor.poc.test',
+      credentialType: 'CredencialEscolar,VerifiableCredential',
+      indexedAttributesEquals: { idEmissao: 'e1' },
+    });
+  });
+
+  it('devolve o recebimento, com a data em UTC', async () => {
+    const { buscar } = fake(() => json([entrada]));
+    expect(await new EmissorCertify(base, buscar).buscarRecebimento('e1')).toEqual({
+      credentialId: 'c1',
+      recebidaEm: new Date('2026-12-02T16:40:05Z'),
+      statusListUrl: 'https://emissor.poc.test/v1/certify/credentials/status-list/abc',
+      statusListIndex: 7,
+      statusPurpose: 'revocation',
+    });
+  });
+
+  it.each([
+    ['204 vazio', () => new Response(null, { status: 204 })],
+    ['404', naoEncontrada],
+    ['[]', () => json([])],
+  ])('ledger vazio (%s) → null', async (_nome, resposta) => {
+    const { buscar } = fake(resposta);
+    expect(await new EmissorCertify(base, buscar).buscarRecebimento('e1')).toBeNull();
+  });
+
+  it('erro no corpo com HTTP 200 e HTTP 500 viram EmissorIndisponivel', async () => {
+    const erro = fake(() => json({ response: null, errors: [{ errorCode: 'invalid_search_criteria' }] }));
+    expect(await detalhe(new EmissorCertify(base, erro.buscar).buscarRecebimento('e1'))).toBe(
+      'recusado pelo emissor: invalid_search_criteria',
+    );
+    const cinco = fake(() => json({}, 500));
+    expect(await detalhe(new EmissorCertify(base, cinco.buscar).buscarRecebimento('e1'))).toBe('HTTP 500');
+  });
+});

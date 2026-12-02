@@ -11,3 +11,6 @@ export const ROTULO_SITUACAO: Record<string, string> = {
 };
 
 export const numeroBr = (n: number) => n.toLocaleString('pt-BR');
+
+export const dataHoraBr = (iso: string) =>
+  new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(',', '');

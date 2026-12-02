@@ -42,6 +42,7 @@ No PowerShell, o `cp` vira `Copy-Item .env.exemplo .env`.
 - `docker compose -f infra/docker-compose.yml up -d` sobe tudo: `postgres-poc`, `inji-db`, `certify`, `verify` e `gateway`.
 - O Certify leva 1–3 minutos para subir. Até terminar, aparece como "indisponível" no portal, e isso é esperado.
 - `CERTIFY_URL` (padrão `http://localhost:8190/v1/certify`) e `VERIFY_URL` (padrão `http://localhost:8192/v1/verify`) vêm do `.env.exemplo`. A api usa as duas nas sondas de saúde.
+- Depois de atualizar a configuração do Inji (por exemplo, o `@context` ou o `nginx.conf`), recrie só o Certify e o gateway, sem apagar volumes: `docker compose -f infra/docker-compose.yml up -d --force-recreate --no-deps certify gateway` (o `--force-recreate` faz o gateway reler o `nginx.conf`). O Certify importa o certificado de `infra/certs/` ao iniciar, então ele também precisa ser recriado depois de gerar um certificado novo.
 
 Depois abra http://localhost:5173.
 
@@ -53,7 +54,7 @@ Com a api e a tela no ar, abra http://localhost:5173/hub-dados (ou entre pelo po
 
 - **Aba Planilhas:** escolha o **Tipo da planilha** (Matrícula, Frequência, Notas ou Concluintes). A tela mostra as colunas esperadas do tipo escolhido.
 - **Reenviar não duplica:** enviando o mesmo arquivo de novo, as 550 linhas aparecem como **atualizadas**, e o número de alunos e matrículas não muda.
-- **Zerar dados:** apaga alunos, matrículas, frequências, notas, conclusões e envios, e mantém o catálogo. Pede confirmação.
+- **Zerar dados:** apaga alunos, matrículas, frequências, notas, conclusões, envios e o registro local das credenciais emitidas, e mantém o catálogo. Pede confirmação. Zerar não apaga o que está no Certify nem na carteira: as credenciais já emitidas continuam lá.
 - **Aba Catálogo:** lista UFs, municípios, escolas e turmas. Dá para filtrar por UF (por exemplo, PE).
 
 ### Roteiro das seis planilhas
@@ -87,9 +88,12 @@ API correspondente (a tela só consome estas rotas):
 | `GET /catalogo` | UFs, municípios, escolas e turmas |
 | `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo, arquivo, conteudo }`, em que `tipo` aceita `matricula`, `frequencia`, `notas` ou `concluintes` |
 | `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
-| `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões e envios, sem mexer no catálogo |
+| `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões, envios e credenciais registradas, sem mexer no catálogo nem no Certify |
 | `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente) |
 | `GET /alunos/:cpf` | detalhe do aluno, com todas as matrículas (da mais recente para a mais antiga), frequência, notas e conclusão; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
+| `POST /credenciais` | emite a Credencial Escolar de uma matrícula; corpo JSON `{ "tipo": "escolar", "matricula": "<número>" }`; 201 com a emissão e a oferta (`openid-credential-offer://…`), 404 se a matrícula não existe, 409 se ela não está ativa ou já tem credencial vigente, 502 se o Certify falhar |
+| `GET /credenciais/:id` | uma emissão, com a situação atualizada pelo ledger do Certify; 404 com "Emissão não encontrada." |
+| `GET /alunos/:cpf/credenciais` | as emissões do aluno; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
 
 ## Módulo de credenciais
 
@@ -102,7 +106,22 @@ Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entr
 - **Endereço:** página, busca e filtros ficam na URL. Recarregar a tela ou voltar do detalhe mantém a mesma lista.
 - **Detalhe:** clique no nome do aluno para abrir `/modulo-credenciais/alunos/:cpf`. Ele mostra os dados do aluno e uma seção por matrícula, com frequência, notas por disciplina e data de conclusão, quando houver. Dados ainda não recebidos aparecem como "Ainda não recebida(s)".
 
-As credenciais emitidas entram na próxima atividade (emissão, atividade 6).
+### Emitir a Credencial Escolar
+
+- Na página do aluno, cada matrícula ativa sem credencial vigente mostra o botão "Emitir Credencial Escolar".
+- Ao emitir, abre o painel de compartilhar, com o QR da oferta, o link (botão "Copiar link") e a validade da oferta, que é de 24 horas.
+- A situação é atualizada a cada 5 segundos até aparecer "Recebida pela carteira", com a data.
+- A seção "Credenciais" da página do aluno lista as emissões, com tipo, matrícula, situação, emitida em e recebida em.
+
+### Simular a carteira
+
+Sem celular, o script abaixo resgata a oferta como a Inji Mobile faria, pela porta local do Certify (8190). O celular real fica para a atividade 14, que exige domínio HTTPS público.
+
+```bash
+npm run resgatar -w @poc/api -- "<link da oferta>"
+```
+
+Depois do resgate, a situação na tela passa para "Recebida pela carteira".
 
 ## CPFs do roteiro
 

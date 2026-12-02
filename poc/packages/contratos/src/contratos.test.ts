@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   Catalogo,
   DetalheAluno,
+  EmissaoCredencial,
   EnvioPlanilha,
   ErroResposta,
   FiltroAlunos,
+  ListaEmissoes,
   ListaLotes,
+  NovaEmissao,
   PaginaAlunos,
   ResumoLote,
   ResumoZerar,
@@ -26,10 +29,18 @@ const lote = {
 
 describe('contratos de planilhas e erros', () => {
   it('EnvioPlanilha aceita os quatro tipos e recusa boletim ou arquivo vazio', () => {
-    expect(EnvioPlanilha.safeParse({ tipo: 'matricula', arquivo: 'a.csv', conteudo: '' }).success).toBe(true);
-    expect(EnvioPlanilha.safeParse({ tipo: 'notas', arquivo: 'a.csv', conteudo: 'x' }).success).toBe(true);
-    expect(EnvioPlanilha.safeParse({ tipo: 'boletim', arquivo: 'a.csv', conteudo: 'x' }).success).toBe(false);
-    expect(EnvioPlanilha.safeParse({ tipo: 'matricula', arquivo: '', conteudo: 'x' }).success).toBe(false);
+    expect(
+      EnvioPlanilha.safeParse({ tipo: 'matricula', arquivo: 'a.csv', conteudo: '' }).success,
+    ).toBe(true);
+    expect(
+      EnvioPlanilha.safeParse({ tipo: 'notas', arquivo: 'a.csv', conteudo: 'x' }).success,
+    ).toBe(true);
+    expect(
+      EnvioPlanilha.safeParse({ tipo: 'boletim', arquivo: 'a.csv', conteudo: 'x' }).success,
+    ).toBe(false);
+    expect(EnvioPlanilha.safeParse({ tipo: 'matricula', arquivo: '', conteudo: 'x' }).success).toBe(
+      false,
+    );
   });
 
   it('ResumoLote completo é aceito e incompleto não', () => {
@@ -40,7 +51,15 @@ describe('contratos de planilhas e erros', () => {
 
   it('ResumoZerar e ErroResposta', () => {
     expect(
-      ResumoZerar.safeParse({ alunos: 1, matriculas: 2, frequencias: 3, notas: 4, conclusoes: 5, lotes: 6 }).success,
+      ResumoZerar.safeParse({
+        alunos: 1,
+        matriculas: 2,
+        frequencias: 3,
+        notas: 4,
+        conclusoes: 5,
+        credenciais: 0,
+        lotes: 6,
+      }).success,
     ).toBe(true);
     expect(ResumoZerar.safeParse({ alunos: 1, matriculas: 2, lotes: 3 }).success).toBe(false);
     expect(ErroResposta.safeParse({ erro: 'x', colunasFaltando: ['cpf'] }).success).toBe(true);
@@ -48,7 +67,15 @@ describe('contratos de planilhas e erros', () => {
   });
 
   it('Catalogo exige as duas etapas em disciplinas', () => {
-    const vazio = { estados: [], municipios: [], escolas: [], turmas: [], etapas: [], turnos: [], disciplinas: { EF: [], EM: [] } };
+    const vazio = {
+      estados: [],
+      municipios: [],
+      escolas: [],
+      turmas: [],
+      etapas: [],
+      turnos: [],
+      disciplinas: { EF: [], EM: [] },
+    };
     expect(Catalogo.safeParse(vazio).success).toBe(true);
     expect(Catalogo.safeParse({ ...vazio, disciplinas: { EF: [] } }).success).toBe(false);
   });
@@ -67,7 +94,10 @@ const matricula = {
 describe('contratos de alunos', () => {
   it('FiltroAlunos usa os padrões e converte a querystring', () => {
     expect(FiltroAlunos.parse({})).toMatchObject({ pagina: 1, tamanho: 50 });
-    expect(FiltroAlunos.parse({ pagina: '2', tamanho: '100' })).toMatchObject({ pagina: 2, tamanho: 100 });
+    expect(FiltroAlunos.parse({ pagina: '2', tamanho: '100' })).toMatchObject({
+      pagina: 2,
+      tamanho: 100,
+    });
   });
 
   it('FiltroAlunos recusa valores fora do limite ou desconhecidos', () => {
@@ -79,7 +109,12 @@ describe('contratos de alunos', () => {
   it('PaginaAlunos aceita uma página com e sem matrícula', () => {
     const pagina = {
       itens: [
-        { cpf: '11122233344', nome: 'Ana', dataNascimento: '2010-01-01', matriculaAtual: matricula },
+        {
+          cpf: '11122233344',
+          nome: 'Ana',
+          dataNascimento: '2010-01-01',
+          matriculaAtual: matricula,
+        },
         { cpf: '55566677788', nome: 'Bruno', dataNascimento: '2011-02-02', matriculaAtual: null },
       ],
       total: 2,
@@ -107,5 +142,25 @@ describe('contratos de alunos', () => {
       ],
     };
     expect(DetalheAluno.safeParse(detalhe).success).toBe(true);
+  });
+
+  it('credenciais: NovaEmissao, EmissaoCredencial e ListaEmissoes', () => {
+    expect(NovaEmissao.safeParse({ tipo: 'escolar', matricula: '2026-000001' }).success).toBe(true);
+    expect(NovaEmissao.safeParse({ tipo: 'certificado', matricula: 'x' }).success).toBe(false);
+    expect(NovaEmissao.safeParse({ tipo: 'escolar', matricula: '' }).success).toBe(false);
+    const e = {
+      id: '8f14e45f-ceea-467a-9575-0f3b2a1c0d11',
+      tipo: 'escolar',
+      numeroMatricula: '2026-000001',
+      situacao: 'ofertada',
+      emitidaEm: '2026-03-01T10:00:00.000Z',
+      expiraEm: '2026-03-02T10:00:00.000Z',
+      recebidaEm: null,
+      ofertaUri: 'openid-credential-offer://?x=1',
+    };
+    expect(EmissaoCredencial.safeParse(e).success).toBe(true);
+    expect(EmissaoCredencial.safeParse({ ...e, situacao: 'revogada' }).success).toBe(false);
+    expect(EmissaoCredencial.safeParse({ ...e, id: 'x' }).success).toBe(false);
+    expect(ListaEmissoes.safeParse({ itens: [e] }).success).toBe(true);
   });
 });

@@ -139,7 +139,7 @@ describe('Hub de dados', () => {
     const u = userEvent.setup();
     renderizar();
     await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/alunos.*matrículas.*frequências.*notas.*conclusões.*envios.*catálogo é mantido/));
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/alunos.*matrículas.*frequências.*notas.*conclusões.*credenciais.*envios.*catálogo é mantido.*continuam na carteira/));
     expect(chamadas(f, 'POST /api/dados/zerar')).toBe(0);
   });
 
@@ -149,7 +149,7 @@ describe('Hub de dados', () => {
       'GET /api/planilhas': () => Response.json(lotes),
       'POST /api/dados/zerar': () => {
         lotes = [];
-        return Response.json({ alunos: 550, matriculas: 550, frequencias: 540, notas: 3000, conclusoes: 20, lotes: 1 });
+        return Response.json({ alunos: 550, matriculas: 550, frequencias: 540, notas: 3000, conclusoes: 20, credenciais: 4, lotes: 1 });
       },
     });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -158,7 +158,7 @@ describe('Hub de dados', () => {
     await screen.findByRole('table');
     await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
     expect(
-      await screen.findByText(/550 alunos, 550 matrículas, 540\s+frequências, 3000 notas, 20 conclusões, 1 envios/),
+      await screen.findByText(/550 alunos, 550 matrículas, 540\s+frequências, 3000 notas, 20 conclusões, 4 credenciais, 1 envios/),
     ).toBeInTheDocument();
     expect(await screen.findByText('Nenhum envio ainda.')).toBeInTheDocument();
   });

@@ -47,6 +47,7 @@ export interface ResumoZerar {
   frequencias: number;
   notas: number;
   conclusoes: number;
+  credenciais: number;
   alunos: number;
   matriculas: number;
   lotes: number;

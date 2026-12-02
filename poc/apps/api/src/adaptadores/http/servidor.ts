@@ -1,10 +1,12 @@
 import type { ErroResposta } from '@poc/contratos';
 import Fastify, { type FastifyError } from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import type { DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import type { SondaSaude } from '../../portas/sonda-saude.js';
 import { rotasAlunos } from './rotas-alunos.js';
+import { rotasCredenciais } from './rotas-credenciais.js';
 import { rotasCatalogo } from './rotas-catalogo.js';
 import { rotasDados } from './rotas-dados.js';
 import { rotasPlanilhas } from './rotas-planilhas.js';
@@ -16,10 +18,12 @@ export function criarServidor({
   sondas,
   repositorioMatriculas,
   consultaAlunos,
+  credenciais,
 }: {
   sondas: SondaSaude[];
   repositorioMatriculas: RepositorioMatriculas;
   consultaAlunos: ConsultaAlunos;
+  credenciais?: Omit<DepsConsulta, 'consulta'>; // ausente nos testes de rotas que não a usam
 }) {
   // logger só em erro: o 500 esconde o detalhe do cliente, então ele precisa ir para o console
   const app = Fastify({ bodyLimit: LIMITE_CORPO_BYTES, logger: { level: 'error' } });
@@ -48,5 +52,6 @@ export function criarServidor({
   app.register(async (a) => rotasPlanilhas(a, repositorioMatriculas));
   app.register(async (a) => rotasDados(a, repositorioMatriculas));
   app.register(async (a) => rotasAlunos(a, consultaAlunos));
+  if (credenciais) app.register(async (a) => rotasCredenciais(a, { ...credenciais, consulta: consultaAlunos }));
   return app;
 }

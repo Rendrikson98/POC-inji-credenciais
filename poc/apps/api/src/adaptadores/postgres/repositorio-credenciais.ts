@@ -1,0 +1,103 @@
+import { sql, type Kysely } from 'kysely';
+import type {
+  Emissao,
+  MatriculaParaEmissao,
+  NovaEmissao,
+  Recebimento,
+  RepositorioCredenciais,
+  TipoCredencial,
+} from '../../portas/repositorio-credenciais.js';
+
+interface Linha {
+  id: string;
+  tipo: TipoCredencial;
+  matricula_id: string;
+  numero: string;
+  cpf: string;
+  situacao: Emissao['situacao'];
+  oferta_uri: string;
+  expira_em: Date;
+  emitida_em: Date;
+  recebida_em: Date | null;
+  credential_id: string | null;
+  status_list_url: string | null;
+  status_list_index: number | null;
+  status_purpose: string | null;
+  dados: unknown;
+}
+
+const paraEmissao = (l: Linha): Emissao => ({
+  id: l.id,
+  tipo: l.tipo,
+  matriculaId: l.matricula_id,
+  numeroMatricula: l.numero,
+  cpf: l.cpf,
+  situacao: l.situacao,
+  ofertaUri: l.oferta_uri,
+  expiraEm: l.expira_em,
+  emitidaEm: l.emitida_em,
+  recebidaEm: l.recebida_em,
+  credentialId: l.credential_id,
+  statusListUrl: l.status_list_url,
+  statusListIndex: l.status_list_index,
+  statusPurpose: l.status_purpose,
+  dados: l.dados,
+});
+
+export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
+  constructor(private readonly bd: Kysely<unknown>) {}
+
+  async matriculaPorNumero(numero: string): Promise<MatriculaParaEmissao | null> {
+    const { rows } = await sql<MatriculaParaEmissao>`
+      select id, numero, cpf, escola, turma, ano_letivo as "anoLetivo", situacao
+      from matricula where numero = ${numero}`.execute(this.bd);
+    return rows[0] ?? null;
+  }
+
+  async registrar(n: NovaEmissao): Promise<Emissao> {
+    await sql`
+      insert into credencial (id, matricula_id, tipo, situacao, oferta_uri, expira_em, dados)
+      values (${n.id}, ${n.matriculaId}, ${n.tipo}, 'ofertada', ${n.ofertaUri}, ${n.expiraEm},
+              ${JSON.stringify(n.dados)}::jsonb)`.execute(this.bd);
+    return (await this.obter(n.id))!;
+  }
+
+  async obter(id: string): Promise<Emissao | null> {
+    const { rows } = await sql<Linha>`
+      select c.*, m.numero, m.cpf from credencial c join matricula m on m.id = c.matricula_id
+      where c.id = ${id}`.execute(this.bd);
+    return rows[0] ? paraEmissao(rows[0]) : null;
+  }
+
+  async listarPorCpf(cpf: string): Promise<Emissao[]> {
+    const { rows } = await sql<Linha>`
+      select c.*, m.numero, m.cpf from credencial c join matricula m on m.id = c.matricula_id
+      where m.cpf = ${cpf} order by c.emitida_em desc, c.id`.execute(this.bd);
+    return rows.map(paraEmissao);
+  }
+
+  async vigenteDaMatricula(
+    matriculaId: string,
+    tipo: TipoCredencial,
+    agora: Date,
+  ): Promise<boolean> {
+    const { rows } = await sql`
+      select 1 from credencial
+      where matricula_id = ${matriculaId} and tipo = ${tipo}
+        and (situacao = 'recebida' or (situacao = 'ofertada' and expira_em >= ${agora}))
+      limit 1`.execute(this.bd);
+    return rows.length > 0;
+  }
+
+  async marcarRecebida(id: string, r: Recebimento): Promise<void> {
+    await sql`
+      update credencial set situacao = 'recebida', recebida_em = ${r.recebidaEm},
+        credential_id = ${r.credentialId}, status_list_url = ${r.statusListUrl},
+        status_list_index = ${r.statusListIndex}, status_purpose = ${r.statusPurpose}
+      where id = ${id}`.execute(this.bd);
+  }
+
+  async marcarExpirada(id: string): Promise<void> {
+    await sql`update credencial set situacao = 'expirada' where id = ${id}`.execute(this.bd);
+  }
+}

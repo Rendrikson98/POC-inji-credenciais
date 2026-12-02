@@ -1,0 +1,140 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PaginaAluno } from './PaginaAluno';
+
+const base = { escola: 'AL-MCZ-01', escolaNome: 'Escola Jaraguá', turma: 'EF6A-M', turmaNome: '6º ano A', etapa: 'EF', frequencias: [], notas: [], conclusao: null };
+const detalhe = {
+  cpf: '11122233344', nome: 'Júlia Souza', dataNascimento: '2010-03-09',
+  matriculas: [
+    { ...base, numero: 'M1', anoLetivo: 2025, situacao: 'concluida' },
+    { ...base, numero: 'M0', anoLetivo: 2024, situacao: 'ativa' },
+  ],
+};
+const ID = '3f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11';
+const URI = 'openid-credential-offer://x?y=1';
+const emissao = (situacao: string, extra = {}) => ({
+  id: ID, tipo: 'escolar', numeroMatricula: 'M0', situacao,
+  emitidaEm: '2026-01-01T10:00:00Z', expiraEm: '2026-01-01T10:15:00Z', recebidaEm: null, ofertaUri: URI, ...extra,
+});
+
+type Rotas = Record<string, () => Response>;
+function simular(rotas: Rotas) {
+  const f = vi.fn(async (url: string, init?: RequestInit) => {
+    const r = rotas[`${init?.method ?? 'GET'} ${new URL(url, 'http://x').pathname}`];
+    if (!r) throw new TypeError('Failed to fetch');
+    return r();
+  });
+  vi.stubGlobal('fetch', f);
+  return f;
+}
+const comDetalhe = (r: Rotas): Rotas => ({ 'GET /api/alunos/11122233344': () => Response.json(detalhe), ...r });
+const lista = (...itens: object[]) => ({ 'GET /api/alunos/11122233344/credenciais': () => Response.json({ itens }) });
+
+function renderizar() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/modulo-credenciais/alunos/11122233344']}>
+        <Routes><Route path="/modulo-credenciais/alunos/:cpf" element={<PaginaAluno />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe('credenciais do aluno', () => {
+  it('sem emissões: texto vazio e botão só na matrícula ativa', async () => {
+    simular(comDetalhe(lista()));
+    renderizar();
+    expect(await screen.findByText('Nenhuma credencial emitida.')).toBeInTheDocument();
+    const botao = screen.getByRole('button', { name: 'Emitir Credencial Escolar' });
+    expect(screen.getAllByRole('button', { name: 'Emitir Credencial Escolar' })).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Matrícula M0' })).toContainElement(botao);
+  });
+
+  it('com emissão vigente: sem botão, tabela com situação e Ver oferta', async () => {
+    simular(comDetalhe(lista(emissao('ofertada'))));
+    renderizar();
+    expect(await screen.findByText('Aguardando a carteira')).toBeInTheDocument();
+    expect(screen.getByText('Credencial Escolar')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Emitir Credencial Escolar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver oferta' })).toBeInTheDocument();
+  });
+
+  it('emissão expirada libera o botão', async () => {
+    simular(comDetalhe(lista(emissao('expirada'))));
+    renderizar();
+    expect(await screen.findByText('Oferta expirada')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Emitir Credencial Escolar' })).toBeInTheDocument();
+  });
+
+  it('emitir abre o painel com QR e link; copiar link usa a área de transferência', async () => {
+    let emitida = false;
+    const f = simular(comDetalhe({
+      'GET /api/alunos/11122233344/credenciais': () => Response.json({ itens: emitida ? [emissao('ofertada')] : [] }),
+      'POST /api/credenciais': () => { emitida = true; return Response.json(emissao('ofertada'), { status: 201 }); },
+      [`GET /api/credenciais/${ID}`]: () => Response.json(emissao('ofertada')),
+    }));
+    const u = userEvent.setup();
+    const escrever = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: escrever } });
+    renderizar();
+    await u.click(await screen.findByRole('button', { name: 'Emitir Credencial Escolar' }));
+    expect(await screen.findByRole('img', { name: 'QR da oferta' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Link da oferta')).toHaveValue(URI);
+    expect(screen.getByText(/Válida até \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/)).toBeInTheDocument();
+    const post = f.mock.calls.find(([, i]) => i?.method === 'POST')!;
+    expect(JSON.parse(post[1]!.body as string)).toEqual({ tipo: 'escolar', matricula: 'M0' });
+    await u.click(screen.getByRole('button', { name: 'Copiar link' }));
+    expect(escrever).toHaveBeenCalledWith(URI);
+    expect(await screen.findByRole('button', { name: 'Link copiado' })).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.queryByRole('img', { name: 'QR da oferta' })).not.toBeInTheDocument();
+  });
+
+  it('consulta a cada 5 s até a carteira receber', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let recebida = false;
+    simular(comDetalhe({
+      ...lista(emissao('ofertada')),
+      [`GET /api/credenciais/${ID}`]: () => Response.json(recebida ? emissao('recebida', { recebidaEm: '2026-01-01T10:05:00Z' }) : emissao('ofertada')),
+    }));
+    const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderizar();
+    await u.click(await screen.findByRole('button', { name: 'Ver oferta' }));
+    expect(await screen.findByRole('img', { name: 'QR da oferta' })).toBeInTheDocument();
+    recebida = true;
+    await vi.advanceTimersByTimeAsync(5100);
+    expect(await screen.findByText(/Recebida pela carteira em \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/)).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'QR da oferta' })).not.toBeInTheDocument();
+  });
+
+  it('erro 409 mostra a mensagem da api', async () => {
+    simular(comDetalhe({
+      ...lista(),
+      'POST /api/credenciais': () => Response.json({ erro: 'Já existe uma oferta vigente.' }, { status: 409 }),
+    }));
+    const u = userEvent.setup();
+    renderizar();
+    await u.click(await screen.findByRole('button', { name: 'Emitir Credencial Escolar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Já existe uma oferta vigente.');
+  });
+
+  it('502 do emissor mostra a mensagem da api, não "api fora do ar"', async () => {
+    simular(comDetalhe({
+      ...lista(),
+      'POST /api/credenciais': () => Response.json({ erro: 'Emissor indisponível.' }, { status: 502 }),
+    }));
+    const u = userEvent.setup();
+    renderizar();
+    await u.click(await screen.findByRole('button', { name: 'Emitir Credencial Escolar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Emissor indisponível.');
+  });
+});

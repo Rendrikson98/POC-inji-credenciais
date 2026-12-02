@@ -1,8 +1,10 @@
 import {
   Catalogo,
   DetalheAluno,
+  EmissaoCredencial,
   ErroResposta,
   type FiltroAlunos,
+  ListaEmissoes,
   ListaLotes,
   PaginaAlunos,
   ResumoLote,
@@ -43,14 +45,18 @@ async function requisitar<T>(caminho: string, init: RequestInit | undefined, esq
   } catch (erro) {
     throw new ApiForaDoAr(erro);
   }
-  if (resposta.status >= 500) throw new ApiForaDoAr(resposta.status);
   try {
-    const corpo: unknown = await resposta.json();
+    const corpo: unknown = await resposta.json().catch((e: unknown) => {
+      // 5xx sem corpo de erro da api (proxy, queda) = api fora do ar
+      if (resposta.status >= 500) throw new ApiForaDoAr(e);
+      throw e;
+    });
+    if (resposta.status >= 500 && !ErroResposta.safeParse(corpo).success) throw new ApiForaDoAr(resposta.status);
     if (resposta.ok) return esquema.parse(corpo);
     const { erro, colunasFaltando } = ErroResposta.parse(corpo);
     throw new ErroDaApi(erro, colunasFaltando);
   } catch (erro) {
-    if (erro instanceof ErroDaApi) throw erro;
+    if (erro instanceof ErroDaApi || erro instanceof ApiForaDoAr) throw erro;
     throw new RespostaInvalida(erro);
   }
 }
@@ -76,3 +82,8 @@ export async function enviarPlanilha(arquivo: File, tipo: TipoPlanilha): Promise
   const conteudo = await arquivo.text();
   return requisitar('/planilhas', post({ tipo, arquivo: arquivo.name, conteudo }), ResumoLote);
 }
+export const emitirCredencial = (matricula: string) =>
+  requisitar('/credenciais', post({ tipo: 'escolar', matricula }), EmissaoCredencial);
+export const obterEmissao = (id: string) => requisitar(`/credenciais/${encodeURIComponent(id)}`, undefined, EmissaoCredencial);
+export const listarCredenciaisDoAluno = (cpf: string) =>
+  requisitar(`/alunos/${encodeURIComponent(cpf)}/credenciais`, undefined, ListaEmissoes);
