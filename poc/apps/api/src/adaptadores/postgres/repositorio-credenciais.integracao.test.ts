@@ -181,7 +181,7 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         bd,
       );
       const resumo = await matriculas.zerar();
-      expect(resumo.credenciais).toBe(rows[0]!.n);
+      expect(resumo).toMatchObject({ credenciais: rows[0]!.n });
       const depois = await sql<{ n: number }>`select count(*)::int as n from credencial`.execute(
         bd,
       );

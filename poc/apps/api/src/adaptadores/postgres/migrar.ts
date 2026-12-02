@@ -4,6 +4,7 @@ import * as m0002 from './migracoes/0002_matriculas.js';
 import * as m0003 from './migracoes/0003_historico.js';
 import * as m0004 from './migracoes/0004_credenciais.js';
 import * as m0005 from './migracoes/0005_revogacao.js';
+import * as m0006 from './migracoes/0006_lotes_emissao.js';
 import { criarBanco } from './conexao.js';
 import { lerConfig } from '../../config.js';
 
@@ -18,6 +19,7 @@ const migrador = new Migrator({
       '0003_historico': m0003,
       '0004_credenciais': m0004,
       '0005_revogacao': m0005,
+      '0006_lotes_emissao': m0006,
     }),
   },
 });

@@ -61,6 +61,7 @@ describe('contratos de planilhas e erros', () => {
         conclusoes: 5,
         credenciais: 0,
         lotes: 6,
+        lotesEmissao: 0,
       }).success,
     ).toBe(true);
     expect(ResumoZerar.safeParse({ alunos: 1, matriculas: 2, lotes: 3 }).success).toBe(false);

@@ -110,6 +110,7 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         alunos: 550,
         matriculas: 550,
         lotes: 1,
+        lotesEmissao: 0,
         frequencias: 0,
         notas: 0,
         conclusoes: 0, credenciais: 0,
@@ -231,10 +232,12 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
         alunos: 550,
         matriculas: 550,
         lotes: 6,
+        lotesEmissao: 0,
         frequencias: 534,
         conclusoes: 143, credenciais: 0,
       });
-      expect(r.notas).toBeGreaterThan(0);
+      expect(r).toMatchObject({ notas: expect.any(Number) });
+      expect((r as { notas: number }).notas).toBeGreaterThan(0);
       for (const t of ['frequencia', 'nota', 'conclusao'] as const) expect(await contar(t)).toBe(0);
     });
 

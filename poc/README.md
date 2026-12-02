@@ -42,6 +42,7 @@ No PowerShell, o `cp` vira `Copy-Item .env.exemplo .env`.
 - `docker compose -f infra/docker-compose.yml up -d` sobe tudo: `postgres-poc`, `inji-db`, `certify`, `verify` e `gateway`.
 - O Certify leva 1–3 minutos para subir. Até terminar, aparece como "indisponível" no portal, e isso é esperado.
 - `CERTIFY_URL` (padrão `http://localhost:8190/v1/certify`) e `VERIFY_URL` (padrão `http://localhost:8192/v1/verify`) vêm do `.env.exemplo`. A api usa as duas nas sondas de saúde.
+- `VARREDURA_RECEBIMENTO_MS` (padrão 30000; 0 desliga): de quanto em quanto tempo a api consulta o ledger do Certify para as ofertas pendentes e atualiza as que foram recebidas ou expiraram. Cada rodada começa depois da anterior terminar.
 - Depois de atualizar a configuração do Inji (por exemplo, o `@context` ou o `nginx.conf`), recrie só o Certify e o gateway, sem apagar volumes: `docker compose -f infra/docker-compose.yml up -d --force-recreate --no-deps certify gateway` (o `--force-recreate` faz o gateway reler o `nginx.conf`). O Certify importa o certificado de `infra/certs/` ao iniciar, então ele também precisa ser recriado depois de gerar um certificado novo.
 
 Depois abra http://localhost:5173.
@@ -54,7 +55,7 @@ Com a api e a tela no ar, abra http://localhost:5173/hub-dados (ou entre pelo po
 
 - **Aba Planilhas:** escolha o **Tipo da planilha** (Matrícula, Frequência, Notas ou Concluintes). A tela mostra as colunas esperadas do tipo escolhido.
 - **Reenviar não duplica:** enviando o mesmo arquivo de novo, as 550 linhas aparecem como **atualizadas**, e o número de alunos e matrículas não muda.
-- **Zerar dados:** apaga alunos, matrículas, frequências, notas, conclusões, envios e o registro local das credenciais emitidas, e mantém o catálogo. Pede confirmação. Zerar não apaga o que está no Certify nem na carteira: as credenciais já emitidas continuam lá.
+- **Zerar dados:** apaga alunos, matrículas, frequências, notas, conclusões, envios, o registro local das credenciais emitidas e os lotes de emissão, e mantém o catálogo e as chaves de emissão automática. Pede confirmação e é recusado enquanto houver lote de emissão na fila ou em andamento. Zerar não apaga o que está no Certify nem na carteira: as credenciais já emitidas continuam lá.
 - **Aba Catálogo:** lista UFs, municípios, escolas e turmas. Dá para filtrar por UF (por exemplo, PE).
 
 ### Roteiro das seis planilhas
@@ -88,17 +89,24 @@ API correspondente (a tela só consome estas rotas):
 | `GET /catalogo` | UFs, municípios, escolas e turmas |
 | `POST /planilhas` | envia uma planilha; corpo JSON `{ tipo, arquivo, conteudo }`, em que `tipo` aceita `matricula`, `frequencia`, `notas` ou `concluintes` |
 | `GET /planilhas` | histórico de envios, do mais recente para o mais antigo |
-| `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões, envios e credenciais registradas, sem mexer no catálogo nem no Certify |
+| `POST /dados/zerar` | zera alunos, matrículas, frequências, notas, conclusões, envios, credenciais registradas e lotes de emissão, sem mexer no catálogo, nas chaves de emissão nem no Certify; o resumo traz `lotesEmissao`; 409 com "Há um lote de emissão em andamento." enquanto houver lote na fila ou em andamento |
 | `GET /alunos` | lista paginada de alunos, em ordem de nome; parâmetros `pagina` (a partir de 1), `tamanho` (padrão 50, máximo 100), `busca` (nome sem acento ou CPF), `escola` e `situacao` (escola e situação valem para a matrícula mais recente); cada item traz `credencialEscolar`, com a situação registrada da Credencial Escolar da matrícula atual |
 | `GET /alunos/:cpf` | detalhe do aluno, com todas as matrículas (da mais recente para a mais antiga), frequência, notas e conclusão; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
 | `POST /credenciais` | emite a Credencial Escolar de uma matrícula; corpo JSON `{ "tipo": "escolar", "matricula": "<número>" }`; 201 com a emissão e a oferta (`openid-credential-offer://…`), 404 se a matrícula não existe, 409 se ela não está ativa ou já tem credencial vigente, 502 se o Certify falhar |
 | `GET /credenciais/:id` | uma emissão, com a situação atualizada pelo ledger do Certify, `revogadaEm` e `motivoRevogacao`; 404 com "Emissão não encontrada." |
 | `GET /alunos/:cpf/credenciais` | as emissões do aluno, com `revogadaEm` e `motivoRevogacao`; 400 com "CPF inválido." e 404 com "Aluno não encontrado." |
 | `POST /credenciais/:id/revogacao` | revoga uma Credencial Escolar recebida; corpo JSON `{ "motivo": "..." }`, com até 200 caracteres; 200 com a emissão revogada, 400 se o motivo estiver vazio ou longo, 404 se a emissão não existe, 409 se ela não foi recebida ou já foi revogada, 502 se o emissor estiver indisponível (nada é gravado, e pode repetir) |
+| `GET /emissoes/elegiveis?tipo=escolar` | quantas matrículas o próximo lote incluiria; 200 com `{ tipo, total }` |
+| `POST /lotes-emissao` | cria um lote com as matrículas elegíveis e o põe na fila; corpo JSON `{ "tipo": "escolar" }`; 202 com o lote, 409 com "Nenhuma matrícula elegível." |
+| `GET /lotes-emissao` | os 20 lotes mais recentes, com origem, situação e contagens |
+| `GET /lotes-emissao/:id` | um lote com os itens não emitidos (aluno, matrícula, situação e mensagem); 404 com "Lote não encontrado." |
+| `POST /lotes-emissao/:id/reprocessamento` | devolve à fila só os itens com falha; 202 com o lote, 404 se o lote não existe, 409 se ele ainda não terminou ou não tem falhas |
+| `GET /chaves-emissao` | as chaves de emissão automática, por tipo |
+| `PUT /chaves-emissao/:tipo` | liga ou desliga a emissão automática do tipo; corpo JSON `{ "ligada": true }` |
 
 ## Módulo de credenciais
 
-Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entre pelo portal, pela área Módulo de credenciais). A tela abre na aba Alunos, que é a única nesta versão.
+Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entre pelo portal, pela área Módulo de credenciais). A tela tem duas abas: Alunos e Emissões.
 
 - **Lista vazia até o envio das planilhas:** com o banco zerado, a aba mostra "Nenhum aluno encontrado." e indica o Hub de dados. Envie as planilhas pelo Hub antes de usar a aba.
 - **Busca:** por nome, sem acento e sem diferença entre maiúsculas e minúsculas, ou por CPF, com ou sem pontuação.
@@ -129,6 +137,17 @@ Depois de mudar esse arquivo, recrie só o Certify, nunca com `down -v`:
 ```bash
 docker compose -f infra/docker-compose.yml up -d --force-recreate --no-deps certify
 ```
+
+### Emissões em lote
+
+Na aba Emissões do módulo de credenciais:
+
+- **Emissão automática da Credencial Escolar:** a chave fica na própria aba. Quando ligada, cada planilha de matrícula aceita cria um lote "Automática" com as matrículas elegíveis. Só a planilha de matrícula dispara o lote. Zerar os dados não mexe na chave.
+- **Emitir em lote (N):** cria um lote com as matrículas ativas sem Credencial Escolar vigente. N é a quantidade delas. Com N igual a 0, o botão fica desabilitado.
+- **Andamento:** cada lote mostra a situação (na fila, em andamento ou concluído), a barra de progresso e as contagens de emitidas, ignoradas e falhas. Enquanto houver lote na fila ou em andamento, a lista se atualiza sozinha.
+- **Falhas e ignoradas:** em um lote com itens não emitidos, "Ver detalhes" mostra cada aluno, com a matrícula, a situação e a mensagem. Ignorada quer dizer que a regra recusou a emissão, por exemplo porque a matrícula deixou de ser ativa. Falha quer dizer que o emissor não respondeu ou houve erro inesperado.
+- **Reprocessar falhas:** com o lote concluído e com falhas, o botão devolve só essas falhas à fila.
+- O lote não envia nada aos alunos. Cada oferta continua sendo compartilhada pela página do aluno, como na emissão individual.
 
 ### Simular a carteira
 

@@ -162,6 +162,6 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('emissão da Credencia
 
     expect(await postNoGateway('/v1/certify/pre-authorized-data')).toBe(403);
 
-    expect((await repoMatriculas.zerar()).credenciais).toBe(2);
+    expect(await repoMatriculas.zerar()).toMatchObject({ credenciais: 2 });
   }, 120_000);
 });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados } from './cliente';
+import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados, contarElegiveis, criarLote, listarLotesEmissao, obterLote, reprocessarLote, listarChaves, definirChave } from './cliente';
 
 function mockFetch(impl: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(impl));
@@ -70,7 +70,7 @@ describe('requisitar (funções do Hub)', () => {
   });
 
   it('zerarDados faz POST sem corpo e sem content-type JSON', async () => {
-    const f = vi.fn<typeof fetch>(async () => Response.json({ alunos: 0, matriculas: 0, frequencias: 0, notas: 0, conclusoes: 0, credenciais: 0, lotes: 0 }));
+    const f = vi.fn<typeof fetch>(async () => Response.json({ alunos: 0, matriculas: 0, frequencias: 0, notas: 0, conclusoes: 0, credenciais: 0, lotes: 0, lotesEmissao: 0 }));
     vi.stubGlobal('fetch', f);
     await zerarDados();
     const [url, init] = f.mock.calls[0]!;
@@ -131,5 +131,45 @@ describe('credenciais', () => {
     await obterEmissao(emissao.id);
     await listarCredenciaisDoAluno('111');
     expect(f.mock.calls.map(([u]) => u)).toEqual([`/api/credenciais/${emissao.id}`, '/api/alunos/111/credenciais']);
+  });
+});
+
+describe('lotes de emissão', () => {
+  const lote = { id: '3f6c1c0e-6a0e-4c43-9a55-0d6a0a0f2a11', tipo: 'escolar', origem: 'manual', situacao: 'na_fila', criadoEm: '2026-01-01T12:00:00.000Z', concluidoEm: null, total: 2, pendentes: 2, emitidas: 0, ignoradas: 0, falhas: 0 };
+
+  it('chama as rotas da decisão 6 com método e corpo certos', async () => {
+    const f = vi.fn<typeof fetch>(async (url, init) => {
+      const u = String(url);
+      if (u.startsWith('/api/emissoes/elegiveis')) return Response.json({ tipo: 'escolar', total: 5 });
+      if (u === '/api/lotes-emissao') return init?.method === 'POST' ? Response.json(lote, { status: 202 }) : Response.json({ itens: [lote] });
+      if (u === '/api/chaves-emissao') return Response.json({ itens: [{ tipo: 'escolar', ligada: false }] });
+      if (u === '/api/chaves-emissao/escolar') return Response.json({ tipo: 'escolar', ligada: true });
+      if (u.endsWith('/reprocessamento')) return Response.json(lote, { status: 202 });
+      return Response.json({ ...lote, itens: [] });
+    });
+    vi.stubGlobal('fetch', f);
+    await expect(contarElegiveis()).resolves.toEqual({ tipo: 'escolar', total: 5 });
+    await expect(listarLotesEmissao()).resolves.toEqual({ itens: [lote] });
+    await expect(listarChaves()).resolves.toEqual({ itens: [{ tipo: 'escolar', ligada: false }] });
+    await expect(definirChave(true)).resolves.toEqual({ tipo: 'escolar', ligada: true });
+    await criarLote();
+    await reprocessarLote(lote.id);
+    await obterLote(lote.id);
+    expect(f.mock.calls.map(([u, i]) => `${i?.method ?? 'GET'} ${u}`)).toEqual([
+      'GET /api/emissoes/elegiveis?tipo=escolar',
+      'GET /api/lotes-emissao',
+      'GET /api/chaves-emissao',
+      'PUT /api/chaves-emissao/escolar',
+      'POST /api/lotes-emissao',
+      `POST /api/lotes-emissao/${lote.id}/reprocessamento`,
+      `GET /api/lotes-emissao/${lote.id}`,
+    ]);
+    expect(JSON.parse(f.mock.calls[3]![1]!.body as string)).toEqual({ ligada: true });
+    expect(JSON.parse(f.mock.calls[4]![1]!.body as string)).toEqual({ tipo: 'escolar' });
+  });
+
+  it('409 vira ErroDaApi com a mensagem', async () => {
+    mockFetch(async () => Response.json({ erro: 'Nenhuma matrícula elegível.' }, { status: 409 }));
+    await expect(criarLote()).rejects.toMatchObject({ name: 'ErroDaApi', message: 'Nenhuma matrícula elegível.' });
   });
 });

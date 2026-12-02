@@ -51,6 +51,7 @@ export interface ResumoZerar {
   alunos: number;
   matriculas: number;
   lotes: number;
+  lotesEmissao: number;
 }
 
 export interface RepositorioMatriculas {
@@ -60,5 +61,6 @@ export interface RepositorioMatriculas {
   situacoesDasMatriculas(chaves: ChaveMatricula[]): Promise<Map<string, Situacao>>;
   /** Mais recentes primeiro. */
   listarLotes(): Promise<LoteGravado[]>;
-  zerar(): Promise<ResumoZerar>;
+  /** Recusa (sem apagar nada) enquanto houver lote de emissão na fila ou em andamento. */
+  zerar(): Promise<ResumoZerar | { recusado: string }>;
 }

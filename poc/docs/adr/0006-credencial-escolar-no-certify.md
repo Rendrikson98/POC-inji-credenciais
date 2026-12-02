@@ -26,6 +26,6 @@ A primeira credencial do cenário é a Credencial Escolar, emitida por oferta pr
 - **Recriar após atualizar.** Ao mudar o `@context`, o `certify-poc.properties` ou o `nginx.conf`, recrie só `certify` e `gateway` (`docker compose -f infra/docker-compose.yml up -d --force-recreate --no-deps certify gateway`); sem `--force-recreate` o gateway mantém o `nginx.conf` antigo. Os volumes ficam.
 - **Certify confia no certificado do gateway.** Ao emitir, o Certify busca o próprio `jwks.json` por `https://emissor.poc.test`. O `entrypoint` do compose importa `infra/certs/cert.pem` no `cacerts` do Java antes de iniciar; trocar o certificado exige recriar o Certify.
 - **Sincronização a cada processo.** O `PUT` roda a cada início da api e altera a configuração também para as ofertas pendentes. Aceito na POC, porque a definição só muda em desenvolvimento.
-- **Recebimento só na leitura.** A situação muda quando a tela ou a api lê a emissão. A varredura periódica, para ofertas que ninguém está olhando, fica para a atividade 8 (lote).
+- **Recebimento só na leitura.** A situação muda quando a tela ou a api lê a emissão. A varredura periódica, para ofertas que ninguém está olhando, foi implementada na ADR 0007.
 - **Oferta de 24 horas sem código.** A oferta vale 24 h e não tem `tx_code`: quem tiver o link resgata a credencial enquanto ela vale. Aceito na POC, que não tem autenticação do usuário.
 - **Porta local aberta só para a api.** A api e os testes dependem de `CERTIFY_URL` (porta 8190). Expor esses endpoints de novo pelo gateway exige rever esta decisão.

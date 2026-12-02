@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AbaAlunos } from './AbaAlunos';
+import { AbaEmissoes } from './AbaEmissoes';
 import estilos from './ModuloCredenciais.module.css';
 
-const abas = [{ id: 'alunos', nome: 'Alunos' }] as const;
+const abas = [{ id: 'alunos', nome: 'Alunos' }, { id: 'emissoes', nome: 'Emissões' }] as const;
 
 export function PaginaModuloCredenciais() {
   const [aba, setAba] = useState<(typeof abas)[number]['id']>('alunos');
@@ -27,7 +28,7 @@ export function PaginaModuloCredenciais() {
         ))}
       </div>
       <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
-        <AbaAlunos />
+        {aba === 'alunos' ? <AbaAlunos /> : <AbaEmissoes />}
       </div>
     </main>
   );

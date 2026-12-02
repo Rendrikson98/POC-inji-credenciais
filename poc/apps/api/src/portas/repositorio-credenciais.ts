@@ -59,6 +59,10 @@ export interface RepositorioCredenciais {
   listarPorCpf(cpf: string): Promise<Emissao[]>;
   /** true se há uma 'recebida' ou uma 'ofertada' ainda no prazo (expira_em >= agora). */
   vigenteDaMatricula(matriculaId: string, tipo: TipoCredencial, agora: Date): Promise<boolean>;
+  /** Matrículas ativas sem emissão vigente (mesma regra de vigenteDaMatricula), por número. */
+  matriculasElegiveis(tipo: TipoCredencial, agora: Date): Promise<{ id: string; numero: string }[]>;
+  /** Emissões 'ofertada' (mesmo vencidas), mais antigas primeiro. */
+  listarOfertadas(): Promise<Emissao[]>;
   marcarRecebida(id: string, recebimento: Recebimento): Promise<void>;
   marcarExpirada(id: string): Promise<void>;
   /** Só altera emissão 'recebida'; false se outra situação (ex.: já revogada). */

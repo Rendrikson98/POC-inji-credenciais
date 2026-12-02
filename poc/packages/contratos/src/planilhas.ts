@@ -35,5 +35,6 @@ export const ResumoZerar = z.object({
   conclusoes: z.number(),
   credenciais: z.number(),
   lotes: z.number(),
+  lotesEmissao: z.number(),
 });
 export type ResumoZerar = z.infer<typeof ResumoZerar>;

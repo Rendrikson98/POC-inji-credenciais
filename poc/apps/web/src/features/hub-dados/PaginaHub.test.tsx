@@ -139,7 +139,7 @@ describe('Hub de dados', () => {
     const u = userEvent.setup();
     renderizar();
     await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/alunos.*matrículas.*frequências.*notas.*conclusões.*credenciais.*envios.*catálogo é mantido.*continuam na carteira/));
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/alunos.*matrículas.*frequências.*notas.*conclusões.*credenciais.*envios.*lotes de emissão.*catálogo.*chaves de emissão automática são mantidos.*continuam na carteira/));
     expect(chamadas(f, 'POST /api/dados/zerar')).toBe(0);
   });
 
@@ -149,7 +149,7 @@ describe('Hub de dados', () => {
       'GET /api/planilhas': () => Response.json(lotes),
       'POST /api/dados/zerar': () => {
         lotes = [];
-        return Response.json({ alunos: 550, matriculas: 550, frequencias: 540, notas: 3000, conclusoes: 20, credenciais: 4, lotes: 1 });
+        return Response.json({ alunos: 550, matriculas: 550, frequencias: 540, notas: 3000, conclusoes: 20, credenciais: 4, lotes: 1, lotesEmissao: 3 });
       },
     });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -158,9 +158,23 @@ describe('Hub de dados', () => {
     await screen.findByRole('table');
     await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
     expect(
-      await screen.findByText(/550 alunos, 550 matrículas, 540\s+frequências, 3000 notas, 20 conclusões, 4 credenciais, 1 envios/),
+      await screen.findByText(/550 alunos, 550 matrículas, 540\s+frequências, 3000 notas, 20 conclusões, 4 credenciais, 1 envios, 3 lotes de emissão/),
     ).toBeInTheDocument();
     expect(await screen.findByText('Nenhum envio ainda.')).toBeInTheDocument();
+  });
+
+  it('zerar com lote de emissão em andamento mostra o 409 e não esvazia o histórico', async () => {
+    simular({
+      'GET /api/planilhas': () => Response.json([lote()]),
+      'POST /api/dados/zerar': () => Response.json({ erro: 'Há um lote de emissão em andamento.' }, { status: 409 }),
+    });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const u = userEvent.setup();
+    renderizar();
+    await screen.findByRole('table');
+    await u.click(screen.getByRole('button', { name: 'Zerar dados' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Há um lote de emissão em andamento.');
+    expect(screen.queryByText(/Apagados:/)).not.toBeInTheDocument();
   });
 
   it('envio de notas manda tipo notas no corpo', async () => {

@@ -75,3 +75,11 @@
 .semQuebra {
   white-space: nowrap;
 }
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  align-items: center;
+  margin-bottom: var(--espaco-2);
+}

@@ -19,7 +19,7 @@ const repoFalso = (sobrescrever: Partial<RepositorioMatriculas> = {}): Repositor
   gravarLote: async (l, r) => ({ ...gravado(l.arquivo, l.total, r.itens.length, l.rejeicoes), tipo: l.tipo }),
   situacoesDasMatriculas: async (chaves) => new Map<string, Situacao>(chaves.map((c) => [chaveMatricula(c), 'ativa'] as const)),
   listarLotes: async () => [gravado('a.csv', 1, 1, [])],
-  zerar: async () => ({ alunos: 2, matriculas: 3, frequencias: 4, notas: 5, conclusoes: 6, credenciais: 0, lotes: 1 }),
+  zerar: async () => ({ alunos: 2, matriculas: 3, frequencias: 4, notas: 5, conclusoes: 6, credenciais: 0, lotes: 1, lotesEmissao: 0 }),
   ...sobrescrever,
 });
 
@@ -100,8 +100,15 @@ describe('rotas de catálogo, planilhas e dados', () => {
     const res = await servidor().inject({ method: 'POST', url: '/dados/zerar' });
     expect(res.statusCode).toBe(200);
     expect(ResumoZerar.parse(res.json())).toEqual({
-      alunos: 2, matriculas: 3, frequencias: 4, notas: 5, conclusoes: 6, credenciais: 0, lotes: 1,
+      alunos: 2, matriculas: 3, frequencias: 4, notas: 5, conclusoes: 6, credenciais: 0, lotes: 1, lotesEmissao: 0,
     });
+  });
+
+  it('POST /dados/zerar 409 quando há lote de emissão ativo', async () => {
+    const repo = repoFalso({ zerar: async () => ({ recusado: 'Há um lote de emissão em andamento.' }) });
+    const res = await servidor(repo).inject({ method: 'POST', url: '/dados/zerar' });
+    expect(res.statusCode).toBe(409);
+    expect(ErroResposta.parse(res.json()).erro).toBe('Há um lote de emissão em andamento.');
   });
 
   it('JSON vazio ou malformado é erro do cliente (4xx), não 500', async () => {

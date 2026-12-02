@@ -1,6 +1,12 @@
 import {
   Catalogo,
+  ChaveEmissao,
   DetalheAluno,
+  DetalheLote,
+  Elegiveis,
+  ListaChaves,
+  ListaLotesEmissao,
+  LoteEmissao,
   EmissaoCredencial,
   ErroResposta,
   type FiltroAlunos,
@@ -89,3 +95,17 @@ export const listarCredenciaisDoAluno = (cpf: string) =>
   requisitar(`/alunos/${encodeURIComponent(cpf)}/credenciais`, undefined, ListaEmissoes);
 export const revogarCredencial = (id: string, motivo: string) =>
   requisitar(`/credenciais/${encodeURIComponent(id)}/revogacao`, post({ motivo }), EmissaoCredencial);
+
+export const contarElegiveis = () => requisitar('/emissoes/elegiveis?tipo=escolar', undefined, Elegiveis);
+export const criarLote = () => requisitar('/lotes-emissao', post({ tipo: 'escolar' }), LoteEmissao);
+export const listarLotesEmissao = () => requisitar('/lotes-emissao', undefined, ListaLotesEmissao);
+export const obterLote = (id: string) => requisitar(`/lotes-emissao/${encodeURIComponent(id)}`, undefined, DetalheLote);
+export const reprocessarLote = (id: string) =>
+  requisitar(`/lotes-emissao/${encodeURIComponent(id)}/reprocessamento`, post(), LoteEmissao);
+export const listarChaves = () => requisitar('/chaves-emissao', undefined, ListaChaves);
+export const definirChave = (ligada: boolean) =>
+  requisitar(
+    '/chaves-emissao/escolar',
+    { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ligada }) },
+    ChaveEmissao,
+  );

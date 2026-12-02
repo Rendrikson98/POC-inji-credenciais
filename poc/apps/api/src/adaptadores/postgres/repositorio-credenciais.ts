@@ -93,6 +93,28 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
     return rows.length > 0;
   }
 
+  async matriculasElegiveis(
+    tipo: TipoCredencial,
+    agora: Date,
+  ): Promise<{ id: string; numero: string }[]> {
+    const { rows } = await sql<{ id: string; numero: string }>`
+      select m.id, m.numero from matricula m
+      where m.situacao = 'ativa'
+        and not exists (
+          select 1 from credencial c
+          where c.matricula_id = m.id and c.tipo = ${tipo}
+            and (c.situacao = 'recebida' or (c.situacao = 'ofertada' and c.expira_em >= ${agora})))
+      order by m.numero`.execute(this.bd);
+    return rows;
+  }
+
+  async listarOfertadas(): Promise<Emissao[]> {
+    const { rows } = await sql<Linha>`
+      select c.*, m.numero, m.cpf from credencial c join matricula m on m.id = c.matricula_id
+      where c.situacao = 'ofertada' order by c.emitida_em, c.id`.execute(this.bd);
+    return rows.map(paraEmissao);
+  }
+
   async marcarRecebida(id: string, r: Recebimento): Promise<void> {
     await sql`
       update credencial set situacao = 'recebida', recebida_em = ${r.recebidaEm},

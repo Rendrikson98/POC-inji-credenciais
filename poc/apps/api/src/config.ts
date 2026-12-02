@@ -4,6 +4,7 @@ const Esquema = z.object({
   DATABASE_URL: z.string().min(1),
   API_PORTA: z.coerce.number().int().positive().default(4000),
   CERTIFY_URL: z.string().url().default('http://localhost:8190/v1/certify'),
+  VARREDURA_RECEBIMENTO_MS: z.coerce.number().int().min(0).default(30000), // 0 desliga
   VERIFY_URL: z.string().url().default('http://localhost:8192/v1/verify'),
 });
 
