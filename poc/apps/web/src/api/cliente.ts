@@ -1,5 +1,12 @@
 import {
   Catalogo,
+  ConferenciaTransferencia,
+  type ConfirmacaoTransferencia,
+  MatriculaCriada,
+  ModeloPedido,
+  type NovaMatriculaManual,
+  type PedidoConferenciaTransferencia,
+  TransferenciaConfirmada,
   ChaveEmissao,
   DetalheAluno,
   DetalheLote,
@@ -120,3 +127,10 @@ export const definirChave = (ligada: boolean) =>
 export const listarModelos = () => requisitar('/servicos/modelos', undefined, ListaModelos);
 export const concluirApresentacao = (modelo: string, transactionId: string) =>
   requisitar('/servicos/apresentacoes', post({ modelo, transactionId }), ResultadoApresentacao);
+
+export const matricularManual = (corpo: NovaMatriculaManual) => requisitar('/escola/matriculas', post(corpo), MatriculaCriada);
+export const modeloTransferencia = () => requisitar('/escola/transferencias/modelo', undefined, ModeloPedido);
+export const conferirTransferencia = (corpo: PedidoConferenciaTransferencia) =>
+  requisitar('/escola/transferencias/conferencia', post(corpo), ConferenciaTransferencia);
+export const confirmarTransferencia = (corpo: ConfirmacaoTransferencia) =>
+  requisitar('/escola/transferencias', post(corpo), TransferenciaConfirmada);

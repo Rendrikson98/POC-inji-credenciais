@@ -4,8 +4,11 @@ import type {
   ChaveMatricula,
   LoteGravado,
   LoteNovo,
+  NovaMatriculaManual,
   RegistrosLote,
   RepositorioMatriculas,
+  ResultadoMatricular,
+  ResultadoTransferir,
   ResumoZerar,
   TipoPlanilha,
 } from '../../portas/repositorio-matriculas.js';
@@ -16,6 +19,25 @@ function blocos<T>(itens: T[]): T[][] {
   const saida: T[][] = [];
   for (let i = 0; i < itens.length; i += BLOCO) saida.push(itens.slice(i, i + BLOCO));
   return saida;
+}
+
+// Compartilhada com a matrícula manual; espera uma coluna `ano` no select.
+const NUMERO_MATRICULA = sql`ano || '-' || lpad(nextval('matricula_numero_seq')::text, 6, '0')`;
+
+class Reverter extends Error {}
+
+/** Número da nova matrícula `ativa`, ou null se o aluno já tem matrícula nessa escola e turma. */
+async function inserirAtiva(
+  tx: Transaction<unknown>,
+  m: { cpf: string; escola: string; turma: string; anoLetivo: number },
+): Promise<string | null> {
+  const { rows } = await sql<{ numero: string }>`
+    insert into matricula (numero, cpf, escola, turma, ano_letivo, situacao)
+    select ${NUMERO_MATRICULA}, cpf, escola, turma, ano, 'ativa'
+    from (select ${m.cpf}::char(11) as cpf, ${m.escola}::text as escola, ${m.turma}::text as turma, ${m.anoLetivo}::int as ano) t
+    on conflict (cpf, escola, turma) do nothing
+    returning numero`.execute(tx);
+  return rows[0]?.numero ?? null;
 }
 
 const chave = (m: { cpf: string; escola: string; turma: string }) =>
@@ -85,7 +107,7 @@ async function gravarMatriculas(
   for (const b of blocos(novas)) {
     await sql`
       insert into matricula (numero, cpf, escola, turma, ano_letivo, situacao)
-      select ano || '-' || lpad(nextval('matricula_numero_seq')::text, 6, '0'), cpf, escola, turma, ano, situacao
+      select ${NUMERO_MATRICULA}, cpf, escola, turma, ano, situacao
       from unnest(${b.map((m) => m.cpf)}::char(11)[], ${b.map((m) => m.escola)}::text[], ${b.map((m) => m.turma)}::text[],
                   ${b.map((m) => m.anoLetivo)}::int[], ${b.map((m) => m.situacao)}::text[])
         as t(cpf, escola, turma, ano, situacao)`.execute(tx);
@@ -194,6 +216,44 @@ export class RepositorioMatriculasPostgres implements RepositorioMatriculas {
         returning *`.execute(tx);
       return paraLote(rows[0]!);
     });
+  }
+
+  async matricularManual(n: NovaMatriculaManual): Promise<ResultadoMatricular> {
+    return this.bd.transaction().execute(async (tx) => {
+      await sql`
+        insert into aluno (cpf, nome, data_nascimento) values (${n.cpf}, ${n.nome}, ${n.nascimento}::date)
+        on conflict (cpf) do nothing`.execute(tx);
+      const ativa = await sql`
+        select 1 from matricula where cpf = ${n.cpf} and ano_letivo = ${n.anoLetivo} and situacao = 'ativa' limit 1`.execute(tx);
+      if (ativa.rows.length > 0) return { tipo: 'ativa-no-ano', ano: n.anoLetivo };
+      const numero = await inserirAtiva(tx, n);
+      return numero ? { tipo: 'ok', numero } : { tipo: 'repetida' };
+    });
+  }
+
+  async transferir(p: {
+    origemId: string;
+    escola: string;
+    turma: string;
+    anoLetivo: number;
+  }): Promise<ResultadoTransferir> {
+    try {
+      return await this.bd.transaction().execute(async (tx) => {
+        const origem = await sql<{ cpf: string }>`
+          update matricula set situacao = 'transferida', atualizada_em = now()
+          where id = ${p.origemId} and situacao = 'ativa' returning cpf`.execute(tx);
+        if (!origem.rows[0]) return { tipo: 'origem-inativa' } as const;
+        const numero = await inserirAtiva(tx, { ...p, cpf: origem.rows[0].cpf });
+        if (!numero) throw new Reverter();
+        await sql`
+          update credencial set situacao = 'substituida'
+          where matricula_id = ${p.origemId} and situacao = 'ofertada' and expira_em >= now()`.execute(tx);
+        return { tipo: 'ok', numero } as const;
+      });
+    } catch (erro) {
+      if (erro instanceof Reverter) return { tipo: 'repetida' };
+      throw erro;
+    }
   }
 
   async situacoesDasMatriculas(chaves: ChaveMatricula[]): Promise<Map<string, Situacao>> {

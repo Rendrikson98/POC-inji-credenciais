@@ -1,0 +1,155 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiForaDoAr, ErroDaApi } from '../../api/cliente';
+import { PaginaEscola } from './PaginaEscola';
+
+type F = (...a: never[]) => Promise<unknown>;
+const falso = vi.hoisted(() => ({
+  obterCatalogo: undefined as unknown as F,
+  listarAlunos: undefined as unknown as F,
+  matricularManual: undefined as unknown as F,
+  modeloTransferencia: undefined as unknown as F,
+  conferirTransferencia: undefined as unknown as F,
+  confirmarTransferencia: undefined as unknown as F,
+}));
+vi.mock('../../api/cliente', async (original) => ({
+  ...(await original<typeof import('../../api/cliente')>()),
+  obterCatalogo: (...a: never[]) => falso.obterCatalogo(...a),
+  listarAlunos: (...a: never[]) => falso.listarAlunos(...a),
+  matricularManual: (...a: never[]) => falso.matricularManual(...a),
+  modeloTransferencia: (...a: never[]) => falso.modeloTransferencia(...a),
+  conferirTransferencia: (...a: never[]) => falso.conferirTransferencia(...a),
+  confirmarTransferencia: (...a: never[]) => falso.confirmarTransferencia(...a),
+}));
+vi.mock('@injistack/react-inji-verify-sdk', () => ({
+  OpenID4VPVerification: (p: { onVPReceived: (t: string) => void }) => (
+    <button onClick={() => p.onVPReceived('t-1')}>sdk recebeu</button>
+  ),
+}));
+
+const catalogo = {
+  estados: [],
+  municipios: [],
+  etapas: [],
+  escolas: [{ cod: 'E1', nome: 'Escola Um', municipio: 'M', uf: 'AL', etapas: ['EF'] }],
+  turmas: [
+    { cod: 'T1', escola: 'E1', etapa: 'EF', serie: 6, serieNome: '6º ano', letra: 'A', turno: 'M', turnoNome: 'Manhã', nome: '6º ano A' },
+    { cod: 'T2', escola: 'E1', etapa: 'EF', serie: 6, serieNome: '6º ano', letra: 'B', turno: 'T', turnoNome: 'Tarde', nome: '6º ano B' },
+    { cod: 'T9', escola: 'E2', etapa: 'EF', serie: 6, serieNome: '6º ano', letra: 'A', turno: 'M', turnoNome: 'Manhã', nome: 'Outra escola' },
+  ],
+};
+const lista = (itens: unknown[]) => ({ itens, total: itens.length, pagina: 1, tamanho: 50 });
+const ana = {
+  cpf: '12345678901', nome: 'Ana Souza', dataNascimento: '2012-01-01', credencialEscolar: null, credencialEscolarDesatualizada: false,
+  matriculaAtual: { numero: 'M-1', escola: 'E1', escolaNome: 'Escola Um', turma: 'T1', turmaNome: '6º ano A', anoLetivo: 2026, situacao: 'ativa' },
+};
+const aceita = {
+  decisao: 'aceita', motivos: [], campos: [{ rotulo: 'Nome', valor: 'Bia Lima' }],
+  origem: { numero: 'M-9', escola: 'Escola Dois', turma: '5º ano A', anoLetivo: 2025 },
+  turmas: [{ cod: 'T1', nome: '6º ano A', turno: 'M' }, { cod: 'T2', nome: '6º ano B', turno: 'T' }], sugerida: 'T2',
+};
+
+async function abrir() {
+  const usuario = userEvent.setup();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <PaginaEscola />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await screen.findByRole('option', { name: 'Escola Um' });
+  await usuario.selectOptions(screen.getByRole('combobox', { name: 'Escola' }), 'E1');
+  return usuario;
+}
+
+beforeEach(() => {
+  falso.obterCatalogo = async () => catalogo;
+  falso.listarAlunos = async () => lista([ana]);
+  falso.modeloTransferencia = async () => ({ id: 'transferencia', nome: 'T', descricao: '', tipoCredencial: 'C', campos: [], dcqlQuery: {} });
+});
+
+describe('PaginaEscola', () => {
+  it('lista as matrículas ativas da escola escolhida', async () => {
+    const chamadas: unknown[] = [];
+    falso.listarAlunos = async (...a) => (chamadas.push(a[0]), lista([ana]));
+    await abrir();
+    const linha = (await screen.findByRole('cell', { name: 'Ana Souza' })).closest('tr')!;
+    expect(within(linha).getByText('123.456.789-01')).toBeInTheDocument();
+    expect(within(linha).getByText('M-1')).toBeInTheDocument();
+    expect(chamadas[0]).toEqual({ escola: 'E1', situacao: 'ativa' });
+  });
+
+  it('api fora do ar', async () => {
+    falso.listarAlunos = async () => {
+      throw new ApiForaDoAr();
+    };
+    await abrir();
+    expect(await screen.findByText('api fora do ar')).toBeInTheDocument();
+  });
+
+  it('cria a matrícula, mostra o número e mantém o formulário quando a api recusa', async () => {
+    const enviados: unknown[] = [];
+    falso.matricularManual = async (...a) => {
+      enviados.push(a[0]);
+      if (enviados.length === 1) throw new ErroDaApi('O aluno já tem matrícula ativa em 2026. Use a transferência.');
+      return { numero: 'M-77', escola: 'E1', turma: 'T1', anoLetivo: 2026, situacao: 'ativa' };
+    };
+    const usuario = await abrir();
+    await usuario.click(await screen.findByRole('button', { name: 'Nova matrícula' }));
+    expect(screen.queryByRole('option', { name: 'Outra escola' })).not.toBeInTheDocument();
+    await usuario.type(screen.getByLabelText('CPF'), '98765432100');
+    await usuario.type(screen.getByLabelText('Nome'), 'Caio Dias');
+    await usuario.type(screen.getByLabelText('Data de nascimento'), '2012-05-06');
+    await usuario.selectOptions(screen.getByLabelText('Turma'), 'T1');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar matrícula' }));
+    expect(await screen.findByText('O aluno já tem matrícula ativa em 2026. Use a transferência.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Caio Dias');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar matrícula' }));
+    expect(await screen.findByText('Matrícula M-77 criada.')).toBeInTheDocument();
+    expect(enviados[1]).toMatchObject({ escola: 'E1', turma: 'T1', cpf: '98765432100', anoLetivo: new Date().getFullYear() });
+  });
+
+  async function receber() {
+    const usuario = await abrir();
+    await usuario.click(await screen.findByRole('button', { name: 'Matrícula por transferência' }));
+    await usuario.click(await screen.findByRole('button', { name: 'sdk recebeu' }));
+    return usuario;
+  }
+
+  it('conferência aceita traz a turma sugerida marcada', async () => {
+    falso.conferirTransferencia = async () => aceita;
+    await receber();
+    expect(await screen.findByLabelText('Turma')).toHaveValue('T2');
+    expect(screen.getByText(/M-9/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar matrícula' })).toBeInTheDocument();
+  });
+
+  it('conferência recusada mostra os motivos', async () => {
+    falso.conferirTransferencia = async () => ({ ...aceita, decisao: 'recusada', motivos: ['Credencial revogada pelo emissor.'], origem: null, turmas: [], sugerida: null });
+    const usuario = await receber();
+    expect(await screen.findByRole('heading', { name: 'Transferência recusada' })).toBeInTheDocument();
+    expect(screen.getByText('Credencial revogada pelo emissor.')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Novo pedido' }));
+    expect(screen.getByRole('button', { name: 'sdk recebeu' })).toBeInTheDocument();
+  });
+
+  it('confirmação com revogação pendente avisa; recusa da api vira mensagem', async () => {
+    falso.conferirTransferencia = async () => aceita;
+    let n = 0;
+    falso.confirmarTransferencia = async (...a) => {
+      expect(a[0]).toEqual({ escola: 'E1', transactionId: 't-1', turma: 'T2' });
+      if (++n === 1) throw new ErroDaApi('Verificador indisponível.');
+      return { matricula: { numero: 'M-80', escola: 'E1', turma: 'T2', anoLetivo: 2026, situacao: 'ativa' }, origem: { numero: 'M-9', situacao: 'transferida' }, revogacao: 'pendente' };
+    };
+    const usuario = await receber();
+    await usuario.click(await screen.findByRole('button', { name: 'Confirmar matrícula' }));
+    expect(await screen.findByText('Verificador indisponível.')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar matrícula' }));
+    expect(await screen.findByText(/Matrícula M-80 criada/)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('ainda precisa ser revogada no módulo de credenciais');
+  });
+});

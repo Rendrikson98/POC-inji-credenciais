@@ -13,6 +13,7 @@ import { rotasAlunos } from './rotas-alunos.js';
 import { rotasCredenciais } from './rotas-credenciais.js';
 import { rotasCatalogo } from './rotas-catalogo.js';
 import { rotasDados } from './rotas-dados.js';
+import { rotasEscola } from './rotas-escola.js';
 import { rotasLotesEmissao } from './rotas-lotes-emissao.js';
 import { rotasPlanilhas } from './rotas-planilhas.js';
 import { rotasSaude } from './rotas-saude.js';
@@ -71,5 +72,17 @@ export function criarServidor({
   if (credenciais) app.register(async (a) => rotasCredenciais(a, { ...credenciais, consulta: consultaAlunos }));
   if (lotes) app.register(async (a) => rotasLotesEmissao(a, lotes));
   if (apresentacoes) app.register(async (a) => rotasServicos(a, apresentacoes));
+  if (apresentacoes && credenciais && lotes) {
+    app.register(async (a) =>
+      rotasEscola(a, {
+        ...apresentacoes,
+        credenciais: credenciais.repo,
+        matriculas: repositorioMatriculas,
+        emissor: credenciais.emissor,
+        aoMatricular: aoImportarMatriculas(lotes),
+        registrarErro: (erro) => app.log.error(erro),
+      }),
+    );
+  }
   return app;
 }

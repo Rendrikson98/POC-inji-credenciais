@@ -144,6 +144,30 @@ Com a api e a tela no ar, abra http://localhost:5173/servicos (ou entre pelo por
 
 > **Atenção:** a oferta vale 24 horas, mas fica só na memória do Certify. Se o container do Certify reiniciar, as ofertas pendentes se perdem: emita de novo.
 
+## Escola
+
+Com a api e a tela no ar, abra http://localhost:5173/escola (ou entre pelo portal, pela área Escola) e escolha a escola que está operando. A tela lista as matrículas ativas dela e matricula de duas formas:
+- **Nova matrícula:** CPF, nome, data de nascimento, turma da escola e ano letivo. A api recusa aluno que já tem matrícula ativa no mesmo ano e indica a transferência.
+- **Matrícula por transferência:** a escola pede a Credencial Escolar pela carteira e a api a confere com as regras do portal de serviços. Também exige que a matrícula de origem esteja ativa, seja de outra escola e que a escola ofereça a mesma série. A tela sugere a turma do mesmo turno.
+  - Ao confirmar, a api cria a matrícula no destino e muda a origem para "transferida", e revoga no Certify a credencial da origem com o motivo "Transferência para <escola>".
+  - Se o Certify falhar, a transferência fica gravada e a tela avisa que a revogação ficou pendente: revogue pelo módulo de credenciais.
+  - Com a chave de emissão automática ligada, a nova matrícula entra num lote automático.
+
+### Transferir sem celular
+
+1. Emita e resgate a Credencial Escolar de um aluno, como em [Testar sem celular](#testar-sem-celular).
+2. Na tela `/escola`, escolha outra escola que ofereça a série do aluno, clique em "Matrícula por transferência" e em "Gerar QR".
+3. Nas requisições de rede do navegador, abra a resposta de `POST /v1/verify/v2/vp-session-request` e copie o `requestId`. Monte o link:
+
+   ```
+   openid4vp://?client_id=did%3Aweb%3Aemissor.poc.test%3Av1%3Averify&request_uri=https%3A%2F%2Femissor.poc.test%2Fv1%2Fverify%2Fv2%2Fvp-request%2F<requestId>
+   ```
+
+4. Apresente com `npm run apresentar -w @poc/api -- "<link>"`. A tela mostra a conferência; confirme a turma.
+5. Apresentar a mesma credencial de novo mostra "Transferência recusada": a credencial foi revogada e a origem não está mais ativa.
+
+> **Atenção:** o Inji Verify confere a apresentação de novo a cada leitura do resultado, e a transferência lê duas vezes. Quando a busca do contexto no w3.org falha (ver [ADR 0008](docs/adr/0008-verificacao-de-apresentacoes.md)), a tela mostra "Verificador indisponível."; espere cerca de um minuto e repita.
+
 ## Módulo de credenciais
 
 Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entre pelo portal, pela área Módulo de credenciais). A tela tem duas abas: Alunos e Emissões.

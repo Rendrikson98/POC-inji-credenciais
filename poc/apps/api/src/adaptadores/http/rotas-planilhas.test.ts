@@ -17,6 +17,8 @@ const gravado = (arquivo: string, total: number, aceitas: number, rejeicoes: Lot
 });
 
 const repoFalso = (sobrescrever: Partial<RepositorioMatriculas> = {}): RepositorioMatriculas => ({
+  matricularManual: async () => ({ tipo: 'repetida' }),
+  transferir: async () => ({ tipo: 'origem-inativa' }),
   gravarLote: async (l, r) => ({ ...gravado(l.arquivo, l.total, r.itens.length, l.rejeicoes), tipo: l.tipo }),
   situacoesDasMatriculas: async (chaves) => new Map<string, Situacao>(chaves.map((c) => [chaveMatricula(c), 'ativa'] as const)),
   listarLotes: async () => [gravado('a.csv', 1, 1, [])],

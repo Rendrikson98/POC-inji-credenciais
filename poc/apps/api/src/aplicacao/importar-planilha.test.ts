@@ -29,6 +29,8 @@ function repoFalso(situacoes: Record<string, Situacao> = {}) {
     rejeicoes: lote.rejeicoes,
   });
   const repo: RepositorioMatriculas = {
+    matricularManual: async () => ({ tipo: 'repetida' }),
+    transferir: async () => ({ tipo: 'origem-inativa' }),
     gravarLote: async (lote, registros) => {
       chamadas.push({ lote, registros });
       return gravado(lote, registros.itens.length);

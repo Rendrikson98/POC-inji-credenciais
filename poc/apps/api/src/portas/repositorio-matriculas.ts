@@ -54,7 +54,30 @@ export interface ResumoZerar {
   lotesEmissao: number;
 }
 
+export interface NovaMatriculaManual {
+  cpf: string;
+  nome: string;
+  nascimento: string;
+  escola: string;
+  turma: string;
+  anoLetivo: number;
+}
+
+export type ResultadoMatricular =
+  | { tipo: 'ok'; numero: string }
+  | { tipo: 'ativa-no-ano'; ano: number }
+  | { tipo: 'repetida' };
+
+export type ResultadoTransferir =
+  | { tipo: 'ok'; numero: string }
+  | { tipo: 'origem-inativa' }
+  | { tipo: 'repetida' };
+
 export interface RepositorioMatriculas {
+  /** Uma transação. Cria o aluno se o CPF não existir (nome e nascimento já gravados são mantidos). */
+  matricularManual(nova: NovaMatriculaManual): Promise<ResultadoMatricular>;
+  /** Uma transação: origem ativa vira transferida, nasce a nova ativa (mesmo CPF) e as ofertas da origem no prazo viram substituida. */
+  transferir(p: { origemId: string; escola: string; turma: string; anoLetivo: number }): Promise<ResultadoTransferir>;
   /** Uma transação: lote e registros gravam juntos ou nada grava. aceitas = registros.itens.length; rejeitadas = rejeicoes.length. */
   gravarLote(lote: LoteNovo, registros: RegistrosLote): Promise<LoteGravado>;
   /** Situação de cada matrícula existente; a chave do Map é chaveMatricula(...). Chave sem matrícula não aparece. */

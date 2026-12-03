@@ -67,6 +67,27 @@ export const MODELOS: ModeloPedido[] = [
   },
 ];
 
+// Fora de MODELOS: só a escola usa; o portal de serviços não deve listá-lo.
+export const MODELO_TRANSFERENCIA: ModeloPedido = {
+  id: 'transferencia',
+  nome: 'Transferência',
+  descricao: 'Confere a Credencial Escolar do aluno para a matrícula por transferência.',
+  tipoCredencial: 'CredencialEscolar',
+  campos: [
+    NOME,
+    { rotulo: 'CPF', caminho: ['cpf'] },
+    { rotulo: 'Data de nascimento', caminho: ['dataNascimento'] },
+    { rotulo: 'Número da matrícula', caminho: ['numeroMatricula'] },
+    ESCOLA,
+    { rotulo: 'Etapa', caminho: ['etapa'] },
+    { rotulo: 'Série', caminho: ['serie'] },
+    { rotulo: 'Turma', caminho: ['turma'] },
+    { rotulo: 'Turno', caminho: ['turno'] },
+    { rotulo: 'Ano letivo', caminho: ['anoLetivo'] },
+    { rotulo: 'Situação da matrícula', caminho: ['situacaoMatricula'] },
+  ],
+};
+
 export function consultaDcql(modelo: ModeloPedido) {
   return {
     credentials: [

@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest';
+import { EmissorIndisponivel, type EmissorCredenciais } from '../portas/emissor-credenciais.js';
+import type { Emissao, MatriculaParaEmissao, Recebimento, RepositorioCredenciais } from '../portas/repositorio-credenciais.js';
+import type { RepositorioMatriculas, ResultadoTransferir } from '../portas/repositorio-matriculas.js';
+import { VerificadorIndisponivel, type ResultadoVerificacao } from '../portas/verificador-apresentacoes.js';
+import { confirmarTransferencia, conferirTransferencia } from './transferir.js';
+
+const EMISSOR = 'did:web:emissor.poc.test';
+const AGORA = new Date('2026-06-01T12:00:00Z');
+const ORIGEM: MatriculaParaEmissao = {
+  id: 'm-origem', numero: '2026-000007', cpf: '52998224725', escola: 'AL-MCZ-01', turma: 'EF5B-T', anoLetivo: 2026, situacao: 'ativa',
+};
+const SUJEITO = {
+  nomeCompleto: 'Ana', cpf: ORIGEM.cpf, dataNascimento: '2012-03-04', numeroMatricula: ORIGEM.numero, escola: 'Escola Municipal Jaraguá',
+  etapa: 'Ensino Fundamental', serie: '5º ano', turma: '5º ano B (tarde)', turno: 'Tarde', anoLetivo: 2026, situacaoMatricula: 'ATIVA',
+};
+const resultado = (o: { revogada?: boolean } = {}): ResultadoVerificacao => ({
+  credenciais: [
+    {
+      credencial: {
+        issuer: EMISSOR,
+        type: ['VerifiableCredential', 'CredencialEscolar'],
+        validUntil: '2026-12-31T23:59:59Z',
+        credentialSubject: SUJEITO,
+      },
+      assinaturaValida: true,
+      titularValido: true,
+      validadeOk: true,
+      revogacao: { valida: !o.revogada, erro: false },
+    },
+  ],
+});
+const emissao = (o: Partial<Emissao> = {}): Emissao => ({
+  id: 'e-1', tipo: 'escolar', matriculaId: ORIGEM.id, numeroMatricula: ORIGEM.numero, cpf: ORIGEM.cpf, situacao: 'recebida',
+  ofertaUri: 'x', expiraEm: AGORA, emitidaEm: AGORA, recebidaEm: AGORA, revogadaEm: null, motivoRevogacao: null, credentialId: 'c',
+  statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation', dados: {}, desatualizada: false, ...o,
+});
+
+interface Opcoes {
+  verifica?: () => Promise<ResultadoVerificacao | null>;
+  origem?: MatriculaParaEmissao | null;
+  emissoes?: Emissao[];
+  emissorFalha?: boolean;
+  ledger?: Recebimento | null;
+  transferir?: ResultadoTransferir;
+}
+function montar(o: Opcoes = {}) {
+  const eventos: string[] = [];
+  const deps = {
+    verificador: { resultado: o.verifica ?? (async () => resultado()) },
+    emissorConfiavel: EMISSOR,
+    agora: () => AGORA,
+    credenciais: {
+      matriculaPorNumero: async () => (o.origem === undefined ? ORIGEM : o.origem),
+      listarPorCpf: async () => o.emissoes ?? [],
+      obter: async () => (o.emissoes ?? [])[0] ?? null,
+      marcarRecebida: async () => void eventos.push('recebida'),
+      marcarRevogada: async (_: string, r: { motivo: string }) => {
+        eventos.push(`revogada:${r.motivo}`);
+        return true;
+      },
+    } as unknown as RepositorioCredenciais,
+    matriculas: {
+      transferir: async (p: unknown) => {
+        eventos.push(`transferir:${JSON.stringify(p)}`);
+        return o.transferir ?? { tipo: 'ok', numero: '2026-000099' };
+      },
+    } as unknown as RepositorioMatriculas,
+    emissor: {
+      buscarRecebimento: async () => o.ledger ?? null,
+      revogar: async () => {
+        eventos.push('emissor');
+        if (o.emissorFalha) throw new EmissorIndisponivel('HTTP 500');
+      },
+    } as unknown as EmissorCredenciais,
+    aoMatricular: async () => void eventos.push('gancho'),
+    registrarErro: () => {},
+  };
+  return { deps, eventos };
+}
+
+describe('conferirTransferencia', () => {
+  it('aceita, com a origem, as turmas e a sugerida, sem gravar', async () => {
+    const { deps, eventos } = montar();
+    const r = await conferirTransferencia(deps)('al-ara-02', 't');
+    expect(r).toMatchObject({ tipo: 'ok', avaliacao: { decisao: 'aceita', motivos: [] }, origem: ORIGEM, sugerida: 'EF5B-T' });
+    expect(r.tipo === 'ok' && r.turmas.map((t) => t.cod)).toEqual(['EF5A-M', 'EF5B-T']);
+    expect(eventos).toEqual([]);
+  });
+
+  it('recusa credencial revogada e mesma escola', async () => {
+    const { deps } = montar({ verifica: async () => resultado({ revogada: true }) });
+    const r = await conferirTransferencia(deps)('AL-MCZ-01', 't');
+    expect(r.tipo === 'ok' && r.avaliacao.motivos).toEqual([
+      'Credencial revogada pelo emissor.',
+      'O aluno já está matriculado nesta escola.',
+    ]);
+  });
+
+  it('origem inexistente e inativa', async () => {
+    const a = await conferirTransferencia(montar({ origem: null }).deps)('AL-ARA-02', 't');
+    expect(a.tipo === 'ok' && a.avaliacao.motivos).toEqual(['Matrícula de origem não encontrada.']);
+    const b = await conferirTransferencia(montar({ origem: { ...ORIGEM, situacao: 'transferida' } }).deps)('AL-ARA-02', 't');
+    expect(b.tipo === 'ok' && b.avaliacao.motivos).toEqual(['A matrícula de origem não está ativa.']);
+  });
+
+  it('escola fora do catálogo, transação desconhecida e verificador fora', async () => {
+    expect(await conferirTransferencia(montar().deps)('XX', 't')).toEqual({ tipo: 'escola-inexistente' });
+    expect(await conferirTransferencia(montar({ verifica: async () => null }).deps)('AL-ARA-02', 't')).toEqual({ tipo: 'inexistente' });
+    const fora = montar({
+      verifica: async () => {
+        throw new VerificadorIndisponivel('x');
+      },
+    });
+    expect(await conferirTransferencia(fora.deps)('AL-ARA-02', 't')).toEqual({ tipo: 'verificador-indisponivel' });
+  });
+});
+
+describe('confirmarTransferencia', () => {
+  it('revogada: grava antes de revogar, com o motivo, e chama o gancho', async () => {
+    const { deps, eventos } = montar({ emissoes: [emissao()] });
+    const r = await confirmarTransferencia(deps)('AL-ARA-02', 't', 'ef5b-t');
+    expect(r).toEqual({
+      tipo: 'ok',
+      matricula: { numero: '2026-000099', escola: 'AL-ARA-02', turma: 'EF5B-T', anoLetivo: 2026 },
+      origem: { numero: ORIGEM.numero },
+      revogacao: 'revogada',
+    });
+    expect(eventos).toEqual([
+      'transferir:{"origemId":"m-origem","escola":"AL-ARA-02","turma":"EF5B-T","anoLetivo":2026}',
+      'emissor',
+      'revogada:Transferência para Escola Municipal Rio Coruripe',
+      'gancho',
+    ]);
+  });
+
+  it('Certify fora do ar: pendente, e a transferência fica gravada', async () => {
+    const { deps, eventos } = montar({ emissoes: [emissao()], emissorFalha: true });
+    const r = await confirmarTransferencia(deps)('AL-ARA-02', 't', 'EF5A-M');
+    expect(r).toMatchObject({ tipo: 'ok', revogacao: 'pendente' });
+    expect(eventos).toContain('gancho');
+  });
+
+  it('oferta já resgatada pela carteira vira recebida e é revogada', async () => {
+    const ledger = { credentialId: 'c', recebidaEm: AGORA, statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation' };
+    const { deps, eventos } = montar({ emissoes: [emissao({ situacao: 'ofertada', statusListUrl: null })], ledger });
+    expect(await confirmarTransferencia(deps)('AL-ARA-02', 't', 'EF5B-T')).toMatchObject({ tipo: 'ok', revogacao: 'revogada' });
+    expect(eventos.slice(0, 2).map((e) => e.split(':')[0])).toEqual(['recebida', 'transferir']);
+  });
+
+  it('sem credencial recebida: nenhuma', async () => {
+    const { deps } = montar({ emissoes: [emissao({ situacao: 'ofertada' }), emissao({ situacao: 'revogada' })] });
+    expect(await confirmarTransferencia(deps)('AL-ARA-02', 't', 'EF5B-T')).toMatchObject({ tipo: 'ok', revogacao: 'nenhuma' });
+  });
+
+  it('recusada ou turma fora da lista: nada é gravado', async () => {
+    const a = montar({ origem: { ...ORIGEM, situacao: 'transferida' } });
+    expect(await confirmarTransferencia(a.deps)('AL-ARA-02', 't', 'EF5B-T')).toEqual({
+      tipo: 'recusada',
+      motivos: ['A matrícula de origem não está ativa.'],
+    });
+    const b = montar();
+    expect(await confirmarTransferencia(b.deps)('AL-ARA-02', 't', 'EM1A-M')).toEqual({ tipo: 'turma-invalida' });
+    expect(a.eventos.concat(b.eventos)).toEqual([]);
+  });
+
+  it('segunda confirmação (origem já inativa no banco na corrida) é recusada sem revogar', async () => {
+    const { deps, eventos } = montar({ transferir: { tipo: 'origem-inativa' }, emissoes: [emissao()] });
+    expect(await confirmarTransferencia(deps)('AL-ARA-02', 't', 'EF5B-T')).toEqual({
+      tipo: 'recusada',
+      motivos: ['A matrícula de origem não está ativa.'],
+    });
+    expect(eventos.filter((e) => !e.startsWith('transferir'))).toEqual([]);
+  });
+
+  it('verificador fora do ar: nada é gravado', async () => {
+    const { deps, eventos } = montar({
+      verifica: async () => {
+        throw new VerificadorIndisponivel('x');
+      },
+    });
+    expect(await confirmarTransferencia(deps)('AL-ARA-02', 't', 'EF5B-T')).toEqual({ tipo: 'verificador-indisponivel' });
+    expect(eventos).toEqual([]);
+  });
+});

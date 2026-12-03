@@ -7,6 +7,7 @@ import type { TipoPlanilha } from '../../portas/repositorio-matriculas.js';
 import { importarPlanilha } from '../../aplicacao/importar-planilha.js';
 import { lerCsv } from '../../dominio/planilha/ler-csv.js';
 import { criarBanco } from './conexao.js';
+import { RepositorioCredenciaisPostgres } from './repositorio-credenciais.js';
 import { RepositorioMatriculasPostgres } from './repositorio-matriculas.js';
 
 const url = process.env.DATABASE_URL ?? 'postgres://poc:poc@localhost:5435/gestao_escolar';
@@ -239,6 +240,72 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
       expect(r).toMatchObject({ notas: expect.any(Number) });
       expect((r as { notas: number }).notas).toBeGreaterThan(0);
       for (const t of ['frequencia', 'nota', 'conclusao'] as const) expect(await contar(t)).toBe(0);
+    });
+
+    describe('matrícula na escola', () => {
+      const manual = {
+        cpf: '52998224725',
+        nome: 'Ana Souza',
+        nascimento: '2012-03-04',
+        escola: 'AL-MCZ-01',
+        turma: 'EF5A-M',
+        anoLetivo: 2026,
+      };
+      const situacoes = async () =>
+        (await sql<{ numero: string; escola: string; situacao: string }>`select numero, escola, situacao from matricula order by numero`.execute(bd)).rows;
+
+      it('manual nova cria aluno e matrícula ativa; mantém nome e nascimento já gravados', async () => {
+        const r = await repo.matricularManual(manual);
+        expect(r).toMatchObject({ tipo: 'ok', numero: expect.stringMatching(/^2026-\d{6}$/) });
+        const outra = await repo.matricularManual({ ...manual, nome: 'Outro', nascimento: '2000-01-01', escola: 'AL-ARA-02', anoLetivo: 2025 });
+        expect(outra.tipo).toBe('ok');
+        const { rows } = await sql<{ nome: string; data_nascimento: Date }>`select nome, data_nascimento from aluno`.execute(bd);
+        expect(rows).toHaveLength(1);
+        expect(rows[0]!.nome).toBe('Ana Souza');
+      });
+
+      it('manual recusa ativa no ano e repetida', async () => {
+        await repo.matricularManual(manual);
+        expect(await repo.matricularManual({ ...manual, escola: 'AL-ARA-02' })).toEqual({ tipo: 'ativa-no-ano', ano: 2026 });
+        await sql`update matricula set situacao = 'cancelada'`.execute(bd);
+        expect(await repo.matricularManual(manual)).toEqual({ tipo: 'repetida' });
+        expect(await contar('matricula')).toBe(1);
+      });
+
+      it('transferência move a ativa, cria a nova e substitui a oferta; a segunda é recusada', async () => {
+        await repo.matricularManual(manual);
+        const { rows } = await sql<{ id: string }>`select id from matricula`.execute(bd);
+        const origemId = rows[0]!.id;
+        const credenciais = new RepositorioCredenciaisPostgres(bd);
+        const oferta = await credenciais.registrar({
+          id: crypto.randomUUID(),
+          tipo: 'escolar',
+          matriculaId: origemId,
+          ofertaUri: 'openid-credential-offer://x',
+          expiraEm: new Date(Date.now() + 3_600_000),
+          dados: {},
+        });
+        const destino = { origemId, escola: 'AL-ARA-02', turma: 'EF5B-T', anoLetivo: 2026 };
+        const r = await repo.transferir(destino);
+        expect(r).toMatchObject({ tipo: 'ok', numero: expect.stringMatching(/^2026-\d{6}$/) });
+        expect((await situacoes()).map((m) => [m.escola, m.situacao])).toEqual([
+          ['AL-MCZ-01', 'transferida'],
+          ['AL-ARA-02', 'ativa'],
+        ]);
+        expect((await credenciais.obter(oferta.id))!.situacao).toBe('substituida');
+        expect(await repo.transferir(destino)).toEqual({ tipo: 'origem-inativa' });
+        expect(await contar('matricula')).toBe(2);
+      });
+
+      it('transferência para turma onde o aluno já tem matrícula desfaz tudo', async () => {
+        await repo.matricularManual(manual);
+        await repo.matricularManual({ ...manual, escola: 'AL-ARA-02', turma: 'EF5B-T', anoLetivo: 2025 });
+        await sql`update matricula set situacao = 'cancelada' where escola = 'AL-ARA-02'`.execute(bd);
+        const { rows } = await sql<{ id: string }>`select id from matricula where escola = 'AL-MCZ-01'`.execute(bd);
+        const r = await repo.transferir({ origemId: rows[0]!.id, escola: 'AL-ARA-02', turma: 'EF5B-T', anoLetivo: 2026 });
+        expect(r).toEqual({ tipo: 'repetida' });
+        expect((await situacoes()).find((m) => m.escola === 'AL-MCZ-01')!.situacao).toBe('ativa');
+      });
     });
 
     it('atomicidade dos concluintes: falha no lote e a matrícula continua ativa', async () => {
