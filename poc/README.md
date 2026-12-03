@@ -142,7 +142,7 @@ Com a api e a tela no ar, abra http://localhost:5173/servicos (ou entre pelo por
 
    A tela mostra o resultado do pedido.
 
-> **Atenção:** a oferta do Certify precisa ser resgatada em cerca de 10 minutos, por causa do cache de ofertas do Certify. Esse é o comportamento atual. Se passar do prazo, emita a oferta de novo.
+> **Atenção:** a oferta vale 24 horas, mas fica só na memória do Certify. Se o container do Certify reiniciar, as ofertas pendentes se perdem: emita de novo.
 
 ## Módulo de credenciais
 

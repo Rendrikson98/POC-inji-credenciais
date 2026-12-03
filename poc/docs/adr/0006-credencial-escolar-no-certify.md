@@ -28,4 +28,5 @@ A primeira credencial do cenário é a Credencial Escolar, emitida por oferta pr
 - **Sincronização a cada processo.** O `PUT` roda a cada início da api e altera a configuração também para as ofertas pendentes. Aceito na POC, porque a definição só muda em desenvolvimento.
 - **Recebimento só na leitura.** A situação muda quando a tela ou a api lê a emissão. A varredura periódica, para ofertas que ninguém está olhando, foi implementada na ADR 0007.
 - **Oferta de 24 horas sem código.** A oferta vale 24 h e não tem `tx_code`: quem tiver o link resgata a credencial enquanto ela vale. Aceito na POC, que não tem autenticação do usuário.
+- **Oferta só na memória do Certify.** O cache do Certify (`spring.cache.type=simple`) guarda oferta e código pre-authorized na memória; o padrão é 600 s e 1000 ofertas. A POC sobe para 24 h e 20000 em `certify-poc.properties`. Reiniciar o Certify perde as ofertas pendentes; o Redis do Certify (`spring.cache.type=redis`) resolveria, mas não vale outro serviço na POC.
 - **Porta local aberta só para a api.** A api e os testes dependem de `CERTIFY_URL` (porta 8190). Expor esses endpoints de novo pelo gateway exige rever esta decisão.
