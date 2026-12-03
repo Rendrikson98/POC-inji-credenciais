@@ -23,12 +23,13 @@ function renderizar() {
 }
 
 describe('PaginaPortal', () => {
-  it('Hub e Módulo de credenciais são links e as outras áreas aparecem "em breve"', async () => {
+  it('Hub, Módulo de credenciais e Portal de serviços são links e as outras áreas aparecem "em breve"', async () => {
     falso.obterSaude = async () => ({ estado: 'ok', servicos: [] });
     renderizar();
-    expect(screen.getAllByText('em breve')).toHaveLength(3);
+    expect(screen.getAllByText('em breve')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Hub de dados' })).toHaveAttribute('href', '/hub-dados');
     expect(screen.getByRole('link', { name: 'Módulo de credenciais' })).toHaveAttribute('href', '/modulo-credenciais');
+    expect(screen.getByRole('link', { name: 'Portal de serviços' })).toHaveAttribute('href', '/servicos');
     expect(screen.getByText('Escola').closest('li')).toHaveAttribute('aria-disabled', 'true');
     await screen.findByText('ok');
   });

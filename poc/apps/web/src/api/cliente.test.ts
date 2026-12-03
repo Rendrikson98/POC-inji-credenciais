@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados, contarElegiveis, criarLote, listarLotesEmissao, obterLote, reprocessarLote, listarChaves, definirChave, contarDesatualizadas, reemitirCredencial } from './cliente';
+import { ApiForaDoAr, ErroDaApi, RespostaInvalida, emitirCredencial, revogarCredencial, enviarPlanilha, listarAlunos, listarCredenciaisDoAluno, obterEmissao, listarLotes, obterAluno, obterSaude, zerarDados, contarElegiveis, criarLote, listarLotesEmissao, obterLote, reprocessarLote, listarChaves, definirChave, contarDesatualizadas, reemitirCredencial, listarModelos, concluirApresentacao } from './cliente';
 
 function mockFetch(impl: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(impl));
@@ -190,5 +190,28 @@ describe('lotes de emissão', () => {
       'POST /api/lotes-emissao',
     ]);
     expect(JSON.parse(f.mock.calls[2]![1]!.body as string)).toEqual({ tipo: 'escolar', reemissao: true });
+  });
+});
+
+describe('portal de serviços', () => {
+  it('listarModelos valida o contrato', async () => {
+    const modelo = { id: 'biblioteca', nome: 'Biblioteca', descricao: 'd', tipoCredencial: 'CredencialEscolar', campos: [{ rotulo: 'Nome', caminho: ['nomeCompleto'] }], dcqlQuery: { credentials: [] } };
+    mockFetch(async () => Response.json({ modelos: [modelo] }));
+    await expect(listarModelos()).resolves.toEqual({ modelos: [modelo] });
+    mockFetch(async () => Response.json({ modelos: [{ id: 'x' }] }));
+    await expect(listarModelos()).rejects.toBeInstanceOf(RespostaInvalida);
+  });
+
+  it('concluirApresentacao envia modelo e transação e devolve a decisão', async () => {
+    const corpo = { decisao: 'aceita', motivos: [], campos: [{ rotulo: 'Nome', valor: 'Ana' }] };
+    const fetchFalso = vi.fn<typeof fetch>(async () => Response.json(corpo));
+    vi.stubGlobal('fetch', fetchFalso);
+    await expect(concluirApresentacao('biblioteca', 't1')).resolves.toEqual(corpo);
+    expect(fetchFalso).toHaveBeenCalledWith('/api/servicos/apresentacoes', expect.objectContaining({ method: 'POST', body: JSON.stringify({ modelo: 'biblioteca', transactionId: 't1' }) }));
+  });
+
+  it('502 com erro vira ErroDaApi com a mensagem', async () => {
+    mockFetch(async () => Response.json({ erro: 'Verificador indisponível.' }, { status: 502 }));
+    await expect(concluirApresentacao('biblioteca', 't1')).rejects.toMatchObject({ name: 'ErroDaApi', message: 'Verificador indisponível.' });
   });
 });

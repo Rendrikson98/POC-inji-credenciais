@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@injistack/react-inji-verify-sdk": "1.0.0-rc.1",
     "@poc/contratos": "*",
     "@tanstack/react-query": "^5.108.4",
     "qrcode-generator": "^2.0.4",

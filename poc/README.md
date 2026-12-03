@@ -105,6 +105,44 @@ API correspondente (a tela só consome estas rotas):
 | `POST /lotes-emissao/:id/reprocessamento` | devolve à fila só os itens com falha; 202 com o lote, 404 se o lote não existe, 409 se ele ainda não terminou ou não tem falhas |
 | `GET /chaves-emissao` | as chaves de emissão automática, por tipo |
 | `PUT /chaves-emissao/:tipo` | liga ou desliga a emissão automática do tipo; corpo JSON `{ "ligada": true }` |
+| `GET /servicos/modelos` | modelos do portal de serviços, cada um com os campos pedidos e a consulta DCQL; 200 com a lista |
+| `POST /servicos/apresentacoes` | confere uma apresentação pelo `transactionId` do Verify, com as regras do modelo; corpo JSON `{ "modelo": "biblioteca", "transactionId": "<id>" }`; 200 com `aceita` ou `recusada`, os motivos e os campos; 404 com "Modelo não encontrado." ou "Apresentação não encontrada."; 502 com "Verificador indisponível." |
+
+## Portal de serviços
+
+Com a api e a tela no ar, abra http://localhost:5173/servicos (ou entre pelo portal, pela área Portal de serviços). A tela confere a Credencial Escolar que o aluno apresenta pela carteira.
+
+- **Modelos:**
+  - **Biblioteca:** nome, escola, ano letivo e situação da matrícula;
+  - **Transporte escolar:** nome, data de nascimento, escola, município, turma e turno.
+- **Pedido:** escolha o modelo e clique em "Gerar QR". O QR é do SDK do Inji Verify, e a carteira o lê pelo fluxo entre aparelhos.
+- **Resultado:**
+  - "Acesso liberado", com os campos conferidos;
+  - "Acesso negado", com os motivos, por exemplo "Credencial revogada pelo emissor.", "Credencial fora da validade." ou "Matrícula não está ativa.".
+- A regra fica na api, em `apps/api/src/dominio/apresentacao.ts`. Qualquer verificação que não pôde ser feita recusa o acesso. Nada é gravado.
+- Os dois modelos de transferência e de comprovante de conclusão entram com as atividades 11 e 12.
+
+### Testar sem celular
+
+1. Emita a Credencial Escolar de uma matrícula de 2026 pela página do aluno e copie o link da oferta.
+2. Resgate a oferta com a carteira de teste:
+
+   ```bash
+   npm run resgatar -w @poc/api -- "<link da oferta>"
+   ```
+
+   O resgate grava a chave e a credencial em `poc/.carteira-teste/`, fora do git.
+
+3. Na tela `/servicos`, escolha o modelo e clique em "Gerar QR". Copie o link `openid4vp://...` do pedido (ele aparece nas requisições de rede do navegador).
+4. Apresente a credencial guardada:
+
+   ```bash
+   npm run apresentar -w @poc/api -- "<openid4vp://...>"
+   ```
+
+   A tela mostra o resultado do pedido.
+
+> **Atenção:** a oferta do Certify precisa ser resgatada em cerca de 10 minutos, por causa do cache de ofertas do Certify. Esse é o comportamento atual. Se passar do prazo, emita a oferta de novo.
 
 ## Módulo de credenciais
 
@@ -278,3 +316,4 @@ Cada decisão está em um ADR, em `docs/adr/`:
 - [0003: Telas em React com TypeScript (Vite)](docs/adr/0003-telas-react-typescript.md)
 - [0004: Carteira Inji Mobile com credenciais ldp_vc VCDM 2.0](docs/adr/0004-carteira-inji-mobile-ldp-vc.md)
 - [0005: Ambiente Inji próprio da POC](docs/adr/0005-ambiente-inji-proprio.md)
+- [0008: Verificação de apresentações](docs/adr/0008-verificacao-de-apresentacoes.md)

@@ -5,7 +5,8 @@ import { varrerRecebimentos } from './aplicacao/varrer-recebimentos.js';
 import { criarServidor } from './adaptadores/http/servidor.js';
 import { criarBanco } from './adaptadores/postgres/conexao.js';
 import { EmissorCertify } from './adaptadores/inji-certify/emissor-certify.js';
-import { SondaCertify } from './adaptadores/inji-certify/sonda-certify.js';
+import { DID_EMISSOR, SondaCertify } from './adaptadores/inji-certify/sonda-certify.js';
+import { VerificadorVerify } from './adaptadores/inji-verify/verificador-verify.js';
 import { SondaVerify } from './adaptadores/inji-verify/sonda-verify.js';
 import { ConsultaAlunosPostgres } from './adaptadores/postgres/consulta-alunos.js';
 import { RepositorioCredenciaisPostgres } from './adaptadores/postgres/repositorio-credenciais.js';
@@ -41,6 +42,7 @@ const app = criarServidor({
   consultaAlunos,
   credenciais: { repo: repoCredenciais, emissor, agora },
   lotes: { repo: repoLotes, credenciais: repoCredenciais, processador, agora },
+  apresentacoes: { verificador: new VerificadorVerify(config.VERIFY_URL), emissorConfiavel: DID_EMISSOR, agora },
 });
 
 await recuperarInterrompidos({ repo: repoLotes });

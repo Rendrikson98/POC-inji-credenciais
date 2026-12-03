@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { PaginaHub } from './features/hub-dados/PaginaHub';
 import { PaginaAluno } from './features/modulo-credenciais/PaginaAluno';
 import { PaginaModuloCredenciais } from './features/modulo-credenciais/PaginaModuloCredenciais';
+import { PaginaServicos } from './features/portal-servicos/PaginaServicos';
 import { PaginaPortal } from './features/portal/PaginaPortal';
 
 const clienteQuery = new QueryClient();
@@ -16,6 +17,7 @@ export function App() {
           <Route path="/hub-dados" element={<PaginaHub />} />
           <Route path="/modulo-credenciais" element={<PaginaModuloCredenciais />} />
           <Route path="/modulo-credenciais/alunos/:cpf" element={<PaginaAluno />} />
+          <Route path="/servicos" element={<PaginaServicos />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

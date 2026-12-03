@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { avaliarApresentacao, consultaDcql, MODELOS, type CredencialVerificada } from './apresentacao.js';
+
+const EMISSOR = 'did:web:emissor.poc.test';
+const agora = new Date('2026-06-01T12:00:00Z');
+const biblioteca = MODELOS.find((m) => m.id === 'biblioteca')!;
+const transporte = MODELOS.find((m) => m.id === 'transporte')!;
+
+function verificada(troca: Partial<CredencialVerificada> = {}, credencial: Record<string, unknown> = {}): CredencialVerificada {
+  return {
+    credencial: {
+      issuer: EMISSOR,
+      type: ['VerifiableCredential', 'CredencialEscolar'],
+      validUntil: '2026-12-31T23:59:59Z',
+      credentialSubject: {
+        nomeCompleto: 'Ana Souza',
+        escola: 'Escola A',
+        anoLetivo: 2026,
+        situacaoMatricula: 'ATIVA',
+        dataNascimento: '2012-03-04',
+        municipio: 'Maceió',
+        turma: '6A',
+        turno: 'Manhã',
+      },
+      ...credencial,
+    },
+    assinaturaValida: true,
+    titularValido: true,
+    validadeOk: true,
+    revogacao: { valida: true, erro: false },
+    ...troca,
+  };
+}
+
+const avaliar = (c: CredencialVerificada | null, modelo = biblioteca) =>
+  avaliarApresentacao({ modelo, resultado: { credenciais: c ? [c] : [] }, emissorConfiavel: EMISSOR, agora });
+
+describe('modelos e consulta DCQL', () => {
+  it('biblioteca pede os quatro campos sem credentialSubject no caminho', () => {
+    expect(consultaDcql(biblioteca)).toEqual({
+      credentials: [
+        {
+          id: 'credencial',
+          format: 'ldp_vc',
+          meta: { type_values: [['CredencialEscolar']] },
+          claims: [
+            { path: ['nomeCompleto'] },
+            { path: ['escola'] },
+            { path: ['anoLetivo'] },
+            { path: ['situacaoMatricula'] },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('transporte tem os seis campos', () => {
+    expect(transporte.campos.map((c) => c.rotulo)).toEqual([
+      'Nome',
+      'Data de nascimento',
+      'Escola',
+      'Município',
+      'Turma',
+      'Turno',
+    ]);
+    expect(transporte.campos.map((c) => c.caminho[0])).toEqual([
+      'nomeCompleto',
+      'dataNascimento',
+      'escola',
+      'municipio',
+      'turma',
+      'turno',
+    ]);
+  });
+});
+
+describe('avaliarApresentacao', () => {
+  it('aceita credencial em dia, com os campos', () => {
+    expect(avaliar(verificada())).toEqual({
+      decisao: 'aceita',
+      motivos: [],
+      campos: [
+        { rotulo: 'Nome', valor: 'Ana Souza' },
+        { rotulo: 'Escola', valor: 'Escola A' },
+        { rotulo: 'Ano letivo', valor: 2026 },
+        { rotulo: 'Situação da matrícula', valor: 'ATIVA' },
+      ],
+    });
+  });
+
+  it('aceita para transporte com os seis campos preenchidos', () => {
+    const r = avaliar(verificada(), transporte);
+    expect(r.decisao).toBe('aceita');
+    expect(r.campos).toHaveLength(6);
+  });
+
+  it('nenhuma credencial', () => {
+    const r = avaliar(null);
+    expect(r.decisao).toBe('recusada');
+    expect(r.motivos).toEqual(['Nenhuma credencial apresentada.']);
+    expect(r.campos.every((c) => c.valor === null)).toBe(true);
+  });
+
+  const casos: [string, CredencialVerificada, string][] = [
+    ['assinatura inválida', verificada({ assinaturaValida: false }), 'Assinatura da credencial inválida.'],
+    ['titular não provado', verificada({ titularValido: false }), 'A apresentação não foi feita pelo titular da credencial.'],
+    ['titular ausente', verificada({ titularValido: null }), 'A apresentação não foi feita pelo titular da credencial.'],
+    ['emissor desconhecido', verificada({}, { issuer: 'did:web:outro' }), 'Emissor não reconhecido.'],
+    ['emissor objeto desconhecido', verificada({}, { issuer: { id: 'did:web:outro' } }), 'Emissor não reconhecido.'],
+    ['tipo diferente', verificada({}, { type: ['VerifiableCredential'] }), 'Tipo de credencial diferente do pedido.'],
+    ['status com erro', verificada({ revogacao: { valida: false, erro: true } }), 'Não foi possível confirmar que a credencial não foi revogada.'],
+    ['revogada', verificada({ revogacao: { valida: false, erro: false } }), 'Credencial revogada pelo emissor.'],
+    ['sem status', verificada({ revogacao: null }), 'Credencial revogada pelo emissor.'],
+    ['validade do Verify', verificada({ validadeOk: false }), 'Credencial fora da validade.'],
+    ['validUntil vencido', verificada({}, { validUntil: '2025-12-31T23:59:59Z' }), 'Credencial fora da validade.'],
+  ];
+  it.each(casos)('recusa: %s', (_n, c, motivo) => {
+    const r = avaliar(c);
+    expect(r.decisao).toBe('recusada');
+    expect(r.motivos).toContain(motivo);
+  });
+
+  it('emissor como objeto com id confiável passa', () => {
+    expect(avaliar(verificada({}, { issuer: { id: EMISSOR } })).decisao).toBe('aceita');
+  });
+
+  it('matrícula não ativa', () => {
+    const c = verificada();
+    (c.credencial['credentialSubject'] as Record<string, unknown>)['situacaoMatricula'] = 'TRANSFERIDA';
+    expect(avaliar(c).motivos).toEqual(['Matrícula não está ativa.']);
+  });
+
+  it('campo ausente vira null e motivo', () => {
+    const c = verificada();
+    delete (c.credencial['credentialSubject'] as Record<string, unknown>)['escola'];
+    const r = avaliar(c);
+    expect(r.motivos).toEqual(['Faltou o campo Escola.']);
+    expect(r.campos[1]).toEqual({ rotulo: 'Escola', valor: null });
+  });
+
+  it('sem credentialSubject falha fechada', () => {
+    const r = avaliar(verificada({}, { credentialSubject: undefined }));
+    expect(r.decisao).toBe('recusada');
+    expect(r.motivos).toContain('Matrícula não está ativa.');
+  });
+});

@@ -7,6 +7,7 @@ import {
   Elegiveis,
   ListaChaves,
   ListaLotesEmissao,
+  ListaModelos,
   LoteEmissao,
   EmissaoCredencial,
   ErroResposta,
@@ -14,6 +15,7 @@ import {
   ListaEmissoes,
   ListaLotes,
   PaginaAlunos,
+  ResultadoApresentacao,
   ResumoLote,
   ResumoZerar,
   SaudeResposta,
@@ -114,3 +116,7 @@ export const definirChave = (ligada: boolean) =>
     { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ligada }) },
     ChaveEmissao,
   );
+
+export const listarModelos = () => requisitar('/servicos/modelos', undefined, ListaModelos);
+export const concluirApresentacao = (modelo: string, transactionId: string) =>
+  requisitar('/servicos/apresentacoes', post({ modelo, transactionId }), ResultadoApresentacao);

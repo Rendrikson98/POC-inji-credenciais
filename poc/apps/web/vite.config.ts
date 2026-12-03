@@ -10,6 +10,11 @@ export default defineConfig({
         target: 'http://127.0.0.1:4000',
         rewrite: (caminho) => caminho.replace(/^\/api/, ''),
       },
+      // o Verify serve sob /v1/verify; mesma origem da tela, para o cookie do SDK
+      '/v1/verify': {
+        target: new URL(process.env.VERIFY_URL ?? 'http://localhost:8192').origin,
+        changeOrigin: true,
+      },
     },
   },
   test: {

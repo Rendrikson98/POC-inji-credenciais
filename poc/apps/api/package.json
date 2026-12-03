@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
     "migrar": "tsx --env-file-if-exists=../../.env src/adaptadores/postgres/migrar.ts",
-    "resgatar": "tsx --env-file-if-exists=../../.env scripts/carteira-teste.ts"
+    "resgatar": "tsx --env-file-if-exists=../../.env scripts/carteira-teste.ts resgatar",
+    "apresentar": "tsx --env-file-if-exists=../../.env scripts/carteira-teste.ts apresentar"
   },
   "dependencies": {
     "@poc/contratos": "*",
@@ -19,8 +20,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/jsonld": "^1.5.15",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
+    "jsonld": "^9.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^5.1.2"

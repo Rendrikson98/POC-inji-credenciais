@@ -4,3 +4,4 @@ dist
 coverage
 *.tsbuildinfo
 infra/certs/
+.carteira-teste/

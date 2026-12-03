@@ -1,6 +1,7 @@
 import type { ErroResposta, TipoPlanilha } from '@poc/contratos';
 import Fastify, { type FastifyError } from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import type { DepsApresentacao } from '../../aplicacao/concluir-apresentacao.js';
 import type { DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
 import { aoImportarMatriculas } from '../../aplicacao/emissao-automatica.js';
 import type { DepsLotes } from '../../aplicacao/lotes-emissao.js';
@@ -15,6 +16,7 @@ import { rotasDados } from './rotas-dados.js';
 import { rotasLotesEmissao } from './rotas-lotes-emissao.js';
 import { rotasPlanilhas } from './rotas-planilhas.js';
 import { rotasSaude } from './rotas-saude.js';
+import { rotasServicos } from './rotas-servicos.js';
 
 const LIMITE_CORPO_BYTES = 2 * 1024 * 1024; // cerca de 25 000 linhas de planilha
 
@@ -24,12 +26,14 @@ export function criarServidor({
   consultaAlunos,
   credenciais,
   lotes,
+  apresentacoes,
 }: {
   sondas: SondaSaude[];
   repositorioMatriculas: RepositorioMatriculas;
   consultaAlunos: ConsultaAlunos;
   credenciais?: Omit<DepsConsulta, 'consulta'>; // ausente nos testes de rotas que não a usam
   lotes?: DepsLotes; // idem
+  apresentacoes?: DepsApresentacao; // idem
 }) {
   // logger só em erro: o 500 esconde o detalhe do cliente, então ele precisa ir para o console
   const app = Fastify({ bodyLimit: LIMITE_CORPO_BYTES, logger: { level: 'error' } });
@@ -66,5 +70,6 @@ export function criarServidor({
   app.register(async (a) => rotasAlunos(a, consultaAlunos));
   if (credenciais) app.register(async (a) => rotasCredenciais(a, { ...credenciais, consulta: consultaAlunos }));
   if (lotes) app.register(async (a) => rotasLotesEmissao(a, lotes));
+  if (apresentacoes) app.register(async (a) => rotasServicos(a, apresentacoes));
   return app;
 }
