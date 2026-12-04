@@ -17,6 +17,7 @@ const gravado = (arquivo: string, total: number, aceitas: number, rejeicoes: Lot
 });
 
 const repoFalso = (sobrescrever: Partial<RepositorioMatriculas> = {}): RepositorioMatriculas => ({
+  ativaNoAno: async () => false,
   matricularManual: async () => ({ tipo: 'repetida' }),
   transferir: async () => ({ tipo: 'origem-inativa' }),
   gravarLote: async (l, r) => ({ ...gravado(l.arquivo, l.total, r.itens.length, l.rejeicoes), tipo: l.tipo }),

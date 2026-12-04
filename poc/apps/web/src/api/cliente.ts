@@ -1,6 +1,11 @@
 import {
   Catalogo,
+  ConferenciaCertificado,
   ConferenciaTransferencia,
+  type ConfirmacaoCertificado,
+  EmissaoCriada,
+  type PedidoConferenciaCertificado,
+  type TipoCredencial,
   type ConfirmacaoTransferencia,
   MatriculaCriada,
   ModeloPedido,
@@ -98,17 +103,18 @@ export async function enviarPlanilha(arquivo: File, tipo: TipoPlanilha): Promise
   const conteudo = await arquivo.text();
   return requisitar('/planilhas', post({ tipo, arquivo: arquivo.name, conteudo }), ResumoLote);
 }
-export const emitirCredencial = (matricula: string) =>
-  requisitar('/credenciais', post({ tipo: 'escolar', matricula }), EmissaoCredencial);
+export const emitirCredencial = (matricula: string, tipo: TipoCredencial = 'escolar') =>
+  requisitar('/credenciais', post({ tipo, matricula }), EmissaoCriada);
 export const obterEmissao = (id: string) => requisitar(`/credenciais/${encodeURIComponent(id)}`, undefined, EmissaoCredencial);
 export const listarCredenciaisDoAluno = (cpf: string) =>
   requisitar(`/alunos/${encodeURIComponent(cpf)}/credenciais`, undefined, ListaEmissoes);
 export const revogarCredencial = (id: string, motivo: string) =>
   requisitar(`/credenciais/${encodeURIComponent(id)}/revogacao`, post({ motivo }), EmissaoCredencial);
 
-export const contarElegiveis = () => requisitar('/emissoes/elegiveis?tipo=escolar', undefined, Elegiveis);
-export const criarLote = ({ reemissao }: { reemissao?: boolean } = {}) =>
-  requisitar('/lotes-emissao', post({ tipo: 'escolar', ...(reemissao && { reemissao }) }), LoteEmissao);
+export const contarElegiveis = (tipo: TipoCredencial = 'escolar') =>
+  requisitar(`/emissoes/elegiveis?tipo=${tipo}`, undefined, Elegiveis);
+export const criarLote = ({ tipo = 'escolar', reemissao }: { tipo?: TipoCredencial; reemissao?: boolean } = {}) =>
+  requisitar('/lotes-emissao', post({ tipo, ...(reemissao && { reemissao }) }), LoteEmissao);
 export const contarDesatualizadas = () => requisitar('/emissoes/desatualizadas?tipo=escolar', undefined, Desatualizadas);
 export const reemitirCredencial = (id: string) =>
   requisitar(`/credenciais/${encodeURIComponent(id)}/reemissao`, post(), EmissaoCredencial);
@@ -134,3 +140,9 @@ export const conferirTransferencia = (corpo: PedidoConferenciaTransferencia) =>
   requisitar('/escola/transferencias/conferencia', post(corpo), ConferenciaTransferencia);
 export const confirmarTransferencia = (corpo: ConfirmacaoTransferencia) =>
   requisitar('/escola/transferencias', post(corpo), TransferenciaConfirmada);
+
+export const modeloCertificado = () => requisitar('/escola/certificados/modelo', undefined, ModeloPedido);
+export const conferirPorCertificado = (corpo: PedidoConferenciaCertificado) =>
+  requisitar('/escola/certificados/conferencia', post(corpo), ConferenciaCertificado);
+export const confirmarPorCertificado = (corpo: ConfirmacaoCertificado) =>
+  requisitar('/escola/certificados', post(corpo), MatriculaCriada);

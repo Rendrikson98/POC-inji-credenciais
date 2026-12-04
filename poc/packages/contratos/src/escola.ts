@@ -46,3 +46,24 @@ export const TransferenciaConfirmada = z.object({
   revogacao: z.enum(['revogada', 'pendente', 'nenhuma']),
 });
 export type TransferenciaConfirmada = z.infer<typeof TransferenciaConfirmada>;
+
+export const PedidoConferenciaCertificado = PedidoConferenciaTransferencia;
+export type PedidoConferenciaCertificado = PedidoConferenciaTransferencia;
+
+export const ConferenciaCertificado = z.object({
+  decisao: z.enum(['aceita', 'recusada']),
+  motivos: z.array(z.string()),
+  campos: z.array(z.object({ rotulo: z.string(), valor: z.union([z.string(), z.number(), z.null()]) })),
+  /** A matrícula do certificado, com a etapa e a série concluídas. */
+  origem: z
+    .object({ numero: z.string(), escola: z.string(), turma: z.string(), anoLetivo: z.number(), etapa: z.string(), serie: z.string() })
+    .nullable(),
+  /** Ano letivo da nova matrícula (o do certificado + 1). */
+  anoLetivo: z.number().nullable(),
+  turmas: z.array(z.object({ cod: z.string(), nome: z.string(), turno: z.string() })),
+  sugerida: z.string().nullable(),
+});
+export type ConferenciaCertificado = z.infer<typeof ConferenciaCertificado>;
+
+export const ConfirmacaoCertificado = PedidoConferenciaCertificado.extend({ turma: z.string().min(1) });
+export type ConfirmacaoCertificado = z.infer<typeof ConfirmacaoCertificado>;

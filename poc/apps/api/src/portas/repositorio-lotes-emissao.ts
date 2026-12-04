@@ -4,7 +4,7 @@ import type {
   SituacaoItem,
   SituacaoLote,
 } from '../dominio/lote-emissao.js';
-import type { TipoCredencial } from './repositorio-credenciais.js';
+import type { TipoChave, TipoCredencial } from './repositorio-credenciais.js';
 
 export interface Lote {
   id: string;
@@ -30,7 +30,7 @@ export interface ItemNaoEmitido {
 }
 
 export interface ChaveEmissao {
-  tipo: TipoCredencial;
+  tipo: TipoChave;
   ligada: boolean;
 }
 
@@ -55,5 +55,5 @@ export interface RepositorioLotesEmissao {
   recuperarInterrompidos(): Promise<number>;
   haLoteAtivo(): Promise<boolean>;
   chaves(): Promise<ChaveEmissao[]>;
-  definirChave(tipo: TipoCredencial, ligada: boolean): Promise<void>;
+  definirChave(tipo: TipoChave, ligada: boolean): Promise<void>;
 }

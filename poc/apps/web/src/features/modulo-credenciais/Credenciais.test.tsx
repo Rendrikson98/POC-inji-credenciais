@@ -255,4 +255,60 @@ describe('credenciais do aluno', () => {
       expect(screen.getByRole('region', { name: 'Reemitir credencial' })).toBeInTheDocument();
     });
   });
+
+  describe('certificado', () => {
+    const concluida = { ...detalhe, matriculas: [{ ...base, numero: 'M1', anoLetivo: 2025, situacao: 'concluida', conclusao: { anoLetivo: 2025, dataConclusao: '2025-12-10' } }] };
+    const CERT = '4f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b22';
+    const cert = (extra = {}) => emissao('ofertada', { id: CERT, tipo: 'certificado', numeroMatricula: 'M1', ...extra });
+    const rotas = (itens: () => object[], revogacao: string): Rotas => ({
+      'GET /api/alunos/11122233344': () => Response.json(concluida),
+      'GET /api/alunos/11122233344/credenciais': () => Response.json({ itens: itens() }),
+      'POST /api/credenciais': () => Response.json({ ...cert(), revogacao }, { status: 201 }),
+      [`GET /api/credenciais/${CERT}`]: () => Response.json(cert()),
+    });
+
+    it('botão só na concluída com data de conclusão, e some com certificado vigente', async () => {
+      simular(comDetalhe(lista()));
+      renderizar();
+      await screen.findByText('Nenhuma credencial emitida.');
+      expect(screen.queryByRole('button', { name: 'Emitir Certificado de Conclusão' })).not.toBeInTheDocument();
+      vi.unstubAllGlobals();
+      simular(rotas(() => [cert()], 'nenhuma'));
+      renderizar();
+      expect(await screen.findAllByText('Certificado de Conclusão')).not.toHaveLength(0);
+      expect(screen.queryByRole('button', { name: 'Emitir Certificado de Conclusão' })).not.toBeInTheDocument();
+    });
+
+    it('emitir mostra a oferta, a Credencial Escolar revogada e o tipo de cada emissão', async () => {
+      let emitido = false;
+      const escolar = () => emissao('recebida', { numeroMatricula: 'M1', recebidaEm: '2026-01-01T10:05:00Z' });
+      const revogada = emissao('revogada', { numeroMatricula: 'M1', revogadaEm: '2026-01-02T10:00:00Z', motivoRevogacao: 'Certificado de Conclusão emitido' });
+      const f = simular({
+        ...rotas(() => (emitido ? [revogada, cert()] : [escolar()]), 'revogada'),
+        'POST /api/credenciais': () => { emitido = true; return Response.json({ ...cert(), revogacao: 'revogada' }, { status: 201 }); },
+      });
+      const u = userEvent.setup();
+      renderizar();
+      await u.click(await screen.findByRole('button', { name: 'Emitir Certificado de Conclusão' }));
+      expect(await screen.findByRole('heading', { name: 'Oferta do Certificado de Conclusão' })).toBeInTheDocument();
+      expect(JSON.parse(f.mock.calls.find(([, i]) => i?.method === 'POST')![1]!.body as string)).toEqual({ tipo: 'certificado', matricula: 'M1' });
+      expect(await screen.findByText('Revogada')).toBeInTheDocument();
+      expect(screen.getByText(/Certificado de Conclusão emitido/)).toBeInTheDocument();
+      expect(screen.getAllByText('Certificado de Conclusão').length).toBeGreaterThan(0);
+      expect(screen.getByText('Credencial Escolar')).toBeInTheDocument();
+      expect(screen.queryByText(/ainda precisa ser revogada/)).not.toBeInTheDocument();
+    });
+
+    it('revogação pendente avisa para usar Revogar', async () => {
+      let emitido = false;
+      simular({
+        ...rotas(() => (emitido ? [emissao('recebida', { numeroMatricula: 'M1' }), cert()] : []), 'pendente'),
+        'POST /api/credenciais': () => { emitido = true; return Response.json({ ...cert(), revogacao: 'pendente' }, { status: 201 }); },
+      });
+      const u = userEvent.setup();
+      renderizar();
+      await u.click(await screen.findByRole('button', { name: 'Emitir Certificado de Conclusão' }));
+      expect(await screen.findByText(/ainda precisa ser revogada pelo botão "Revogar"/)).toBeInTheDocument();
+    });
+  });
 });

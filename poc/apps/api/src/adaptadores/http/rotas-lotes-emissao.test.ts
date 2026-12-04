@@ -52,6 +52,19 @@ describe('rotas de lotes de emissão', () => {
     expect((await montar().app.inject({ method: 'GET', url: '/emissoes/elegiveis?tipo=x' })).statusCode).toBe(400);
   });
 
+  it('certificado: elegíveis, lote 202 e reemissão 400; a chave do certificado não existe', async () => {
+    const { app, criar } = montar({ elegiveis: 4 });
+    const el = await app.inject({ method: 'GET', url: '/emissoes/elegiveis?tipo=certificado' });
+    expect(Elegiveis.parse(el.json())).toEqual({ tipo: 'certificado', total: 4 });
+    const ok = await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'certificado' } });
+    expect(ok.statusCode).toBe(202);
+    expect(criar).toHaveBeenCalledWith('certificado', 'manual', ['0', '1', '2', '3']);
+    const re = await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'certificado', reemissao: true } });
+    expect(re.statusCode).toBe(400);
+    const chave = await app.inject({ method: 'PUT', url: '/chaves-emissao/certificado', payload: { ligada: true } });
+    expect(chave.statusCode).toBe(400);
+  });
+
   it('POST /lotes-emissao: 202 e desperta; 409 sem elegíveis', async () => {
     const { app, despertar } = montar();
     const res = await app.inject({ method: 'POST', url: '/lotes-emissao', payload: { tipo: 'escolar' } });

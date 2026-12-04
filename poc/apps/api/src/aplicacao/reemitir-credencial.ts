@@ -2,7 +2,7 @@ import { historicoMudou, montarCredencialEscolar, podeReemitir } from '../domini
 import { EmissorIndisponivel } from '../portas/emissor-credenciais.js';
 import type { Emissao } from '../portas/repositorio-credenciais.js';
 import { atualizarRecebimento } from './consultar-credenciais.js';
-import { emitirCredencialEscolar, type DepsEmissao, type ResultadoEmissao } from './emitir-credencial.js';
+import { emitirCredencial, type DepsEmissao, type ResultadoEmissao } from './emitir-credencial.js';
 
 export type DepsReemissao = DepsEmissao;
 
@@ -69,7 +69,7 @@ export const reemitirCredencial =
     } else if (!(await repo.marcarSubstituida(id))) {
       return perdeu;
     }
-    return doResultadoEmissao(await emitirCredencialEscolar(deps)(e.numeroMatricula));
+    return doResultadoEmissao(await emitirCredencial(deps)('escolar', e.numeroMatricula));
   };
 
 /** Item do lote de reemissão: reemite a desatualizada; senão cai na emissão comum (recusa se já está em dia). */
@@ -79,7 +79,7 @@ export const reemitirDaMatricula =
     const matricula = await deps.repo.matriculaPorNumero(numero);
     if (!matricula) return { tipo: 'matricula-inexistente' };
     const vigente = await deps.repo.vigenteDesatualizadaDaMatricula(matricula.id, 'escolar', deps.agora());
-    if (!vigente) return emitirCredencialEscolar(deps)(numero);
+    if (!vigente) return emitirCredencial(deps)('escolar', numero);
     const r = await reemitirCredencial(deps)(vigente.id);
     return r.tipo === 'inexistente' ? { tipo: 'matricula-inexistente' } : r;
   };

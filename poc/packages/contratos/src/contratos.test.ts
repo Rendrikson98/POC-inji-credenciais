@@ -4,6 +4,7 @@ import {
   Catalogo,
   DetalheAluno,
   EmissaoCredencial,
+  EmissaoCriada,
   EnvioPlanilha,
   ErroResposta,
   FiltroAlunos,
@@ -151,7 +152,8 @@ describe('contratos de alunos', () => {
 
   it('credenciais: NovaEmissao, EmissaoCredencial e ListaEmissoes', () => {
     expect(NovaEmissao.safeParse({ tipo: 'escolar', matricula: '2026-000001' }).success).toBe(true);
-    expect(NovaEmissao.safeParse({ tipo: 'certificado', matricula: 'x' }).success).toBe(false);
+    expect(NovaEmissao.safeParse({ tipo: 'certificado', matricula: 'x' }).success).toBe(true);
+    expect(NovaEmissao.safeParse({ tipo: 'outro', matricula: 'x' }).success).toBe(false);
     expect(NovaEmissao.safeParse({ tipo: 'escolar', matricula: '' }).success).toBe(false);
     const e = {
       id: '8f14e45f-ceea-467a-9575-0f3b2a1c0d11',
@@ -167,6 +169,8 @@ describe('contratos de alunos', () => {
       desatualizada: false,
     };
     expect(EmissaoCredencial.safeParse(e).success).toBe(true);
+    expect(EmissaoCriada.safeParse({ ...e, revogacao: 'pendente' }).success).toBe(true);
+    expect(EmissaoCriada.safeParse({ ...e, revogacao: 'talvez' }).success).toBe(false);
     expect(EmissaoCredencial.safeParse({ ...e, situacao: 'revogada', revogadaEm: '2026-03-02T10:00:00.000Z', motivoRevogacao: 'x' }).success).toBe(true);
     expect(EmissaoCredencial.safeParse({ ...e, situacao: 'substituida' }).success).toBe(true);
     expect(EmissaoCredencial.safeParse({ ...e, desatualizada: undefined }).success).toBe(false);

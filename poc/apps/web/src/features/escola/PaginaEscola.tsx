@@ -5,13 +5,14 @@ import { listarAlunos, obterCatalogo } from '../../api/cliente';
 import { Erro } from './Erro';
 import estilos from './Escola.module.css';
 import { NovaMatricula } from './NovaMatricula';
+import { MatriculaPorCertificado } from './MatriculaPorCertificado';
 import { Transferencia } from './Transferencia';
 
 const cpfFormatado = (cpf: string) => cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
 
 export function PaginaEscola() {
   const [escola, setEscola] = useState('');
-  const [acao, setAcao] = useState<'matricula' | 'transferencia'>();
+  const [acao, setAcao] = useState<'matricula' | 'transferencia' | 'certificado'>();
   const catalogo = useQuery({ queryKey: ['catalogo'], queryFn: obterCatalogo, staleTime: Infinity, retry: false });
   // shortcut: só a primeira página (50), sem paginação; paginar se a escola passar disso
   const matriculas = useQuery({
@@ -47,10 +48,13 @@ export function PaginaEscola() {
         <>
           <p>
             <button type="button" onClick={() => setAcao('matricula')}>Nova matrícula</button>{' '}
-            <button type="button" onClick={() => setAcao('transferencia')}>Matrícula por transferência</button>
+            <button type="button" onClick={() => setAcao('transferencia')}>Matrícula por transferência</button>{' '}
+            <button type="button" onClick={() => setAcao('certificado')}>Matrícula com certificado</button>
           </p>
           {acao === 'matricula' && <NovaMatricula key={escola} escola={escola} turmas={turmas} />}
           {acao === 'transferencia' && <Transferencia key={escola} escola={escola} turmas={turmas} />}
+
+          {acao === 'certificado' && <MatriculaPorCertificado key={escola} escola={escola} turmas={turmas} />}
 
           <h2>Matrículas ativas</h2>
           {matriculas.error && <Erro erro={matriculas.error} />}

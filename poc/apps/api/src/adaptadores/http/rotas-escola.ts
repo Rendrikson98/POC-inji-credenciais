@@ -1,18 +1,23 @@
 import {
+  ConferenciaCertificado,
   ConferenciaTransferencia,
+  ConfirmacaoCertificado,
   ConfirmacaoTransferencia,
   ErroResposta,
   MatriculaCriada,
   ModeloPedido,
   NovaMatriculaManual,
+  PedidoConferenciaCertificado,
   PedidoConferenciaTransferencia,
   TransferenciaConfirmada,
 } from '@poc/contratos';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { matricular } from '../../aplicacao/matricular.js';
+import { conferirPorCertificado, confirmarPorCertificado } from '../../aplicacao/matricular-por-certificado.js';
 import { conferirTransferencia, confirmarTransferencia, type DepsTransferencia } from '../../aplicacao/transferir.js';
-import { consultaDcql, MODELO_TRANSFERENCIA } from '../../dominio/apresentacao.js';
+import { consultaDcql, MODELO_CERTIFICADO, MODELO_TRANSFERENCIA } from '../../dominio/apresentacao.js';
+import { contextoDaTurma } from '../../dominio/catalogo.js';
 
 export async function rotasEscola(app: FastifyInstance, deps: DepsTransferencia): Promise<void> {
   const a = app.withTypeProvider<ZodTypeProvider>();
@@ -86,6 +91,61 @@ export async function rotasEscola(app: FastifyInstance, deps: DepsTransferencia)
         origem: { numero: r.origem.numero, situacao: 'transferida' },
         revogacao: r.revogacao,
       });
+    },
+  );
+
+  a.get('/escola/certificados/modelo', { schema: { response: { 200: ModeloPedido } } }, async () => ({
+    ...MODELO_CERTIFICADO,
+    dcqlQuery: consultaDcql(MODELO_CERTIFICADO),
+  }));
+
+  a.post(
+    '/escola/certificados/conferencia',
+    {
+      schema: {
+        body: PedidoConferenciaCertificado,
+        response: { 200: ConferenciaCertificado, 400: ErroResposta, 404: ErroResposta, 502: ErroResposta },
+      },
+    },
+    async (req, reply) => {
+      const r = await conferirPorCertificado(deps)(req.body.escola, req.body.transactionId);
+      if (r.tipo === 'escola-inexistente') return reply.code(400).send({ erro: 'Escola fora do catálogo.' });
+      if (r.tipo === 'inexistente') return reply.code(404).send({ erro: 'Apresentação não encontrada.' });
+      if (r.tipo === 'verificador-indisponivel') return reply.code(502).send({ erro: 'Verificador indisponível.' });
+      const ctx = r.origem && contextoDaTurma(r.origem.escola, r.origem.turma);
+      return {
+        ...r.avaliacao,
+        origem: r.origem && {
+          numero: r.origem.numero,
+          escola: r.origem.escola,
+          turma: r.origem.turma,
+          anoLetivo: r.origem.anoLetivo,
+          etapa: ctx?.etapa ?? '',
+          serie: ctx?.serie ?? '',
+        },
+        anoLetivo: r.anoLetivo,
+        turmas: r.turmas.map((t) => ({ cod: t.cod, nome: t.nome, turno: t.turno })),
+        sugerida: r.sugerida,
+      };
+    },
+  );
+
+  a.post(
+    '/escola/certificados',
+    {
+      schema: {
+        body: ConfirmacaoCertificado,
+        response: { 201: MatriculaCriada, 400: ErroResposta, 404: ErroResposta, 409: ErroResposta, 502: ErroResposta },
+      },
+    },
+    async (req, reply) => {
+      const r = await confirmarPorCertificado(deps)(req.body.escola, req.body.transactionId, req.body.turma);
+      if (r.tipo === 'escola-inexistente') return reply.code(400).send({ erro: 'Escola fora do catálogo.' });
+      if (r.tipo === 'turma-invalida') return reply.code(400).send({ erro: 'Turma inválida para esta matrícula.' });
+      if (r.tipo === 'inexistente') return reply.code(404).send({ erro: 'Apresentação não encontrada.' });
+      if (r.tipo === 'recusada') return reply.code(409).send({ erro: r.motivos.join(' ') });
+      if (r.tipo === 'verificador-indisponivel') return reply.code(502).send({ erro: 'Verificador indisponível.' });
+      return reply.code(201).send({ ...r.matricula, situacao: 'ativa' });
     },
   );
 }

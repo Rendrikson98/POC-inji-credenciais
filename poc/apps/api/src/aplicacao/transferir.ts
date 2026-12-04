@@ -2,12 +2,12 @@ import { avaliarApresentacao, MODELO_TRANSFERENCIA, type Avaliacao } from '../do
 import { escolaPorCodigo, type Turma } from '../dominio/catalogo.js';
 import { avaliarTransferencia } from '../dominio/transferencia.js';
 import type { EmissorCredenciais } from '../portas/emissor-credenciais.js';
-import type { MatriculaParaEmissao, RepositorioCredenciais } from '../portas/repositorio-credenciais.js';
+import type { MatriculaParaEmissao, RepositorioCredenciais, Revogacao } from '../portas/repositorio-credenciais.js';
 import type { RepositorioMatriculas } from '../portas/repositorio-matriculas.js';
 import { VerificadorIndisponivel, type VerificadorApresentacoes } from '../portas/verificador-apresentacoes.js';
 import { atualizarRecebimento } from './consultar-credenciais.js';
 import { depoisDeMatricular, type MatriculaGravada } from './matricular.js';
-import { revogarCredencial } from './revogar-credencial.js';
+import { revogarEscolarDaMatricula } from './revogar-escolar-da-matricula.js';
 
 export interface DepsTransferencia {
   verificador: VerificadorApresentacoes;
@@ -65,7 +65,7 @@ export type ResultadoConfirmacao =
       tipo: 'ok';
       matricula: MatriculaGravada;
       origem: { numero: string };
-      revogacao: 'revogada' | 'pendente' | 'nenhuma';
+      revogacao: Revogacao;
     }
   | { tipo: 'recusada'; motivos: string[] }
   | { tipo: 'turma-invalida' }
@@ -83,7 +83,7 @@ export const confirmarTransferencia =
     const { origem } = c;
     // A carteira pode ter resgatado a oferta sem a api saber: atualiza antes de marcar as ofertas como substituídas.
     const consulta = { repo: deps.credenciais, emissor: deps.emissor, agora: deps.agora };
-    const emissoes = await Promise.all(
+    await Promise.all(
       (await deps.credenciais.listarPorCpf(origem.cpf))
         .filter((e) => e.matriculaId === origem.id)
         .map((e) => atualizarRecebimento(consulta, e)),
@@ -98,15 +98,7 @@ export const confirmarTransferencia =
     if (r.tipo === 'repetida') return { tipo: 'recusada', motivos: ['O aluno já tem matrícula nesta turma.'] };
 
     // Banco primeiro: se o Certify revogasse e o banco falhasse, o aluno não poderia mais apresentar a credencial.
-    const recebidas = emissoes.filter((e) => e.situacao === 'recebida');
-    let revogacao: 'revogada' | 'pendente' | 'nenhuma' = recebidas.length ? 'revogada' : 'nenhuma';
-    for (const e of recebidas) {
-      const rev = await revogarCredencial(consulta)(
-        e.id,
-        `Transferência para ${c.escolaNome}`,
-      );
-      if (rev.tipo !== 'ok') revogacao = 'pendente';
-    }
+    const revogacao = await revogarEscolarDaMatricula(consulta)(origem, `Transferência para ${c.escolaNome}`);
     await depoisDeMatricular(deps);
     return {
       tipo: 'ok',

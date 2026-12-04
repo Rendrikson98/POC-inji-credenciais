@@ -29,6 +29,7 @@ function repoFalso(situacoes: Record<string, Situacao> = {}) {
     rejeicoes: lote.rejeicoes,
   });
   const repo: RepositorioMatriculas = {
+    ativaNoAno: async () => false,
     matricularManual: async () => ({ tipo: 'repetida' }),
     transferir: async () => ({ tipo: 'origem-inativa' }),
     gravarLote: async (lote, registros) => {

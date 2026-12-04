@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { conferirTransferencia, confirmarTransferencia, modeloTransferencia } from '../../api/cliente';
 import { PedidoVerify } from '../../componentes/PedidoVerify';
+import { CamposDoAluno, SeletorTurma } from './ConferenciaComum';
 import { Erro } from './Erro';
 import estilos from './Escola.module.css';
 
@@ -84,26 +85,11 @@ export function Transferencia({ escola, turmas }: { escola: string; turmas: Cata
         confirmacao.mutate();
       }}
     >
-      <table className={estilos.tabela}>
-        <caption>Dados do aluno</caption>
-        <tbody>
-          {c.campos.map((f) => (
-            <tr key={f.rotulo}><th scope="row">{f.rotulo}</th><td>{f.valor ?? '—'}</td></tr>
-          ))}
-        </tbody>
-      </table>
+      <CamposDoAluno campos={c.campos} />
       {c.origem && (
         <p>Matrícula de origem: {c.origem.numero}, {c.origem.escola}, turma {c.origem.turma}, {c.origem.anoLetivo}.</p>
       )}
-      <label className={estilos.campo}>
-        Turma
-        <select value={turma} onChange={(e) => setTurma(e.target.value)} required>
-          <option value="" disabled>Escolha</option>
-          {c.turmas.map((t) => (
-            <option key={t.cod} value={t.cod}>{t.nome}{t.cod === c.sugerida ? ' (sugerida)' : ''}</option>
-          ))}
-        </select>
-      </label>
+      <SeletorTurma turmas={c.turmas} sugerida={c.sugerida} valor={turma} aoMudar={setTurma} />
       <button type="submit" disabled={confirmacao.isPending}>Confirmar matrícula</button>{' '}
       <button type="button" onClick={novoPedido}>Novo pedido</button>
       {confirmacao.isError && <Erro erro={confirmacao.error} />}

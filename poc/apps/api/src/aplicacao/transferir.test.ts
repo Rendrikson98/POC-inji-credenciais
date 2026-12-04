@@ -8,7 +8,7 @@ import { confirmarTransferencia, conferirTransferencia } from './transferir.js';
 const EMISSOR = 'did:web:emissor.poc.test';
 const AGORA = new Date('2026-06-01T12:00:00Z');
 const ORIGEM: MatriculaParaEmissao = {
-  id: 'm-origem', numero: '2026-000007', cpf: '52998224725', escola: 'AL-MCZ-01', turma: 'EF5B-T', anoLetivo: 2026, situacao: 'ativa',
+  id: 'm-origem', numero: '2026-000007', cpf: '52998224725', escola: 'AL-MCZ-01', turma: 'EF5B-T', anoLetivo: 2026, situacao: 'ativa', dataConclusao: null,
 };
 const SUJEITO = {
   nomeCompleto: 'Ana', cpf: ORIGEM.cpf, dataNascimento: '2012-03-04', numeroMatricula: ORIGEM.numero, escola: 'Escola Municipal Jaraguá',
@@ -55,6 +55,7 @@ function montar(o: Opcoes = {}) {
       listarPorCpf: async () => o.emissoes ?? [],
       obter: async () => (o.emissoes ?? [])[0] ?? null,
       marcarRecebida: async () => void eventos.push('recebida'),
+      marcarSubstituida: async () => true,
       marcarRevogada: async (_: string, r: { motivo: string }) => {
         eventos.push(`revogada:${r.motivo}`);
         return true;

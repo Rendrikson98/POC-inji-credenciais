@@ -103,11 +103,13 @@ services:
       USE_SYSTEM_CA_CERTS: "1"
     volumes:
       - ./certs/cert.pem:/certificates/emissor-poc.crt:ro
+      - ./certs/w3-local.pem:/certificates/w3-local.crt:ro
     depends_on:
       inji-db:
         condition: service_healthy
     networks:
       - poc-inji
+      - w3-local
 
   # HTTPS de emissor.poc.test (did:web); 8443 no host só para inspeção manual.
   gateway:
@@ -121,6 +123,9 @@ services:
       - ./gateway/contexts:/usr/share/nginx/contexts:ro
       - ./certs/cert.pem:/etc/nginx/certs/cert.pem:ro
       - ./certs/key.pem:/etc/nginx/certs/key.pem:ro
+      - ./certs/w3-local.pem:/etc/nginx/certs/w3-local.pem:ro
+      - ./certs/w3-local-key.pem:/etc/nginx/certs/w3-local-key.pem:ro
+      - ./gateway/w3:/usr/share/nginx/w3:ro
     depends_on:
       - certify
       - verify
@@ -128,10 +133,16 @@ services:
       poc-inji:
         aliases:
           - emissor.poc.test
+      # Só o Verify está nesta rede: para ele, www.w3.org é o gateway (cópia local do contexto VCDM 2.0).
+      w3-local:
+        aliases:
+          - www.w3.org
 
 networks:
   poc-inji:
     name: poc-inji
+  w3-local:
+    name: poc-inji-w3-local
 
 volumes:
   postgres-poc-dados:

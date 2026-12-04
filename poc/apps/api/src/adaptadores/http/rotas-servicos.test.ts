@@ -43,7 +43,7 @@ describe('rotas de serviços', () => {
     const res = await servidor(async () => null).inject({ method: 'GET', url: '/servicos/modelos' });
     expect(res.statusCode).toBe(200);
     const { modelos } = ListaModelos.parse(res.json());
-    expect(modelos.map((m) => m.id)).toEqual(['biblioteca', 'transporte']);
+    expect(modelos.map((m) => m.id)).toEqual(['biblioteca', 'transporte']); // sem transferência nem certificado: só a escola os usa
     expect(JSON.stringify(modelos[0]!.dcqlQuery)).toContain('CredencialEscolar');
   });
 

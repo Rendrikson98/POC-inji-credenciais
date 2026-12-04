@@ -10,11 +10,15 @@ const lote = {
 };
 
 describe('contratos de lotes de emissão', () => {
-  it('NovoLote só aceita tipo escolar', () => {
+  it('NovoLote aceita escolar e certificado; reemissão só da escolar', () => {
     expect(NovoLote.safeParse({ tipo: 'escolar' }).success).toBe(true);
     expect(NovoLote.safeParse({ tipo: 'outro' }).success).toBe(false);
     expect(NovoLote.safeParse({ tipo: 'escolar', reemissao: true }).success).toBe(true);
     expect(NovoLote.safeParse({ tipo: 'escolar', reemissao: 'sim' }).success).toBe(false);
+    expect(NovoLote.safeParse({ tipo: 'certificado' }).success).toBe(true);
+    expect(NovoLote.safeParse({ tipo: 'certificado', reemissao: false }).success).toBe(true);
+    expect(NovoLote.safeParse({ tipo: 'certificado', reemissao: true }).success).toBe(false);
+    expect(ChaveEmissao.safeParse({ tipo: 'certificado', ligada: true }).success).toBe(false);
   });
   it('LoteEmissao aceita concluído e em andamento sem conclusão', () => {
     expect(LoteEmissao.safeParse(lote).success).toBe(true);

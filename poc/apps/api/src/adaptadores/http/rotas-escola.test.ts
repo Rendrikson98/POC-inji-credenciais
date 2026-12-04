@@ -1,4 +1,4 @@
-import { ConferenciaTransferencia, ErroResposta, MatriculaCriada, ModeloPedido, TransferenciaConfirmada } from '@poc/contratos';
+import { ConferenciaCertificado, ConferenciaTransferencia, ErroResposta, MatriculaCriada, ModeloPedido, TransferenciaConfirmada } from '@poc/contratos';
 import { describe, expect, it } from 'vitest';
 import { EmissorIndisponivel, type EmissorCredenciais } from '../../portas/emissor-credenciais.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
@@ -11,7 +11,7 @@ import { criarServidor } from './servidor.js';
 const EMISSOR = 'did:web:emissor.poc.test';
 const AGORA = new Date('2026-06-01T12:00:00Z');
 const ORIGEM: MatriculaParaEmissao = {
-  id: 'm1', numero: '2026-000007', cpf: '52998224725', escola: 'AL-MCZ-01', turma: 'EF5B-T', anoLetivo: 2026, situacao: 'ativa',
+  id: 'm1', numero: '2026-000007', cpf: '52998224725', escola: 'AL-MCZ-01', turma: 'EF5B-T', anoLetivo: 2026, situacao: 'ativa', dataConclusao: null,
 };
 const RESULTADO: ResultadoVerificacao = {
   credenciais: [
@@ -33,7 +33,7 @@ const RESULTADO: ResultadoVerificacao = {
   ],
 };
 const RECEBIDA = {
-  id: 'e1', matriculaId: 'm1', situacao: 'recebida', statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation',
+  id: 'e1', tipo: 'escolar', matriculaId: 'm1', situacao: 'recebida', statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation',
 } as Emissao;
 
 interface Opcoes {
@@ -42,19 +42,22 @@ interface Opcoes {
   transferir?: ResultadoTransferir;
   emissorFalha?: boolean;
   emissoes?: Emissao[];
+  origem?: MatriculaParaEmissao;
+  ativa?: boolean;
 }
 function servidor(o: Opcoes = {}) {
   let lotes = 0;
   const app = criarServidor({
     sondas: [],
     repositorioMatriculas: {
+      ativaNoAno: async () => o.ativa ?? false,
       matricularManual: async () => o.manual ?? { tipo: 'ok', numero: '2026-000001' },
       transferir: async () => o.transferir ?? { tipo: 'ok', numero: '2026-000099' },
     } as unknown as RepositorioMatriculas,
     consultaAlunos: {} as ConsultaAlunos,
     credenciais: {
       repo: {
-        matriculaPorNumero: async () => ORIGEM,
+        matriculaPorNumero: async () => o.origem ?? ORIGEM,
         listarPorCpf: async () => o.emissoes ?? [],
         obter: async () => (o.emissoes ?? [])[0] ?? null,
         marcarRevogada: async () => true,
@@ -170,5 +173,83 @@ describe('rotas da escola', () => {
       corpo,
     );
     expect([e.statusCode, e.json().erro]).toEqual([502, 'Verificador indisponível.']);
+  });
+
+  describe('matrícula com certificado', () => {
+    const CONCLUIDA: MatriculaParaEmissao = { ...ORIGEM, numero: '2025-000009', turma: 'EF9A-M', anoLetivo: 2025, situacao: 'concluida', dataConclusao: '2025-12-12' };
+    const CERTIFICADO: ResultadoVerificacao = {
+      credenciais: [
+        {
+          credencial: {
+            issuer: EMISSOR,
+            type: ['VerifiableCredential', 'CertificadoConclusao'],
+            credentialSubject: {
+              nomeCompleto: 'Ana', cpf: ORIGEM.cpf, dataNascimento: '2010-03-12', numeroMatricula: CONCLUIDA.numero, escola: 'Jaraguá',
+              etapa: 'Ensino Fundamental', serie: '9º ano', turno: 'Manhã', anoLetivo: 2025, dataConclusao: '2025-12-12',
+            },
+          },
+          assinaturaValida: true,
+          titularValido: true,
+          validadeOk: true,
+          revogacao: { valida: true, erro: false },
+        },
+      ],
+    };
+    const cert = (o: Opcoes = {}) => servidor({ verifica: async () => CERTIFICADO, origem: CONCLUIDA, ...o });
+    const corpo = { escola: 'AL-MCZ-03', transactionId: 't' };
+
+    it('o modelo existe e não aparece nos modelos do portal', async () => {
+      const { app } = servidor();
+      const m = await app.inject({ method: 'GET', url: '/escola/certificados/modelo' });
+      expect(m.statusCode).toBe(200);
+      const modelo = ModeloPedido.parse(m.json());
+      expect(modelo.id).toBe('certificado');
+      expect(JSON.stringify(modelo.dcqlQuery)).toContain('CertificadoConclusao');
+      const lista = await app.inject({ method: 'GET', url: '/servicos/modelos' });
+      expect(lista.json().modelos.map((x: { id: string }) => x.id)).not.toContain('certificado');
+    });
+
+    it('conferência 200 com a origem, o ano novo, as turmas e a sugerida', async () => {
+      const res = await post(cert().app, '/escola/certificados/conferencia', corpo);
+      expect(res.statusCode).toBe(200);
+      expect(ConferenciaCertificado.parse(res.json())).toMatchObject({
+        decisao: 'aceita',
+        origem: { numero: CONCLUIDA.numero, turma: 'EF9A-M', anoLetivo: 2025, etapa: 'Ensino Fundamental', serie: '9º ano' },
+        anoLetivo: 2026,
+        turmas: [{ cod: 'EM1A-M' }, { cod: 'EM1B-N' }, { cod: 'EM1C-I' }],
+        sugerida: 'EM1A-M',
+      });
+    });
+
+    it('conferência 200 recusada, 400, 404 e 502', async () => {
+      const r = await post(cert({ ativa: true }).app, '/escola/certificados/conferencia', corpo);
+      expect(r.json()).toMatchObject({ decisao: 'recusada', motivos: ['O aluno já tem matrícula ativa em 2026.'] });
+      const a = await post(cert().app, '/escola/certificados/conferencia', { ...corpo, escola: 'XX' });
+      expect([a.statusCode, a.json().erro]).toEqual([400, 'Escola fora do catálogo.']);
+      const b = await post(cert({ verifica: async () => null }).app, '/escola/certificados/conferencia', corpo);
+      expect([b.statusCode, b.json().erro]).toEqual([404, 'Apresentação não encontrada.']);
+      const c = await post(cert({ verifica: async () => { throw new VerificadorIndisponivel('x'); } }).app, '/escola/certificados/conferencia', corpo);
+      expect([c.statusCode, c.json()]).toEqual([502, { erro: 'Verificador indisponível.' }]);
+    });
+
+    it('confirmação 201 com a nova matrícula ativa e o lote automático', async () => {
+      const { app, lotes } = cert();
+      const res = await post(app, '/escola/certificados', { ...corpo, turma: 'EM1A-M' });
+      expect(res.statusCode).toBe(201);
+      expect(MatriculaCriada.parse(res.json())).toEqual({ numero: '2026-000001', escola: 'AL-MCZ-03', turma: 'EM1A-M', anoLetivo: 2026, situacao: 'ativa' });
+      expect(lotes()).toBe(1);
+    });
+
+    it('confirmação 400, 404, 409 e 502', async () => {
+      const turma = 'EM1A-M';
+      const a = await post(cert().app, '/escola/certificados', { ...corpo, turma: 'EF9A-M' });
+      expect([a.statusCode, a.json().erro]).toEqual([400, 'Turma inválida para esta matrícula.']);
+      const b = await post(cert({ verifica: async () => null }).app, '/escola/certificados', { ...corpo, turma });
+      expect(b.statusCode).toBe(404);
+      const c = await post(cert({ ativa: true }).app, '/escola/certificados', { ...corpo, turma });
+      expect([c.statusCode, c.json().erro]).toEqual([409, 'O aluno já tem matrícula ativa em 2026.']);
+      const d = await post(cert({ verifica: async () => { throw new VerificadorIndisponivel('x'); } }).app, '/escola/certificados', { ...corpo, turma });
+      expect([d.statusCode, d.json().erro]).toEqual([502, 'Verificador indisponível.']);
+    });
   });
 });

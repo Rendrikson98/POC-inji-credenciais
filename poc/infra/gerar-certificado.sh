@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
-# Gera o certificado de teste de emissor.poc.test em infra/certs/ usando alpine/openssl
-# em container (nao exige openssl no host). Se os arquivos ja existem, nao faz nada.
+# Gera os certificados de teste em infra/certs/ usando alpine/openssl em container (nao exige
+# openssl no host): emissor.poc.test (cert.pem/key.pem) e a copia local de www.w3.org que so o
+# Verify enxerga (w3-local.pem/w3-local-key.pem). Certificado que ja existe nao e gerado de novo.
 set -eu
 
 DIR_SCRIPT="$(cd "$(dirname "$0")" && pwd)"
 DIR_CERTS="$DIR_SCRIPT/certs"
-
-if [ -f "$DIR_CERTS/cert.pem" ] && [ -f "$DIR_CERTS/key.pem" ]; then
-  echo "Certificado ja existe em $DIR_CERTS (cert.pem e key.pem). Nada a fazer."
-  exit 0
-fi
 
 mkdir -p "$DIR_CERTS"
 
@@ -21,10 +17,19 @@ else
 fi
 export MSYS_NO_PATHCONV=1
 
-docker run --rm -v "$DIR_MONTAGEM:/certs" alpine/openssl \
-  req -x509 -newkey rsa:2048 -nodes -days 825 \
-  -subj "/CN=emissor.poc.test" \
-  -addext "subjectAltName=DNS:emissor.poc.test" \
-  -keyout /certs/key.pem -out /certs/cert.pem
+# gerar <dominio> <arquivo do certificado> <arquivo da chave>
+gerar() {
+  if [ -f "$DIR_CERTS/$2" ] && [ -f "$DIR_CERTS/$3" ]; then
+    echo "Certificado de $1 ja existe em $DIR_CERTS ($2 e $3). Nada a fazer."
+    return
+  fi
+  docker run --rm -v "$DIR_MONTAGEM:/certs" alpine/openssl \
+    req -x509 -newkey rsa:2048 -nodes -days 825 \
+    -subj "/CN=$1" \
+    -addext "subjectAltName=DNS:$1" \
+    -keyout "/certs/$3" -out "/certs/$2"
+  echo "Certificado de $1 gerado em $DIR_CERTS ($2 e $3)."
+}
 
-echo "Certificado gerado em $DIR_CERTS (cert.pem e key.pem)."
+gerar emissor.poc.test cert.pem key.pem
+gerar www.w3.org w3-local.pem w3-local-key.pem

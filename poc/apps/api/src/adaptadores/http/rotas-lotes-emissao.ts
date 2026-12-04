@@ -9,6 +9,7 @@ import {
   ListaLotesEmissao,
   LoteEmissao,
   NovoLote,
+  TipoChave,
   TipoCredencial,
 } from '@poc/contratos';
 import type { FastifyInstance } from 'fastify';
@@ -80,7 +81,7 @@ export async function rotasLotesEmissao(app: FastifyInstance, deps: DepsLotes): 
   a.get('/chaves-emissao', { schema: { response: { 200: ListaChaves } } }, async () => ({ itens: await repo.chaves() }));
   a.put(
     '/chaves-emissao/:tipo',
-    { schema: { params: z.object({ tipo: TipoCredencial }), body: AlteracaoChave, response: { 200: ChaveEmissao } } },
+    { schema: { params: z.object({ tipo: TipoChave }), body: AlteracaoChave, response: { 200: ChaveEmissao } } },
     async (req) => {
       await repo.definirChave(req.params.tipo, req.body.ligada);
       return { tipo: req.params.tipo, ligada: req.body.ligada };

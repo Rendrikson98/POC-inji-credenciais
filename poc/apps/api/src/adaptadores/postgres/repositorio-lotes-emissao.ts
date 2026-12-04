@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sql, type Kysely } from 'kysely';
 import type { OrigemLote, ResultadoItem } from '../../dominio/lote-emissao.js';
-import type { TipoCredencial } from '../../portas/repositorio-credenciais.js';
+import type { TipoChave, TipoCredencial } from '../../portas/repositorio-credenciais.js';
 import type {
   ChaveEmissao,
   ItemNaoEmitido,
@@ -122,7 +122,7 @@ export class RepositorioLotesEmissaoPostgres implements RepositorioLotesEmissao 
     return rows;
   }
 
-  async definirChave(tipo: TipoCredencial, ligada: boolean): Promise<void> {
+  async definirChave(tipo: TipoChave, ligada: boolean): Promise<void> {
     await sql`insert into chave_emissao (tipo, ligada) values (${tipo}, ${ligada})
       on conflict (tipo) do update set ligada = excluded.ligada`.execute(this.bd);
   }

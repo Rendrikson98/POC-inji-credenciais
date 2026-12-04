@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogo, contextoDaTurma, disciplinasDa, escolaPorCodigo, turmaDe } from './catalogo.js';
+import { catalogo, contextoDaTurma, disciplinasDa, escolaPorCodigo, serieSeguinte, turmaDe } from './catalogo.js';
 
 describe('catalogo', () => {
   it('tem 3 UFs, 6 municípios e 13 escolas', () => {
@@ -61,5 +61,16 @@ describe('catalogo', () => {
       expect(em).toContain(d);
       expect(ef).not.toContain(d);
     }
+  });
+});
+
+describe('serieSeguinte', () => {
+  it('avança no Fundamental, passa do 9º ano para a 1ª série do Médio e acaba na 3ª série', () => {
+    expect(serieSeguinte('EF', 1)).toEqual({ etapa: 'EF', serie: 2 });
+    expect(serieSeguinte('EF', 8)).toEqual({ etapa: 'EF', serie: 9 });
+    expect(serieSeguinte('EF', 9)).toEqual({ etapa: 'EM', serie: 1 });
+    expect(serieSeguinte('EM', 2)).toEqual({ etapa: 'EM', serie: 3 });
+    expect(serieSeguinte('EM', 3)).toBeNull();
+    expect(serieSeguinte('EM', 4)).toBeNull();
   });
 });

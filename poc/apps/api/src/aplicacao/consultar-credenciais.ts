@@ -20,7 +20,7 @@ export async function atualizarRecebimento(
   if (emissao.situacao === 'substituida') return resgatarSubstituida({ repo, emissor, agora }, emissao);
   if (emissao.situacao !== 'ofertada') return emissao;
   try {
-    const r = await emissor.buscarRecebimento(emissao.id);
+    const r = await emissor.buscarRecebimento(emissao.tipo, emissao.id);
     if (r) {
       await repo.marcarRecebida(emissao.id, r);
       return { ...emissao, ...r, situacao: 'recebida' };
@@ -43,7 +43,7 @@ async function resgatarSubstituida(
 ): Promise<Emissao> {
   if (emissao.expiraEm < agora()) return emissao;
   try {
-    const r = await emissor.buscarRecebimento(emissao.id);
+    const r = await emissor.buscarRecebimento(emissao.tipo, emissao.id);
     if (!r) return emissao;
     // Revoga antes de gravar: se o emissor falhar segue `substituida` e a próxima varredura repete.
     if (r.statusListUrl !== null && r.statusListIndex !== null && r.statusPurpose !== null) {

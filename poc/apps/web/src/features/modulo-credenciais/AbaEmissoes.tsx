@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import {
   contarDesatualizadas, contarElegiveis, criarLote, definirChave, listarChaves, listarLotesEmissao, obterLote, reprocessarLote,
 } from '../../api/cliente';
+import { ROTULO_TIPO } from './SecaoCredenciais';
 import { Erro } from './Erro';
 import { cpfFormatado, dataHoraBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
@@ -52,7 +53,8 @@ export function AbaEmissoes() {
   const cliente = useQueryClient();
   const [aberto, setAberto] = useState<string | null>(null);
   const chaves = useQuery({ queryKey: ['chaves'], queryFn: listarChaves, retry: false });
-  const elegiveis = useQuery({ queryKey: ['elegiveis'], queryFn: contarElegiveis, retry: false });
+  const elegiveis = useQuery({ queryKey: ['elegiveis'], queryFn: () => contarElegiveis(), retry: false });
+  const elegiveisCert = useQuery({ queryKey: ['elegiveis', 'certificado'], queryFn: () => contarElegiveis('certificado'), retry: false });
   const desatualizadas = useQuery({ queryKey: ['desatualizadas'], queryFn: contarDesatualizadas, retry: false });
   const lotes = useQuery({
     queryKey: ['lotes-emissao'],
@@ -85,6 +87,7 @@ export function AbaEmissoes() {
 
   const ligada = chaves.data?.itens.find((c) => c.tipo === 'escolar')?.ligada ?? false;
   const n = elegiveis.data?.total ?? 0;
+  const nCert = elegiveisCert.data?.total ?? 0;
   const nDesatualizadas = desatualizadas.data?.total ?? 0;
 
   return (
@@ -101,13 +104,16 @@ export function AbaEmissoes() {
           Emissão automática da Credencial Escolar
         </label>
         <button disabled={n === 0 || lote.isPending} onClick={() => lote.mutate({})}>Emitir em lote ({n})</button>
+        <button disabled={nCert === 0 || lote.isPending} onClick={() => lote.mutate({ tipo: 'certificado' })}>
+          Emitir certificados em lote ({nCert})
+        </button>
         {nDesatualizadas > 0 && (
           <button disabled={lote.isPending} onClick={() => lote.mutate({ reemissao: true })}>
             Atualizar em lote ({nDesatualizadas})
           </button>
         )}
       </div>
-      {[chaves.error, elegiveis.error, desatualizadas.error, chave.error, lote.error, lotes.error].map(
+      {[chaves.error, elegiveis.error, elegiveisCert.error, desatualizadas.error, chave.error, lote.error, lotes.error].map(
         (e, i) => e && <Erro key={i} erro={e} />,
       )}
 
@@ -117,13 +123,14 @@ export function AbaEmissoes() {
           <table className={estilos.tabela}>
             <thead>
               <tr>
-                <th>Origem</th><th>Situação</th><th>Criado em</th><th>Progresso</th><th>Emitidas</th>
+                <th>Tipo</th><th>Origem</th><th>Situação</th><th>Criado em</th><th>Progresso</th><th>Emitidas</th>
                 <th>Ignoradas</th><th>Falhas</th><th>Pendentes</th><th>Detalhes</th>
               </tr>
             </thead>
             <tbody>
               {lotes.data.itens.map((l) => (
                 <tr key={l.id}>
+                  <td>{ROTULO_TIPO[l.tipo]}</td>
                   <td>{ORIGEM[l.origem]}</td>
                   <td>{SITUACAO[l.situacao]}</td>
                   <td className={estilos.semQuebra}>{dataHoraBr(l.criadoEm)}</td>

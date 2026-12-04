@@ -1,16 +1,20 @@
-import type { DadosCredencialEscolar } from '../../dominio/credencial-escolar.js';
-import { EmissorIndisponivel, type EmissorCredenciais } from '../../portas/emissor-credenciais.js';
-import type { Recebimento } from '../../portas/repositorio-credenciais.js';
+import { EmissorIndisponivel, type DadosEmissao, type EmissorCredenciais } from '../../portas/emissor-credenciais.js';
+import type { Recebimento, TipoCredencial } from '../../portas/repositorio-credenciais.js';
 import { descreverErroRede } from '../http-cliente/erro-rede.js';
-import {
-  configuracaoCredencialEscolar,
-  ID_CONFIGURACAO,
-  TIPO_CREDENCIAL,
-} from './configuracao-credencial-escolar.js';
+import * as certificado from './configuracao-certificado-conclusao.js';
+import * as escolar from './configuracao-credencial-escolar.js';
 import { DID_EMISSOR } from './sonda-certify.js';
 
 // O ledger guarda os tipos em ordem alfabética, separados por vírgula, e a busca compara a string exata.
-const TIPOS_NO_LEDGER = ['VerifiableCredential', TIPO_CREDENCIAL].sort().join(',');
+const tiposNoLedger = (tipo: string) => ['VerifiableCredential', tipo].sort().join(',');
+const POR_TIPO: Record<TipoCredencial, { id: string; tiposNoLedger: string; configuracao: () => object }> = {
+  escolar: { id: escolar.ID_CONFIGURACAO, tiposNoLedger: tiposNoLedger(escolar.TIPO_CREDENCIAL), configuracao: escolar.configuracaoCredencialEscolar },
+  certificado: {
+    id: certificado.ID_CONFIGURACAO,
+    tiposNoLedger: tiposNoLedger(certificado.TIPO_CREDENCIAL),
+    configuracao: certificado.configuracaoCertificadoConclusao,
+  },
+};
 // O ledger devolve só o id da status list; a URL pública é a mesma que vai no credentialStatus.
 const STATUS_LIST = 'https://emissor.poc.test/v1/certify/credentials/status-list/';
 
@@ -20,17 +24,17 @@ interface Resposta {
 }
 
 export class EmissorCertify implements EmissorCredenciais {
-  private configuracao: Promise<void> | null = null;
+  private configuracoes = new Map<TipoCredencial, Promise<void>>();
 
   constructor(
     private readonly urlBase: string,
     private readonly buscar: typeof fetch = fetch,
   ) {}
 
-  async criarOferta(dados: DadosCredencialEscolar, validadeSegundos: number): Promise<{ ofertaUri: string }> {
-    await this.garantirConfiguracao();
+  async criarOferta(tipo: TipoCredencial, dados: DadosEmissao, validadeSegundos: number): Promise<{ ofertaUri: string }> {
+    await this.garantirConfiguracao(tipo);
     const { corpo } = await this.chamar('POST', '/pre-authorized-data', {
-      credential_configuration_id: ID_CONFIGURACAO,
+      credential_configuration_id: POR_TIPO[tipo].id,
       claims: dados,
       expires_in: validadeSegundos,
     });
@@ -40,10 +44,10 @@ export class EmissorCertify implements EmissorCredenciais {
     return { ofertaUri };
   }
 
-  async buscarRecebimento(idEmissao: string): Promise<Recebimento | null> {
+  async buscarRecebimento(tipo: TipoCredencial, idEmissao: string): Promise<Recebimento | null> {
     const { status, corpo } = await this.chamar('POST', '/ledger-search', {
       issuerId: DID_EMISSOR,
-      credentialType: TIPOS_NO_LEDGER,
+      credentialType: POR_TIPO[tipo].tiposNoLedger,
       indexedAttributesEquals: { idEmissao },
     });
     // O Certify responde 204 (ou 404) quando não há entrada.
@@ -77,18 +81,23 @@ export class EmissorCertify implements EmissorCredenciais {
     });
   }
 
-  private garantirConfiguracao(): Promise<void> {
-    this.configuracao ??= this.sincronizar().catch((erro: unknown) => {
-      this.configuracao = null;
-      throw erro;
-    });
-    return this.configuracao;
+  private garantirConfiguracao(tipo: TipoCredencial): Promise<void> {
+    let p = this.configuracoes.get(tipo);
+    if (!p) {
+      p = this.sincronizar(tipo).catch((erro: unknown) => {
+        this.configuracoes.delete(tipo);
+        throw erro;
+      });
+      this.configuracoes.set(tipo, p);
+    }
+    return p;
   }
 
-  private async sincronizar(): Promise<void> {
+  private async sincronizar(tipo: TipoCredencial): Promise<void> {
+    const { id, configuracao } = POR_TIPO[tipo];
     const caminho = '/credential-configurations';
-    const existe = (await this.chamar('GET', `${caminho}/${ID_CONFIGURACAO}`, undefined, [404])).status !== 404;
-    await this.chamar(existe ? 'PUT' : 'POST', existe ? `${caminho}/${ID_CONFIGURACAO}` : caminho, configuracaoCredencialEscolar());
+    const existe = (await this.chamar('GET', `${caminho}/${id}`, undefined, [404])).status !== 404;
+    await this.chamar(existe ? 'PUT' : 'POST', existe ? `${caminho}/${id}` : caminho, configuracao());
   }
 
   /** Só 2xx (e os `aceitos`) voltam; erro de rede, HTTP de falha e corpo com `errors` viram EmissorIndisponivel sem URL. */

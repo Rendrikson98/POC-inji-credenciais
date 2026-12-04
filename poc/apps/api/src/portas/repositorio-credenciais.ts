@@ -1,6 +1,10 @@
 import type { Situacao } from '../dominio/matricula.js';
 
-export type TipoCredencial = 'escolar';
+export type TipoCredencial = 'escolar' | 'certificado';
+/** A chave de emissão automática existe só para a Credencial Escolar. */
+export type TipoChave = 'escolar';
+/** Resultado de revogar a Credencial Escolar da matrícula: `pendente` quando o Certify falhou. */
+export type Revogacao = 'revogada' | 'pendente' | 'nenhuma';
 export type SituacaoEmissao = 'ofertada' | 'recebida' | 'expirada' | 'revogada' | 'substituida';
 
 export interface Emissao {
@@ -50,6 +54,8 @@ export interface MatriculaParaEmissao {
   turma: string;
   anoLetivo: number;
   situacao: Situacao;
+  /** AAAA-MM-DD da conclusão da matrícula; null sem conclusão. */
+  dataConclusao: string | null;
 }
 
 export interface RepositorioCredenciais {
@@ -60,7 +66,7 @@ export interface RepositorioCredenciais {
   listarPorCpf(cpf: string): Promise<Emissao[]>;
   /** true se há uma 'recebida' ou uma 'ofertada' ainda no prazo (expira_em >= agora). */
   vigenteDaMatricula(matriculaId: string, tipo: TipoCredencial, agora: Date): Promise<boolean>;
-  /** Matrículas ativas sem emissão vigente (mesma regra de vigenteDaMatricula), por número. */
+  /** Sem emissão vigente do tipo (mesma regra de vigenteDaMatricula), por número: matrículas ativas para `escolar`; concluídas com data de conclusão para `certificado`. */
   matriculasElegiveis(tipo: TipoCredencial, agora: Date): Promise<{ id: string; numero: string }[]>;
   /** Emissões 'ofertada' (mesmo vencidas) e 'substituida' no prazo, mais antigas primeiro. */
   listarOfertadas(): Promise<Emissao[]>;

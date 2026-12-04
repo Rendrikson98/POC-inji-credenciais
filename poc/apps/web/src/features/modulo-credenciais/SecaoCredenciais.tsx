@@ -2,6 +2,8 @@ import type { EmissaoCredencial } from '@poc/contratos';
 import { dataHoraBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
 
+export const ROTULO_TIPO: Record<EmissaoCredencial['tipo'], string> = { escolar: 'Credencial Escolar', certificado: 'Certificado de Conclusão' };
+
 export const ROTULO_EMISSAO: Record<EmissaoCredencial['situacao'], string> = {
   ofertada: 'Aguardando a carteira',
   recebida: 'Recebida',
@@ -28,7 +30,7 @@ export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar, aoReemitir }: 
             <tbody>
               {itens.map((e) => (
                 <tr key={e.id}>
-                  <td>Credencial Escolar</td>
+                  <td>{ROTULO_TIPO[e.tipo]}</td>
                   <td>{e.numeroMatricula}</td>
                   <td>
                     <span>{ROTULO_EMISSAO[e.situacao]}</span>

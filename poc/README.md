@@ -38,7 +38,7 @@ npm run dev -w @poc/web     # terminal 2
 
 No PowerShell, o `cp` vira `Copy-Item .env.exemplo .env`.
 
-- `gerar-certificado.sh` cria `infra/certs/` (`cert.pem` e `key.pem`, ignorados pelo git), com o certificado de teste de `emissor.poc.test`. Se os arquivos já existem, não faz nada. Usa a imagem `alpine/openssl` pelo Docker, então não precisa de `openssl` no host. Rode antes do compose, porque o compose monta esses arquivos.
+- `gerar-certificado.sh` cria `infra/certs/` (ignorado pelo git) com dois certificados de teste: `cert.pem`/`key.pem`, de `emissor.poc.test`, e `w3-local.pem`/`w3-local-key.pem`, de `www.w3.org`, que só o Verify usa para ler a cópia local do contexto VCDM 2.0 ([ADR 0008](docs/adr/0008-verificacao-de-apresentacoes.md)). Certificado que já existe não é gerado de novo. Usa a imagem `alpine/openssl` pelo Docker, então não precisa de `openssl` no host. Rode antes do compose, porque o compose monta esses arquivos.
 - `docker compose -f infra/docker-compose.yml up -d` sobe tudo: `postgres-poc`, `inji-db`, `certify`, `verify` e `gateway`.
 - O Certify leva 1–3 minutos para subir. Até terminar, aparece como "indisponível" no portal, e isso é esperado.
 - `CERTIFY_URL` (padrão `http://localhost:8190/v1/certify`) e `VERIFY_URL` (padrão `http://localhost:8192/v1/verify`) vêm do `.env.exemplo`. A api usa as duas nas sondas de saúde.
@@ -146,12 +146,16 @@ Com a api e a tela no ar, abra http://localhost:5173/servicos (ou entre pelo por
 
 ## Escola
 
-Com a api e a tela no ar, abra http://localhost:5173/escola (ou entre pelo portal, pela área Escola) e escolha a escola que está operando. A tela lista as matrículas ativas dela e matricula de duas formas:
+Com a api e a tela no ar, abra http://localhost:5173/escola (ou entre pelo portal, pela área Escola) e escolha a escola que está operando. A tela lista as matrículas ativas dela e matricula de três formas:
 - **Nova matrícula:** CPF, nome, data de nascimento, turma da escola e ano letivo. A api recusa aluno que já tem matrícula ativa no mesmo ano e indica a transferência.
 - **Matrícula por transferência:** a escola pede a Credencial Escolar pela carteira e a api a confere com as regras do portal de serviços. Também exige que a matrícula de origem esteja ativa, seja de outra escola e que a escola ofereça a mesma série. A tela sugere a turma do mesmo turno.
   - Ao confirmar, a api cria a matrícula no destino e muda a origem para "transferida", e revoga no Certify a credencial da origem com o motivo "Transferência para <escola>".
   - Se o Certify falhar, a transferência fica gravada e a tela avisa que a revogação ficou pendente: revogue pelo módulo de credenciais.
   - Com a chave de emissão automática ligada, a nova matrícula entra num lote automático.
+- **Matrícula com certificado:** a escola pede o Certificado de Conclusão pela carteira. A api confere a assinatura, o emissor e a revogação, e exige que a matrícula do certificado esteja concluída, que haja série seguinte (o 9º ano do Ensino Fundamental vai para a 1ª série do Ensino Médio; a 3ª série do Ensino Médio não tem seguinte), que a escola a ofereça e que o aluno não tenha matrícula ativa no ano seguinte.
+  - A tela mostra a série concluída, o ano letivo da nova matrícula (o do certificado + 1) e sugere a turma do mesmo turno.
+  - Ao confirmar, a api cria a matrícula ativa. A matrícula concluída e o certificado não mudam.
+  - O roteiro sem celular é o de [Transferir sem celular](#transferir-sem-celular), com o certificado resgatado e o botão "Matrícula com certificado".
 
 ### Transferir sem celular
 
@@ -165,8 +169,6 @@ Com a api e a tela no ar, abra http://localhost:5173/escola (ou entre pelo porta
 
 4. Apresente com `npm run apresentar -w @poc/api -- "<link>"`. A tela mostra a conferência; confirme a turma.
 5. Apresentar a mesma credencial de novo mostra "Transferência recusada": a credencial foi revogada e a origem não está mais ativa.
-
-> **Atenção:** o Inji Verify confere a apresentação de novo a cada leitura do resultado, e a transferência lê duas vezes. Quando a busca do contexto no w3.org falha (ver [ADR 0008](docs/adr/0008-verificacao-de-apresentacoes.md)), a tela mostra "Verificador indisponível."; espere cerca de um minuto e repita.
 
 ## Módulo de credenciais
 
@@ -185,6 +187,14 @@ Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entr
 - Ao emitir, abre o painel de compartilhar, com o QR da oferta, o link (botão "Copiar link") e a validade da oferta, que é de 24 horas.
 - A situação é atualizada a cada 5 segundos até aparecer "Recebida pela carteira", com a data.
 - A seção "Credenciais" da página do aluno lista as emissões, com tipo, matrícula, situação, emitida em e recebida em.
+
+### Emitir o Certificado de Conclusão
+
+- Na página do aluno, a matrícula concluída, com data de conclusão (planilha de concluintes) e sem certificado vigente, mostra o botão "Emitir Certificado de Conclusão". A oferta abre no mesmo painel da Credencial Escolar.
+- O certificado não tem validade (`validUntil`): registra o que foi concluído.
+- **Revogação automática:** ao emitir o certificado, a api revoga a Credencial Escolar recebida da mesma matrícula com o motivo "Certificado de Conclusão emitido". Ofertas escolares dela ainda não resgatadas ficam "Substituída". Credenciais de outras matrículas não mudam.
+- Se o Certify falhar nessa revogação, o certificado continua emitido e a tela avisa: revogue a Credencial Escolar pelo botão "Revogar".
+- O Certify só assina quando a carteira resgata. Até lá, o registro do certificado é a emissão gravada na api, com os dados certificados.
 
 ### Revogar a Credencial Escolar
 
@@ -220,6 +230,7 @@ Na aba Emissões do módulo de credenciais:
 - **Andamento:** cada lote mostra a situação (na fila, em andamento ou concluído), a barra de progresso e as contagens de emitidas, ignoradas e falhas. Enquanto houver lote na fila ou em andamento, a lista se atualiza sozinha.
 - **Falhas e ignoradas:** em um lote com itens não emitidos, "Ver detalhes" mostra cada aluno, com a matrícula, a situação e a mensagem. Ignorada quer dizer que a regra recusou a emissão, por exemplo porque a matrícula deixou de ser ativa. Falha quer dizer que o emissor não respondeu ou houve erro inesperado.
 - **Reprocessar falhas:** com o lote concluído e com falhas, o botão devolve só essas falhas à fila.
+- **Emitir certificados em lote (N):** cria um lote com as matrículas concluídas sem certificado vigente, com a mesma revogação automática por aluno. Uma revogação pendente não vira falha do item. Com `06-concluintes-2026.csv`, N é 124. A chave automática e a reemissão valem só para a Credencial Escolar.
 - **Atualizar em lote (N):** aparece quando há credenciais desatualizadas. Cria um lote de origem "Atualização" com as matrículas delas, e as falhas são reprocessadas como nos outros lotes.
 - O lote não envia nada aos alunos. Cada oferta continua sendo compartilhada pela página do aluno, como na emissão individual.
 

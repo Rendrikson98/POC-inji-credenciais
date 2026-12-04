@@ -218,6 +218,12 @@ export class RepositorioMatriculasPostgres implements RepositorioMatriculas {
     });
   }
 
+  async ativaNoAno(cpf: string, anoLetivo: number): Promise<boolean> {
+    const { rows } = await sql`
+      select 1 from matricula where cpf = ${cpf} and ano_letivo = ${anoLetivo} and situacao = 'ativa' limit 1`.execute(this.bd);
+    return rows.length > 0;
+  }
+
   async matricularManual(n: NovaMatriculaManual): Promise<ResultadoMatricular> {
     return this.bd.transaction().execute(async (tx) => {
       await sql`

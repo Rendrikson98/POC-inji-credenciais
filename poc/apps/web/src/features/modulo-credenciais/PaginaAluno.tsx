@@ -1,3 +1,4 @@
+import type { TipoCredencial } from '@poc/contratos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -21,7 +22,7 @@ export function PaginaAluno() {
   const [reemitindo, setReemitindo] = useState<string | null>(null);
   const credenciais = useQuery({ queryKey: ['credenciais', cpf], queryFn: () => listarCredenciaisDoAluno(cpf), retry: false });
   const emitir = useMutation({
-    mutationFn: emitirCredencial,
+    mutationFn: ({ numero, tipo }: { numero: string; tipo: TipoCredencial }) => emitirCredencial(numero, tipo),
     onSuccess: (e) => {
       void cliente.invalidateQueries({ queryKey: ['credenciais', cpf] });
       setPainel(e.id);
@@ -29,7 +30,7 @@ export function PaginaAluno() {
     },
   });
   const itens = credenciais.data?.itens ?? [];
-  const vigente = (numero: string) => itens.some((e) => e.numeroMatricula === numero && e.situacao !== 'expirada' && e.situacao !== 'revogada');
+  const vigente = (numero: string, tipo: TipoCredencial) => itens.some((e) => e.tipo === tipo && e.numeroMatricula === numero && e.situacao !== 'expirada' && e.situacao !== 'revogada');
 
   return (
     <main className={estilos.pagina}>
@@ -68,12 +69,12 @@ export function PaginaAluno() {
                   <p>Ainda não recebidas</p>
                 )}
                 {m.conclusao && <p>Concluída em {dataBr(m.conclusao.dataConclusao)}</p>}
-                {m.situacao === 'ativa' && credenciais.data && !vigente(m.numero) && (
+                {credenciais.data && (m.situacao === 'ativa' ? !vigente(m.numero, 'escolar') : m.situacao === 'concluida' && !!m.conclusao && !vigente(m.numero, 'certificado')) && (
                   <p>
-                    <button disabled={emitir.isPending} onClick={() => { emitir.reset(); emitir.mutate(m.numero); }}>
-                      Emitir Credencial Escolar
+                    <button disabled={emitir.isPending} onClick={() => { emitir.reset(); emitir.mutate({ numero: m.numero, tipo: m.situacao === 'ativa' ? 'escolar' : 'certificado' }); }}>
+                      {m.situacao === 'ativa' ? 'Emitir Credencial Escolar' : 'Emitir Certificado de Conclusão'}
                     </button>
-                    {emitir.error && emitir.variables === m.numero && <Erro erro={emitir.error} />}
+                    {emitir.error && emitir.variables?.numero === m.numero && <Erro erro={emitir.error} />}
                   </p>
                 )}
               </section>
@@ -89,6 +90,9 @@ export function PaginaAluno() {
               recebida={itens.find((e) => e.id === reemitindo)?.situacao === 'recebida'}
               aoFechar={() => setReemitindo(null)}
             />
+          )}
+          {painel && emitir.data?.id === painel && emitir.data.revogacao === 'pendente' && (
+            <p role="alert">A Credencial Escolar da matrícula ainda precisa ser revogada pelo botão "Revogar".</p>
           )}
           {painel && <PainelOferta key={painel} id={painel} cpf={cpf} aoFechar={() => setPainel(null)} />}
         </>

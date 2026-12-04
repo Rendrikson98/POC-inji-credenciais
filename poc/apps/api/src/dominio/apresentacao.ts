@@ -7,7 +7,7 @@ export interface ModeloPedido {
   id: string;
   nome: string;
   descricao: string;
-  tipoCredencial: 'CredencialEscolar';
+  tipoCredencial: 'CredencialEscolar' | 'CertificadoConclusao';
   campos: CampoPedido[];
 }
 
@@ -88,6 +88,26 @@ export const MODELO_TRANSFERENCIA: ModeloPedido = {
   ],
 };
 
+// Fora de MODELOS: só a escola usa, para a matrícula na série seguinte.
+export const MODELO_CERTIFICADO: ModeloPedido = {
+  id: 'certificado',
+  nome: 'Matrícula com certificado',
+  descricao: 'Confere o Certificado de Conclusão do aluno para a matrícula na série seguinte.',
+  tipoCredencial: 'CertificadoConclusao',
+  campos: [
+    NOME,
+    { rotulo: 'CPF', caminho: ['cpf'] },
+    { rotulo: 'Data de nascimento', caminho: ['dataNascimento'] },
+    { rotulo: 'Número da matrícula', caminho: ['numeroMatricula'] },
+    ESCOLA,
+    { rotulo: 'Etapa', caminho: ['etapa'] },
+    { rotulo: 'Série', caminho: ['serie'] },
+    { rotulo: 'Turno', caminho: ['turno'] },
+    { rotulo: 'Ano letivo', caminho: ['anoLetivo'] },
+    { rotulo: 'Data de conclusão', caminho: ['dataConclusao'] },
+  ],
+};
+
 export function consultaDcql(modelo: ModeloPedido) {
   return {
     credentials: [
@@ -143,7 +163,7 @@ export function avaliarApresentacao(p: {
   const validoAte = c.credencial['validUntil'];
   const vencida = typeof validoAte === 'string' && new Date(validoAte).getTime() < agora.getTime();
   if (!c.validadeOk || vencida) motivos.push('Credencial fora da validade.');
-  if (lerCaminho(sujeito, ['situacaoMatricula']) !== 'ATIVA') motivos.push('Matrícula não está ativa.');
+  if (modelo.tipoCredencial === 'CredencialEscolar' && lerCaminho(sujeito, ['situacaoMatricula']) !== 'ATIVA') motivos.push('Matrícula não está ativa.');
   for (const campo of campos) if (campo.valor === null) motivos.push(`Faltou o campo ${campo.rotulo}.`);
 
   return { decisao: motivos.length === 0 ? 'aceita' : 'recusada', motivos, campos };

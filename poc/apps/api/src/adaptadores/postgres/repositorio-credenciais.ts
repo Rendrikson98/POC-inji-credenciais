@@ -55,8 +55,10 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
 
   async matriculaPorNumero(numero: string): Promise<MatriculaParaEmissao | null> {
     const { rows } = await sql<MatriculaParaEmissao>`
-      select id, numero, cpf, escola, turma, ano_letivo as "anoLetivo", situacao
-      from matricula where numero = ${numero}`.execute(this.bd);
+      select m.id, m.numero, m.cpf, m.escola, m.turma, m.ano_letivo as "anoLetivo", m.situacao,
+        (select to_char(c.data_conclusao, 'YYYY-MM-DD') from conclusao c
+          where c.matricula_id = m.id and c.ano_letivo = m.ano_letivo) as "dataConclusao"
+      from matricula m where m.numero = ${numero}`.execute(this.bd);
     return rows[0] ?? null;
   }
 
@@ -101,7 +103,12 @@ export class RepositorioCredenciaisPostgres implements RepositorioCredenciais {
   ): Promise<{ id: string; numero: string }[]> {
     const { rows } = await sql<{ id: string; numero: string }>`
       select m.id, m.numero from matricula m
-      where m.situacao = 'ativa'
+      where ${
+        tipo === 'certificado'
+          ? sql`m.situacao = 'concluida'
+            and exists (select 1 from conclusao k where k.matricula_id = m.id and k.ano_letivo = m.ano_letivo)`
+          : sql`m.situacao = 'ativa'`
+      }
         and not exists (
           select 1 from credencial c
           where c.matricula_id = m.id and c.tipo = ${tipo}

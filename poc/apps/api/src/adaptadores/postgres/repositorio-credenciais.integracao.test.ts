@@ -258,3 +258,77 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
     });
   },
 );
+
+describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')(
+  'RepositorioCredenciaisPostgres: certificado (integração)',
+  () => {
+    const bd = criarBanco(url);
+    const matriculas = new RepositorioMatriculasPostgres(bd);
+    const repo = new RepositorioCredenciaisPostgres(bd);
+    const exemplo = (nome: string) => readFileSync(new URL(`../../../../../exemplos/${nome}`, import.meta.url), 'utf8');
+    const em = (ms: number) => new Date(Date.now() + ms);
+
+    beforeAll(async () => {
+      await matriculas.zerar();
+      for (const [tipo, arquivo] of [['matricula', '01-matriculas.csv'], ['concluintes', '04-concluintes-2025.csv']] as const) {
+        const r = await importarPlanilha(matriculas, { tipo, arquivo, conteudo: exemplo(arquivo) });
+        if (!('lote' in r)) throw new Error(r.recusada);
+      }
+    });
+    afterAll(async () => {
+      await matriculas.zerar();
+      await bd.destroy();
+    });
+
+    const concluida = async () => {
+      const { rows } = await sql<{ numero: string }>`
+        select m.numero from matricula m join conclusao c on c.matricula_id = m.id and c.ano_letivo = m.ano_letivo
+        where m.situacao = 'concluida' order by m.numero limit 1`.execute(bd);
+      return (await repo.matriculaPorNumero(rows[0]!.numero))!;
+    };
+
+    it('matriculaPorNumero traz a data de conclusão (ou null sem conclusão)', async () => {
+      const m = await concluida();
+      expect(m).toMatchObject({ situacao: 'concluida', dataConclusao: '2025-12-12' });
+      const { rows } = await sql<{ numero: string }>`select numero from matricula where situacao = 'ativa' limit 1`.execute(bd);
+      expect((await repo.matriculaPorNumero(rows[0]!.numero))!.dataConclusao).toBeNull();
+    });
+
+    it('elegíveis por tipo: certificado só das concluídas com conclusão e sem certificado vigente', async () => {
+      const { rows: qtd } = await sql<{ n: number }>`
+        select count(*)::int as n from matricula m join conclusao c on c.matricula_id = m.id and c.ano_letivo = m.ano_letivo
+        where m.situacao = 'concluida'`.execute(bd);
+      const { rows: ativas } = await sql<{ n: number }>`select count(*)::int as n from matricula where situacao = 'ativa'`.execute(bd);
+      const agora = new Date();
+      expect(qtd[0]!.n).toBeGreaterThan(0);
+      const certificado = await repo.matriculasElegiveis('certificado', agora);
+      expect(certificado).toHaveLength(qtd[0]!.n);
+      expect((await repo.matriculasElegiveis('escolar', agora)).length).toBe(ativas[0]!.n);
+
+      const m = await concluida();
+      const base = { matriculaId: m.id, ofertaUri: 'openid-credential-offer://?x', dados: {} };
+      // Uma Credencial Escolar não tira a matrícula da lista do certificado; um certificado vigente tira.
+      await repo.registrar({ ...base, id: randomUUID(), tipo: 'escolar', expiraEm: em(3_600_000) });
+      expect(await repo.matriculasElegiveis('certificado', agora)).toHaveLength(qtd[0]!.n);
+      expect(await repo.vigenteDaMatricula(m.id, 'certificado', agora)).toBe(false);
+      await repo.registrar({ ...base, id: randomUUID(), tipo: 'certificado', expiraEm: em(3_600_000) });
+      expect(await repo.vigenteDaMatricula(m.id, 'certificado', agora)).toBe(true);
+      const depois = await repo.matriculasElegiveis('certificado', agora);
+      expect(depois).toHaveLength(qtd[0]!.n - 1);
+      expect(depois.map((e) => e.numero)).not.toContain(m.numero);
+    });
+
+    it('grava a emissão do certificado e a lista traz o tipo; lote de certificado é aceito, chave de certificado não', async () => {
+      const m = await concluida();
+      const e = (await repo.listarPorCpf(m.cpf)).find((x) => x.tipo === 'certificado');
+      expect(e).toMatchObject({ tipo: 'certificado', matriculaId: m.id, situacao: 'ofertada' });
+      const id = randomUUID();
+      await sql`insert into lote_emissao (id, tipo, origem, situacao) values (${id}, 'certificado', 'manual', 'na_fila')`.execute(bd);
+      await sql`delete from lote_emissao where id = ${id}`.execute(bd);
+      await expect(sql`insert into chave_emissao (tipo, ligada) values ('certificado', true)`.execute(bd)).rejects.toThrow();
+      await expect(
+        sql`insert into lote_emissao (id, tipo, origem, situacao) values (${randomUUID()}, 'outro', 'manual', 'na_fila')`.execute(bd),
+      ).rejects.toThrow();
+    });
+  },
+);

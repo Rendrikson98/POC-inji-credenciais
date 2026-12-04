@@ -65,14 +65,22 @@ describe('ProcessadorLotes', () => {
     const { repo } = repoFalso();
     await repo.criar('escolar', 'reemissao', ids(2));
     const origens: string[] = [];
-    await new ProcessadorLotes(repo, async (_, o) => (origens.push(o), ok), () => AGORA).despertar();
+    await new ProcessadorLotes(repo, async (_t, _n, o) => (origens.push(o), ok), () => AGORA).despertar();
     expect(origens).toEqual(['reemissao', 'reemissao']);
+  });
+
+  it('emite pelo tipo do lote', async () => {
+    const { repo } = repoFalso();
+    await repo.criar('certificado', 'manual', ids(2));
+    const tipos: string[] = [];
+    await new ProcessadorLotes(repo, async (t) => (tipos.push(t), ok), () => AGORA).despertar();
+    expect(tipos).toEqual(['certificado', 'certificado']);
   });
 
   it('10 itens com 2 falhas: 8 emitidas, 2 falhas e o lote concluído', async () => {
     const { repo, lotes } = repoFalso();
     await repo.criar('escolar', 'manual', ids(10));
-    const emitir = async (n: string): Promise<ResultadoEmissao> =>
+    const emitir = async (_t: string, n: string): Promise<ResultadoEmissao> =>
       n === 'N-m3' || n === 'N-m7' ? { tipo: 'emissor-indisponivel' } : ok;
     await new ProcessadorLotes(repo, emitir, () => AGORA).despertar();
     expect(lotes[0]!.lote.situacao).toBe('concluido');
@@ -120,7 +128,7 @@ describe('ProcessadorLotes', () => {
     await repo.criar('escolar', 'manual', ['a1', 'a2']);
     await repo.criar('escolar', 'automatica', ['b1']);
     const ordem: string[] = [];
-    const emitir = async (n: string): Promise<ResultadoEmissao> => (ordem.push(n), await esperar(), ok);
+    const emitir = async (_t: string, n: string): Promise<ResultadoEmissao> => (ordem.push(n), await esperar(), ok);
     await new ProcessadorLotes(repo, emitir, () => AGORA).despertar();
     expect(ordem.at(-1)).toBe('N-b1');
     expect(ordem.slice(0, 2).sort()).toEqual(['N-a1', 'N-a2']);
@@ -130,7 +138,7 @@ describe('ProcessadorLotes', () => {
     const log = silenciar();
     const { repo, lotes } = repoFalso();
     await repo.criar('escolar', 'manual', ids(2));
-    const emitir = async (n: string): Promise<ResultadoEmissao> => {
+    const emitir = async (_t: string, n: string): Promise<ResultadoEmissao> => {
       if (n === 'N-m0') throw new Error('boom');
       return ok;
     };
@@ -183,6 +191,20 @@ describe('criarLote, reprocessar e recuperar', () => {
     const r = await criarLote(cheio.deps)('escolar', 'manual');
     expect(r).toMatchObject({ tipo: 'ok', lote: { total: 3, origem: 'manual' } });
     expect(cheio.despertar).toHaveBeenCalledOnce();
+  });
+
+  it('criarLote de certificado busca as elegíveis do tipo e grava o tipo no lote', async () => {
+    const { repo, lotes } = repoFalso();
+    const tipos: string[] = [];
+    const deps: DepsLotes = {
+      repo,
+      credenciais: { matriculasElegiveis: async (t: string) => (tipos.push(t), ids(2).map((id) => ({ id, numero: `N-${id}` }))) } as unknown as RepositorioCredenciais,
+      processador: { despertar: async () => {} },
+      agora: () => AGORA,
+    };
+    expect(await criarLote(deps)('certificado', 'manual')).toMatchObject({ tipo: 'ok', lote: { tipo: 'certificado', total: 2 } });
+    expect(tipos).toEqual(['certificado']);
+    expect(lotes[0]!.lote.tipo).toBe('certificado');
   });
 
   it('criarLote de reemissão usa as desatualizadas; sem nenhuma, nenhuma-desatualizada', async () => {
@@ -248,7 +270,7 @@ describe('varrerRecebimentos', () => {
       marcarExpirada: async (id: string) => void marcas.push(`expirada:${id}`),
     } as unknown as RepositorioCredenciais;
     const emissor = {
-      buscarRecebimento: async (id: string) => {
+      buscarRecebimento: async (_tipo: string, id: string) => {
         const r = ledger(id);
         if (r instanceof Error) throw r;
         return r;

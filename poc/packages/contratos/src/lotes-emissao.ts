@@ -1,7 +1,9 @@
 import { z } from 'zod';
-import { TipoCredencial } from './credenciais.js';
+import { TipoChave, TipoCredencial } from './credenciais.js';
 
-export const NovoLote = z.object({ tipo: TipoCredencial, reemissao: z.boolean().optional() });
+export const NovoLote = z
+  .object({ tipo: TipoCredencial, reemissao: z.boolean().optional() })
+  .refine((l) => !(l.tipo === 'certificado' && l.reemissao), { message: 'Só a Credencial Escolar tem reemissão.' });
 export type NovoLote = z.infer<typeof NovoLote>;
 
 export const LoteEmissao = z.object({
@@ -40,7 +42,7 @@ export type Elegiveis = z.infer<typeof Elegiveis>;
 export const Desatualizadas = z.object({ total: z.number() });
 export type Desatualizadas = z.infer<typeof Desatualizadas>;
 
-export const ChaveEmissao = z.object({ tipo: TipoCredencial, ligada: z.boolean() });
+export const ChaveEmissao = z.object({ tipo: TipoChave, ligada: z.boolean() });
 export type ChaveEmissao = z.infer<typeof ChaveEmissao>;
 
 export const ListaChaves = z.object({ itens: z.array(ChaveEmissao) });

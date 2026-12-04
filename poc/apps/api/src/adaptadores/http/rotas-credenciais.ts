@@ -1,9 +1,9 @@
-import { EmissaoCredencial, ErroResposta, ListaEmissoes, NovaEmissao, PedidoRevogacao } from '@poc/contratos';
+import { EmissaoCredencial, EmissaoCriada, ErroResposta, ListaEmissoes, NovaEmissao, PedidoRevogacao } from '@poc/contratos';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { listarEmissoesDoAluno, obterEmissao, type DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
-import { emitirCredencialEscolar } from '../../aplicacao/emitir-credencial.js';
+import { emitirCredencial } from '../../aplicacao/emitir-credencial.js';
 import { reemitirCredencial } from '../../aplicacao/reemitir-credencial.js';
 import { revogarCredencial } from '../../aplicacao/revogar-credencial.js';
 import type { Emissao } from '../../portas/repositorio-credenciais.js';
@@ -29,15 +29,15 @@ export async function rotasCredenciais(app: FastifyInstance, deps: DepsConsulta)
     {
       schema: {
         body: NovaEmissao,
-        response: { 201: EmissaoCredencial, 404: ErroResposta, 409: ErroResposta, 502: ErroResposta },
+        response: { 201: EmissaoCriada, 404: ErroResposta, 409: ErroResposta, 502: ErroResposta },
       },
     },
     async (req, reply) => {
-      const r = await emitirCredencialEscolar(deps)(req.body.matricula);
+      const r = await emitirCredencial(deps)(req.body.tipo, req.body.matricula);
       if (r.tipo === 'matricula-inexistente') return reply.code(404).send({ erro: 'Matrícula não encontrada.' });
       if (r.tipo === 'recusada') return reply.code(409).send({ erro: r.mensagem });
       if (r.tipo === 'emissor-indisponivel') return reply.code(502).send({ erro: 'Emissor indisponível.' });
-      return reply.code(201).send(paraContrato(r.emissao));
+      return reply.code(201).send({ ...paraContrato(r.emissao), revogacao: r.revogacao });
     },
   );
   a.get(

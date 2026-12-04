@@ -142,6 +142,14 @@ export function contextoDaTurma(escolaCod: string, turmaCod: string): ContextoTu
   };
 }
 
+/** EF 1→…→9, EF 9 → EM 1; EM 3 (ou série inexistente) → null. */
+export function serieSeguinte(etapa: EtapaCod, serie: number): { etapa: EtapaCod; serie: number } | null {
+  const series = ETAPAS[etapa].series;
+  if (!series.includes(serie)) return null;
+  if (serie < series[series.length - 1]!) return { etapa, serie: serie + 1 };
+  return etapa === 'EF' ? { etapa: 'EM', serie: 1 } : null;
+}
+
 export const disciplinasDa = (etapa: EtapaCod): string[] => DISCIPLINAS[etapa];
 
 export function catalogo(): Catalogo {

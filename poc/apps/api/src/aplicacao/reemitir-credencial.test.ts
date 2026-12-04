@@ -8,7 +8,7 @@ import { marcarDesatualizadas, reemitirCredencial, reemitirDaMatricula } from '.
 const AGORA = new Date('2026-12-02T12:00:00Z');
 const CPF = '52998224725';
 const MATRICULA: MatriculaParaEmissao = {
-  id: 'mat-1', numero: 'M-1', cpf: CPF, escola: 'AL-MCZ-01', turma: 'EF6A-M', anoLetivo: 2026, situacao: 'ativa',
+  id: 'mat-1', numero: 'M-1', cpf: CPF, escola: 'AL-MCZ-01', turma: 'EF6A-M', anoLetivo: 2026, situacao: 'ativa', dataConclusao: null,
 };
 const aluno = (nota: number): AlunoDetalhado => ({
   cpf: CPF, nome: 'Ana Souza', dataNascimento: '2014-03-12',

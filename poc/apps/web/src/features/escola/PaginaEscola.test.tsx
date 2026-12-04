@@ -14,6 +14,9 @@ const falso = vi.hoisted(() => ({
   modeloTransferencia: undefined as unknown as F,
   conferirTransferencia: undefined as unknown as F,
   confirmarTransferencia: undefined as unknown as F,
+  modeloCertificado: undefined as unknown as F,
+  conferirPorCertificado: undefined as unknown as F,
+  confirmarPorCertificado: undefined as unknown as F,
 }));
 vi.mock('../../api/cliente', async (original) => ({
   ...(await original<typeof import('../../api/cliente')>()),
@@ -23,6 +26,9 @@ vi.mock('../../api/cliente', async (original) => ({
   modeloTransferencia: (...a: never[]) => falso.modeloTransferencia(...a),
   conferirTransferencia: (...a: never[]) => falso.conferirTransferencia(...a),
   confirmarTransferencia: (...a: never[]) => falso.confirmarTransferencia(...a),
+  modeloCertificado: (...a: never[]) => falso.modeloCertificado(...a),
+  conferirPorCertificado: (...a: never[]) => falso.conferirPorCertificado(...a),
+  confirmarPorCertificado: (...a: never[]) => falso.confirmarPorCertificado(...a),
 }));
 vi.mock('@injistack/react-inji-verify-sdk', () => ({
   OpenID4VPVerification: (p: { onVPReceived: (t: string) => void }) => (
@@ -71,6 +77,11 @@ beforeEach(() => {
   falso.listarAlunos = async () => lista([ana]);
   falso.modeloTransferencia = async () => ({ id: 'transferencia', nome: 'T', descricao: '', tipoCredencial: 'C', campos: [], dcqlQuery: {} });
 });
+
+const modeloFalso = { id: 'certificado', nome: 'C', descricao: '', tipoCredencial: 'C', campos: [], dcqlQuery: {} };
+const aceitaCert = {
+  ...aceita, origem: { numero: 'M-9', escola: 'Escola Dois', turma: '9º ano A', anoLetivo: 2025, etapa: 'Ensino Fundamental', serie: '9º ano' }, anoLetivo: 2026,
+};
 
 describe('PaginaEscola', () => {
   it('lista as matrículas ativas da escola escolhida', async () => {
@@ -151,5 +162,46 @@ describe('PaginaEscola', () => {
     await usuario.click(screen.getByRole('button', { name: 'Confirmar matrícula' }));
     expect(await screen.findByText(/Matrícula M-80 criada/)).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('ainda precisa ser revogada no módulo de credenciais');
+  });
+
+  describe('matrícula com certificado', () => {
+    async function receberCert() {
+      falso.modeloCertificado = async () => modeloFalso;
+      const usuario = await abrir();
+      await usuario.click(await screen.findByRole('button', { name: 'Matrícula com certificado' }));
+      await usuario.click(await screen.findByRole('button', { name: 'sdk recebeu' }));
+      return usuario;
+    }
+
+    it('aceita: série concluída, ano letivo e turma sugerida marcada; confirma e mostra o número', async () => {
+      falso.conferirPorCertificado = async () => aceitaCert;
+      falso.confirmarPorCertificado = async (...a) => {
+        expect(a[0]).toEqual({ escola: 'E1', transactionId: 't-1', turma: 'T2' });
+        return { numero: 'M-90', escola: 'E1', turma: 'T2', anoLetivo: 2026, situacao: 'ativa' };
+      };
+      const usuario = await receberCert();
+      expect(await screen.findByLabelText('Turma')).toHaveValue('T2');
+      expect(screen.getByText(/9º ano do Ensino Fundamental/)).toBeInTheDocument();
+      expect(screen.getByText(/Ano letivo da nova matrícula: 2026/)).toBeInTheDocument();
+      await usuario.click(screen.getByRole('button', { name: 'Confirmar matrícula' }));
+      expect(await screen.findByText(/Matrícula M-90 criada/)).toBeInTheDocument();
+    });
+
+    it('recusada mostra os motivos e Novo pedido volta ao QR; recusa da api vira mensagem', async () => {
+      falso.conferirPorCertificado = async () => ({ ...aceitaCert, decisao: 'recusada', motivos: ['Credencial revogada pelo emissor.'], origem: null, anoLetivo: null, turmas: [], sugerida: null });
+      const usuario = await receberCert();
+      expect(await screen.findByRole('heading', { name: 'Matrícula recusada' })).toBeInTheDocument();
+      expect(screen.getByText('Credencial revogada pelo emissor.')).toBeInTheDocument();
+      await usuario.click(screen.getByRole('button', { name: 'Novo pedido' }));
+      expect(screen.getByRole('button', { name: 'sdk recebeu' })).toBeInTheDocument();
+    });
+
+    it('erro da api na confirmação aparece como mensagem', async () => {
+      falso.conferirPorCertificado = async () => aceitaCert;
+      falso.confirmarPorCertificado = async () => { throw new ErroDaApi('Aluno já matriculado.'); };
+      const usuario = await receberCert();
+      await usuario.click(await screen.findByRole('button', { name: 'Confirmar matrícula' }));
+      expect(await screen.findByText('Aluno já matriculado.')).toBeInTheDocument();
+    });
   });
 });

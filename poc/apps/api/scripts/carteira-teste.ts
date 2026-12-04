@@ -78,10 +78,13 @@ export async function resgatarOferta(
 const lerContexto = (caminho: string) => JSON.parse(readFileSync(join(AQUI, caminho), 'utf8'));
 // Contextos embutidos: o canonizador não pode depender de rede nem do domínio fictício do emissor.
 const CONTEXTOS: Record<string, Json> = {
-  'https://www.w3.org/ns/credentials/v2': lerContexto('contextos/credentials-v2.json'),
+  'https://www.w3.org/ns/credentials/v2': lerContexto('../../../infra/gateway/w3/credentials-v2.json'),
   'https://w3id.org/security/data-integrity/v2': lerContexto('contextos/data-integrity-v2.json'),
   'https://emissor.poc.test/contexts/credencial-escolar.json': lerContexto(
     '../../../infra/gateway/contexts/credencial-escolar.json',
+  ),
+  'https://emissor.poc.test/contexts/certificado-conclusao.json': lerContexto(
+    '../../../infra/gateway/contexts/certificado-conclusao.json',
   ),
 };
 const documentLoader = async (url: string) => {
@@ -169,7 +172,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const sujeito = c.credentialSubject as { nomeCompleto?: string } | undefined;
             console.log('Tipo:', (c.type as string[]).join(', '));
             console.log('Nome:', sujeito?.nomeCompleto);
-            console.log('Válida até:', c.validUntil);
+            console.log('Válida até:', c.validUntil ?? 'sem validade');
           })
         : null;
   if (!tarefa) {

@@ -50,20 +50,10 @@ export interface DadosCredencialEscolar {
 
 const iso = (d: Date): string => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
-export function montarCredencialEscolar(p: {
-  aluno: AlunoParaCredencial;
-  numeroMatricula: string;
-  agora: Date;
-  idEmissao: string;
-}): DadosCredencialEscolar {
-  const { aluno, numeroMatricula, agora, idEmissao } = p;
-  const atual = aluno.matriculas.find((m) => m.numero === numeroMatricula);
-  if (!atual) throw new Error(`Matrícula ${numeroMatricula} não pertence ao aluno.`);
-
-  const ctx = contextoDaTurma(atual.escola, atual.turma);
-
+/** Uma entrada por ano com nota: etapa, série, escola, frequência e disciplinas. */
+export function montarHistorico(aluno: AlunoParaCredencial): EntradaHistorico[] {
   const anos = [...new Set(aluno.matriculas.flatMap((m) => m.notas.map((n) => n.anoLetivo)))].sort((a, b) => a - b);
-  const historico = anos.map((ano): EntradaHistorico => {
+  return anos.map((ano): EntradaHistorico => {
     // Primeira do array no ano = a mais recente (ordem de `detalhar`).
     const mat = aluno.matriculas.find((m) => m.anoLetivo === ano);
     const c = mat ? contextoDaTurma(mat.escola, mat.turma) : null;
@@ -82,6 +72,21 @@ export function montarCredencialEscolar(p: {
       disciplinas,
     };
   });
+}
+
+export function montarCredencialEscolar(p: {
+  aluno: AlunoParaCredencial;
+  numeroMatricula: string;
+  agora: Date;
+  idEmissao: string;
+}): DadosCredencialEscolar {
+  const { aluno, numeroMatricula, agora, idEmissao } = p;
+  const atual = aluno.matriculas.find((m) => m.numero === numeroMatricula);
+  if (!atual) throw new Error(`Matrícula ${numeroMatricula} não pertence ao aluno.`);
+
+  const ctx = contextoDaTurma(atual.escola, atual.turma);
+
+  const historico = montarHistorico(aluno);
 
   return {
     idEmissao,

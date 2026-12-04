@@ -53,6 +53,14 @@ describe('obterEmissao / atualizarRecebimento', () => {
     expect(chamadas).toEqual(['ledger', 'recebida:e-1']);
   });
 
+  it('o ledger é consultado pelo tipo da emissão (certificado recebido e revogado como a escolar)', async () => {
+    const tipos: string[] = [];
+    const { deps } = montar(emissao({ tipo: 'certificado' }), RECEBIMENTO);
+    deps.emissor.buscarRecebimento = async (tipo) => (tipos.push(tipo), RECEBIMENTO);
+    expect((await obterEmissao(deps, 'e-1'))?.situacao).toBe('recebida');
+    expect(tipos).toEqual(['certificado']);
+  });
+
   it('ledger vazio com oferta expirada: marca expirada', async () => {
     const { deps, chamadas } = montar(emissao({ expiraEm: new Date('2026-12-02T11:59:59Z') }), null);
     expect((await obterEmissao(deps, 'e-1'))?.situacao).toBe('expirada');

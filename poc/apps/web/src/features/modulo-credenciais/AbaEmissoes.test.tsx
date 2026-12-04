@@ -26,11 +26,13 @@ const chamadas = (f: ReturnType<typeof simular>, chave: string) =>
   f.mock.calls.filter(([u, i]) => `${i?.method ?? 'GET'} ${u}` === chave).length;
 
 const ELEGIVEIS = 'GET /api/emissoes/elegiveis?tipo=escolar';
+const ELEGIVEIS_CERT = 'GET /api/emissoes/elegiveis?tipo=certificado';
 const DESAT = 'GET /api/emissoes/desatualizadas?tipo=escolar';
 const base = (total = 3): Record<string, Rota> => ({
   [ELEGIVEIS]: () => Response.json({ tipo: 'escolar', total }),
   'GET /api/chaves-emissao': () => Response.json({ itens: [{ tipo: 'escolar', ligada: false }] }),
   [DESAT]: () => Response.json({ total: 0 }),
+  [ELEGIVEIS_CERT]: () => Response.json({ tipo: 'certificado', total: 0 }),
 });
 
 async function abrir() {
@@ -188,5 +190,27 @@ describe('aba Emissões', () => {
     await abrir();
     await screen.findByRole('button', { name: 'Emitir em lote (3)' });
     expect(screen.queryByRole('button', { name: /Atualizar em lote/ })).not.toBeInTheDocument();
+  });
+
+  it('Emitir certificados em lote (N) cria o lote do tipo certificado e a lista mostra o tipo', async () => {
+    const f = simular({
+      ...base(),
+      [ELEGIVEIS_CERT]: () => Response.json({ tipo: 'certificado', total: 124 }),
+      'GET /api/lotes-emissao': () => Response.json({ itens: [lote({ tipo: 'certificado' }), lote({ id: '3f6c1c0e-6a0e-4c43-9a55-0d6a0a0f2a12' })] }),
+      'POST /api/lotes-emissao': () => Response.json(lote({ tipo: 'certificado' }), { status: 202 }),
+    });
+    const u = await abrir();
+    await u.click(await screen.findByRole('button', { name: 'Emitir certificados em lote (124)' }));
+    const post = f.mock.calls.find(([, i]) => i?.method === 'POST')!;
+    expect(JSON.parse(post[1]!.body as string)).toEqual({ tipo: 'certificado' });
+    await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
+    expect(within(screen.getAllByRole('row')[1]!).getByText('Certificado de Conclusão')).toBeInTheDocument();
+    expect(within(screen.getAllByRole('row')[2]!).getByText('Credencial Escolar')).toBeInTheDocument();
+  });
+
+  it('Emitir certificados em lote fica desabilitado com 0', async () => {
+    simular({ ...base(), 'GET /api/lotes-emissao': () => Response.json({ itens: [] }) });
+    await abrir();
+    expect(await screen.findByRole('button', { name: 'Emitir certificados em lote (0)' })).toBeDisabled();
   });
 });

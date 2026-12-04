@@ -1,4 +1,4 @@
-import { EmissaoCredencial, ErroResposta, ListaEmissoes } from '@poc/contratos';
+import { EmissaoCredencial, EmissaoCriada, ErroResposta, ListaEmissoes } from '@poc/contratos';
 import { describe, expect, it } from 'vitest';
 import type { AlunoDetalhado, ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import { EmissorIndisponivel, type EmissorCredenciais } from '../../portas/emissor-credenciais.js';
@@ -19,7 +19,7 @@ const ALUNO: AlunoDetalhado = {
   ],
 };
 const MATRICULA: MatriculaParaEmissao = {
-  id: 'mat-1', numero: 'M-1', cpf: CPF, escola: 'AL-MCZ-01', turma: 'EF6A-M', anoLetivo: 2026, situacao: 'ativa',
+  id: 'mat-1', numero: 'M-1', cpf: CPF, escola: 'AL-MCZ-01', turma: 'EF6A-M', anoLetivo: 2026, situacao: 'ativa', dataConclusao: null,
 };
 const ID = '11111111-1111-4111-8111-111111111111';
 const EMISSAO: Emissao = {
@@ -28,14 +28,14 @@ const EMISSAO: Emissao = {
   recebidaEm: null, revogadaEm: null, motivoRevogacao: null, credentialId: null, statusListUrl: null, statusListIndex: null, statusPurpose: null, dados: {}, desatualizada: false,
 };
 
-function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolean; marcar?: boolean; emissao?: Partial<Emissao>; emissor?: Partial<EmissorCredenciais> } = {}) {
+function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolean; marcar?: boolean; emissao?: Partial<Emissao>; lista?: Emissao[]; emissor?: Partial<EmissorCredenciais> } = {}) {
   const { matricula = MATRICULA, vigente = false } = o;
   const repo = {
     matriculaPorNumero: async () => matricula,
     vigenteDaMatricula: async () => vigente,
     registrar: async (n: { id: string }) => ({ ...EMISSAO, id: n.id }),
     obter: async (id: string) => (id === ID ? { ...EMISSAO, ...o.emissao } : null),
-    listarPorCpf: async () => [EMISSAO],
+    listarPorCpf: async () => o.lista ?? [EMISSAO],
     marcarRecebida: async () => {},
     marcarExpirada: async () => {},
     marcarRevogada: async () => o.marcar ?? true,
@@ -61,6 +61,49 @@ function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolea
 
 const emitir = (app: ReturnType<typeof servidor>, matricula = 'M-1') =>
   app.inject({ method: 'POST', url: '/credenciais', payload: { tipo: 'escolar', matricula } });
+
+const CONCLUIDA: MatriculaParaEmissao = { ...MATRICULA, situacao: 'concluida', dataConclusao: '2025-12-12' };
+const RECEBIDA: Partial<Emissao> = {
+  situacao: 'recebida', recebidaEm: AGORA, statusListUrl: 'https://s/l', statusListIndex: 1, statusPurpose: 'revocation',
+};
+const emitirCertificado = (app: ReturnType<typeof servidor>) =>
+  app.inject({ method: 'POST', url: '/credenciais', payload: { tipo: 'certificado', matricula: 'M-1' } });
+
+describe('rotas de credenciais: certificado', () => {
+  it('POST 201 com a oferta e revogacao nenhuma', async () => {
+    const res = await emitirCertificado(servidor({ matricula: CONCLUIDA }));
+    expect(res.statusCode).toBe(201);
+    expect(EmissaoCriada.parse(res.json())).toMatchObject({ situacao: 'ofertada', revogacao: 'nenhuma' });
+  });
+
+  it('POST 201 revogada e pendente, conforme o Certify na revogação', async () => {
+    const recebida = { ...EMISSAO, ...RECEBIDA };
+    const a = await emitirCertificado(servidor({ matricula: CONCLUIDA, emissao: RECEBIDA, lista: [recebida] }));
+    expect([a.statusCode, a.json().revogacao]).toEqual([201, 'revogada']);
+    const falha = async () => {
+      throw new EmissorIndisponivel('HTTP 500');
+    };
+    const b = await emitirCertificado(servidor({ matricula: CONCLUIDA, emissao: RECEBIDA, lista: [recebida], emissor: { revogar: falha } }));
+    expect([b.statusCode, b.json().revogacao]).toEqual([201, 'pendente']);
+  });
+
+  it('a Credencial Escolar não traz revogacao', async () => {
+    expect((await emitir(servidor())).json()).not.toHaveProperty('revogacao');
+  });
+
+  it('POST 404, 409 e 502', async () => {
+    expect((await emitirCertificado(servidor({ matricula: null }))).statusCode).toBe(404);
+    const a = await emitirCertificado(servidor());
+    expect([a.statusCode, a.json().erro]).toEqual([409, 'Só matrícula concluída recebe o Certificado de Conclusão.']);
+    const b = await emitirCertificado(servidor({ matricula: CONCLUIDA, vigente: true }));
+    expect([b.statusCode, b.json().erro]).toEqual([409, 'A matrícula já tem um Certificado de Conclusão vigente.']);
+    const fora = async () => {
+      throw new EmissorIndisponivel('x');
+    };
+    const c = await emitirCertificado(servidor({ matricula: CONCLUIDA, emissor: { criarOferta: fora } }));
+    expect([c.statusCode, c.json().erro]).toEqual([502, 'Emissor indisponível.']);
+  });
+});
 
 describe('rotas de credenciais', () => {
   it('POST /credenciais 201 com a oferta', async () => {
@@ -100,7 +143,7 @@ describe('rotas de credenciais', () => {
     const res = await servidor().inject({
       method: 'POST',
       url: '/credenciais',
-      payload: { tipo: 'certificado', matricula: 'M-1' },
+      payload: { tipo: 'outro', matricula: 'M-1' },
     });
     expect(res.statusCode).toBe(400);
   });

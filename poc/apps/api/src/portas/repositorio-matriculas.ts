@@ -74,6 +74,8 @@ export type ResultadoTransferir =
   | { tipo: 'repetida' };
 
 export interface RepositorioMatriculas {
+  /** O aluno (CPF) tem matrícula ativa no ano letivo. */
+  ativaNoAno(cpf: string, anoLetivo: number): Promise<boolean>;
   /** Uma transação. Cria o aluno se o CPF não existir (nome e nascimento já gravados são mantidos). */
   matricularManual(nova: NovaMatriculaManual): Promise<ResultadoMatricular>;
   /** Uma transação: origem ativa vira transferida, nasce a nova ativa (mesmo CPF) e as ofertas da origem no prazo viram substituida. */

@@ -1,4 +1,4 @@
-import { emitirCredencialEscolar } from './aplicacao/emitir-credencial.js';
+import { emitirCredencial } from './aplicacao/emitir-credencial.js';
 import { reemitirDaMatricula } from './aplicacao/reemitir-credencial.js';
 import { ProcessadorLotes, recuperarInterrompidos } from './aplicacao/lotes-emissao.js';
 import { varrerRecebimentos } from './aplicacao/varrer-recebimentos.js';
@@ -32,8 +32,8 @@ const agora = () => new Date();
 const depsEmissao = { repo: repoCredenciais, consulta: consultaAlunos, emissor, agora };
 const processador = new ProcessadorLotes(
   repoLotes,
-  (numero, origem) =>
-    origem === 'reemissao' ? reemitirDaMatricula(depsEmissao)(numero) : emitirCredencialEscolar(depsEmissao)(numero),
+  (tipo, numero, origem) =>
+    origem === 'reemissao' ? reemitirDaMatricula(depsEmissao)(numero) : emitirCredencial(depsEmissao)(tipo, numero),
   agora,
 );
 const app = criarServidor({

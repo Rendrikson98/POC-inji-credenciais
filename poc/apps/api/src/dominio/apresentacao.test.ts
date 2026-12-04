@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avaliarApresentacao, consultaDcql, MODELOS, type CredencialVerificada } from './apresentacao.js';
+import { avaliarApresentacao, consultaDcql, MODELO_CERTIFICADO, MODELOS, type CredencialVerificada } from './apresentacao.js';
 
 const EMISSOR = 'did:web:emissor.poc.test';
 const agora = new Date('2026-06-01T12:00:00Z');
@@ -142,5 +142,42 @@ describe('avaliarApresentacao', () => {
     const r = avaliar(verificada({}, { credentialSubject: undefined }));
     expect(r.decisao).toBe('recusada');
     expect(r.motivos).toContain('Matrícula não está ativa.');
+  });
+});
+
+describe('regra de matrícula ativa por tipo de credencial', () => {
+  const certificado = verificada(
+    {},
+    {
+      type: ['VerifiableCredential', 'CertificadoConclusao'],
+      validUntil: undefined,
+      credentialSubject: {
+        nomeCompleto: 'Ana', cpf: '52998224725', dataNascimento: '2010-03-12', numeroMatricula: '2025-000001', escola: 'Escola A',
+        etapa: 'Ensino Fundamental', serie: '9º ano', turno: 'Manhã', anoLetivo: 2025, dataConclusao: '2025-12-12',
+      },
+    },
+  );
+
+  it('certificado sem situacaoMatricula é aceito no modelo do certificado', () => {
+    expect(avaliar(certificado, MODELO_CERTIFICADO)).toMatchObject({ decisao: 'aceita', motivos: [] });
+  });
+
+  it('o modelo do certificado pede o tipo CertificadoConclusao e a data de conclusão', () => {
+    const q = consultaDcql(MODELO_CERTIFICADO).credentials[0]!;
+    expect(q.meta.type_values).toEqual([['CertificadoConclusao']]);
+    expect(q.claims).toContainEqual({ path: ['dataConclusao'] });
+    expect(MODELOS.map((m) => m.id)).not.toContain('certificado');
+  });
+
+  it('certificado apresentado ao modelo da Credencial Escolar é recusado pelo tipo, e a escolar sem ATIVA, pela situação', () => {
+    expect(avaliar(certificado, biblioteca).motivos).toContain('Tipo de credencial diferente do pedido.');
+    const inativa = verificada({}, { credentialSubject: { ...(verificada().credencial['credentialSubject'] as object), situacaoMatricula: 'CONCLUIDA' } });
+    expect(avaliar(inativa, biblioteca).motivos).toEqual(['Matrícula não está ativa.']);
+  });
+
+  it('certificado revogado é recusado', () => {
+    expect(avaliar({ ...certificado, revogacao: { valida: false, erro: false } }, MODELO_CERTIFICADO).motivos).toEqual([
+      'Credencial revogada pelo emissor.',
+    ]);
   });
 });

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import { resgatarOferta } from '../../../scripts/carteira-teste.js';
-import { emitirCredencialEscolar } from '../../aplicacao/emitir-credencial.js';
+import { emitirCredencial } from '../../aplicacao/emitir-credencial.js';
 import { ProcessadorLotes } from '../../aplicacao/lotes-emissao.js';
 import { reemitirDaMatricula } from '../../aplicacao/reemitir-credencial.js';
 import { varrerRecebimentos } from '../../aplicacao/varrer-recebimentos.js';
@@ -48,9 +48,9 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('lotes de emissão (po
   const montar = (emissor: EmissorCredenciais) => {
     const processador = new ProcessadorLotes(
       repoLotes,
-      (numero, origem) => {
+      (tipo, numero, origem) => {
         const deps = { repo: repoCredenciais, consulta: consultaAlunos, emissor, agora };
-        return origem === 'reemissao' ? reemitirDaMatricula(deps)(numero) : emitirCredencialEscolar(deps)(numero);
+        return origem === 'reemissao' ? reemitirDaMatricula(deps)(numero) : emitirCredencial(deps)(tipo, numero);
       },
       agora,
     );

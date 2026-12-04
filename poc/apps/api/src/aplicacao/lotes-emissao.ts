@@ -11,7 +11,7 @@ export class ProcessadorLotes {
 
   constructor(
     private readonly repo: RepositorioLotesEmissao,
-    private readonly emitir: (numeroMatricula: string, origem: OrigemLote) => Promise<ResultadoEmissao>,
+    private readonly emitir: (tipo: TipoCredencial, numeroMatricula: string, origem: OrigemLote) => Promise<ResultadoEmissao>,
     private readonly agora: () => Date,
   ) {}
 
@@ -47,7 +47,7 @@ export class ProcessadorLotes {
           const item = itens[indice++]!;
           let resultado: ResultadoItem;
           try {
-            resultado = resultadoDoItem(await this.emitir(item.numero, lote.origem));
+            resultado = resultadoDoItem(await this.emitir(lote.tipo, item.numero, lote.origem));
           } catch (erro) {
             console.error(`Erro inesperado ao emitir a matrícula ${item.numero}.`, erro);
             resultado = { situacao: 'falha', mensagem: 'Erro inesperado.', emissaoId: null };

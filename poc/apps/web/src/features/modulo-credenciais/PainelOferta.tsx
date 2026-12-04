@@ -47,7 +47,7 @@ export function PainelOferta({ id, cpf, aoFechar }: { id: string; cpf: string; a
 
   return (
     <section className={estilos.matricula} aria-label="Oferta da credencial">
-      <h3>Oferta da Credencial Escolar</h3>
+      <h3>Oferta {data?.tipo === 'certificado' ? 'do Certificado de Conclusão' : 'da Credencial Escolar'}</h3>
       {error && <Erro erro={error} />}
       {data?.situacao === 'ofertada' && data.ofertaUri && (
         <>
