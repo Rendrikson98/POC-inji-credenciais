@@ -44,6 +44,7 @@ function montar(opcoes: { matricula?: MatriculaParaEmissao | null; vigente?: boo
       return { ofertaUri: 'openid-credential-offer://?x=1' };
     },
     buscarRecebimento: async () => null,
+    estaRevogada: async () => false,
     revogar: async () => {},
   };
   const consulta: ConsultaAlunos = { listar: async () => ({ itens: [], total: 0 }), detalhar: async () => ALUNO };
@@ -132,6 +133,7 @@ describe('emitirCredencial (certificado)', () => {
         return (ofertas.push({ tipo, dados }), eventos.push('oferta'), { ofertaUri: 'openid-credential-offer://?x=1' });
       },
       buscarRecebimento: async () => null,
+      estaRevogada: async () => false,
       revogar: async () => {
         eventos.push('revogar');
         if (revogaFalha) throw new EmissorIndisponivel('HTTP 500');

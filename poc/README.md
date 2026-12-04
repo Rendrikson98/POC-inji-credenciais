@@ -196,6 +196,18 @@ Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entr
 - Se o Certify falhar nessa revogação, o certificado continua emitido e a tela avisa: revogue a Credencial Escolar pelo botão "Revogar".
 - O Certify só assina quando a carteira resgata. Até lá, o registro do certificado é a emissão gravada na api, com os dados certificados.
 
+### PDF e validação pública do certificado
+
+- **PDF:** na seção "Credenciais", certificado "Aguardando a carteira" ou "Recebida" mostra "Ver PDF" e "Baixar PDF" (`GET /api/credenciais/:id/pdf`, `?download=1` baixa como `certificado-<matrícula>.pdf`). É um A4 paisagem com os dados, o histórico e um QR para a página de validação. Certificado revogado ou substituído não tem PDF.
+- **Página de validação:** http://localhost:5173/validar, pública, sem login.
+  - **Pelo QR (`/validar/<id>`):** confere o registro da api e a lista de status do Certify. Não confere assinatura (a api não guarda a credencial assinada).
+  - **Pelo arquivo:** envie o JSON da credencial; a api manda ao Inji Verify, que confere assinatura, emissor e revogação.
+  - Resultados: "Certificado válido", "Certificado revogado", "Certificado não reconhecido" (não encontrado ou adulterado, sem dados) e "Não foi possível verificar agora" (Certify ou Verify fora do ar). Os dados mostrados são só os públicos, com o CPF mascarado (`***.001.553-**`).
+- **`URL_VALIDACAO`** (`.env`, padrão `http://localhost:5173/validar`) é o endereço impresso no QR.
+- **Exportar a credencial da carteira de teste:** `npm run exportar -w @poc/api [arquivo]` grava `<arquivo>.credencial.json` só com a credencial, sem a chave privada (sem argumento, usa o arquivo mais recente de `.carteira-teste/`). Esse é o arquivo a enviar na página.
+
+A decisão está no [ADR 0009](docs/adr/0009-pdf-e-validacao-publica.md).
+
 ### Revogar a Credencial Escolar
 
 - Na página do aluno, uma credencial com situação "Recebida" mostra o botão "Revogar".
@@ -352,3 +364,4 @@ Cada decisão está em um ADR, em `docs/adr/`:
 - [0004: Carteira Inji Mobile com credenciais ldp_vc VCDM 2.0](docs/adr/0004-carteira-inji-mobile-ldp-vc.md)
 - [0005: Ambiente Inji próprio da POC](docs/adr/0005-ambiente-inji-proprio.md)
 - [0008: Verificação de apresentações](docs/adr/0008-verificacao-de-apresentacoes.md)
+- [0009: PDF e validação pública do Certificado de Conclusão](docs/adr/0009-pdf-e-validacao-publica.md)

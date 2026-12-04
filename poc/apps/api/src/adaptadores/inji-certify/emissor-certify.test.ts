@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { DadosCredencialEscolar } from '../../dominio/credencial-escolar.js';
 import { EmissorIndisponivel } from '../../portas/emissor-credenciais.js';
@@ -247,5 +248,28 @@ describe('EmissorCertify.revogar', () => {
     }) as unknown as typeof fetch;
     const d = await detalhe(new EmissorCertify(base, buscar).revogar(ref));
     for (const s of ['host', 'senha', '8190']) expect(d).not.toContain(s);
+  });
+});
+
+describe('EmissorCertify.estaRevogada', () => {
+  const ref = { statusListUrl: 'https://emissor.poc.test/v1/certify/credentials/status-list/abc', statusListIndex: 10 };
+  // 16 bits, só o bit 10 ligado (byte 1, terceiro bit mais significativo)
+  const lista = (bytes: number[]) => 'u' + gzipSync(Buffer.from(bytes)).toString('base64url');
+  const comLista = (encodedList: unknown) => fake(() => json({ credentialSubject: { encodedList } }));
+
+  it('lê a lista pelo id e devolve o bit', async () => {
+    const f = comLista(lista([0, 0b00100000]));
+    expect(await new EmissorCertify(base, f.buscar).estaRevogada(ref)).toBe(true);
+    expect(`${f.chamadas[0]!.method} ${f.chamadas[0]!.caminho}`).toBe('GET /credentials/status-list/abc');
+    expect(await new EmissorCertify(base, comLista(lista([0xff, 0b11011111])).buscar).estaRevogada(ref)).toBe(false);
+  });
+
+  it('formato inesperado vira EmissorIndisponivel', async () => {
+    const e = (f: ReturnType<typeof fake>, r = ref) => new EmissorCertify(base, f.buscar).estaRevogada(r);
+    await expect(e(comLista('z' + lista([0, 0]).slice(1)))).rejects.toBeInstanceOf(EmissorIndisponivel);
+    await expect(e(comLista('u!!!nao-e-gzip'))).rejects.toBeInstanceOf(EmissorIndisponivel);
+    await expect(e(comLista(undefined))).rejects.toBeInstanceOf(EmissorIndisponivel);
+    await expect(e(comLista(lista([0, 0])), { ...ref, statusListIndex: 16 })).rejects.toBeInstanceOf(EmissorIndisponivel);
+    await expect(e(fake(() => json({}, 500)))).rejects.toBeInstanceOf(EmissorIndisponivel);
   });
 });

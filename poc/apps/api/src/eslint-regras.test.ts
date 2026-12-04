@@ -13,7 +13,8 @@ async function regras(codigo: string, arquivo: string): Promise<string[]> {
 
 const imp = 'no-restricted-imports';
 
-describe('regras de camada do ESLint', () => {
+// O primeiro lintText carrega a configuração e o parser TS: com a suíte em paralelo passa de 5 s.
+describe('regras de camada do ESLint', { timeout: 30_000 }, () => {
   it('dominio nao importa kysely', async () => {
     expect(
       await regras(

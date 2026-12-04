@@ -104,15 +104,18 @@ const sha256 = (t: string) => createHash('sha256').update(t).digest();
 const canonizar = (doc: object): Promise<string> =>
   jsonld.canonize(doc, { algorithm: 'URDNA2015', format: 'application/n-quads', documentLoader });
 
-function carteiraDe(arquivo?: string) {
-  // Sem arquivo, usa a credencial resgatada por último.
+function caminhoDaCarteira(arquivo?: string): string {
+  // Sem arquivo, usa a credencial resgatada por último (as exportadas não são carteiras).
   const recente = readdirSync(PASTA_CARTEIRA)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && !f.endsWith('.credencial.json'))
     .map((f) => join(PASTA_CARTEIRA, f))
     .sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs)
     .at(-1);
-  const nome = arquivo ?? recente ?? '';
-  return JSON.parse(readFileSync(nome, 'utf8')) as { chavePrivadaJwk: Json; didJwk: string; credencial: Json };
+  return arquivo ?? recente ?? '';
+}
+
+function carteiraDe(arquivo?: string) {
+  return JSON.parse(readFileSync(caminhoDaCarteira(arquivo), 'utf8')) as { chavePrivadaJwk: Json; didJwk: string; credencial: Json };
 }
 
 /** Responde a um pedido `openid4vp://` com a credencial guardada, assinando a VP com a chave do titular. */
@@ -160,10 +163,22 @@ export async function apresentar(pedidoUri: string, { verifyUrl, arquivo }: { ve
   return corpo;
 }
 
+/** Grava só a credencial assinada (sem a chave privada) em `<carteira>.credencial.json`, para enviar à página de validação. */
+export function exportarCredencial(arquivo?: string): string {
+  const origem = caminhoDaCarteira(arquivo);
+  const destino = origem.replace(/\.json$/, '') + '.credencial.json';
+  writeFileSync(destino, JSON.stringify(carteiraDe(origem).credencial, null, 2));
+  return destino;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [modo, arg, arquivo] = process.argv.slice(2);
   const certifyUrl = process.env.CERTIFY_URL ?? 'http://localhost:8190/v1/certify';
   const verifyUrl = process.env.VERIFY_URL ?? 'http://localhost:8192/v1/verify';
+  if (modo === 'exportar') {
+    console.log('Credencial gravada em', exportarCredencial(arg));
+    process.exit(0);
+  }
   const tarefa =
     modo === 'apresentar' && arg
       ? apresentar(arg, { verifyUrl, arquivo }).then((r) => console.log('Apresentação enviada.', r))
@@ -177,6 +192,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         : null;
   if (!tarefa) {
     console.error('Uso: npm run resgatar -w @poc/api -- "<link da oferta>"');
+    console.error('     npm run exportar -w @poc/api -- [arquivo da carteira]');
     console.error('     npm run apresentar -w @poc/api -- "<openid4vp://...>" [arquivo da carteira]');
     process.exit(2);
   }

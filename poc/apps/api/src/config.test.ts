@@ -11,9 +11,14 @@ describe('lerConfig', () => {
       DATABASE_URL: 'postgres://x',
       API_PORTA: 4000,
       CERTIFY_URL: 'http://localhost:8190/v1/certify',
+      URL_VALIDACAO: 'http://localhost:5173/validar',
       VERIFY_URL: 'http://localhost:8192/v1/verify',
       VARREDURA_RECEBIMENTO_MS: 30000,
     });
+  });
+
+  it('URL_VALIDACAO perde a barra no fim', () => {
+    expect(lerConfig({ DATABASE_URL: 'x', URL_VALIDACAO: 'https://t.exemplo/validar/' }).URL_VALIDACAO).toBe('https://t.exemplo/validar');
   });
 
   it('aceita 0 para desligar a varredura e recusa valor negativo', () => {

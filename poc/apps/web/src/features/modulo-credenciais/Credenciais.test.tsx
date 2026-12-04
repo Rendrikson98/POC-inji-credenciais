@@ -312,3 +312,19 @@ describe('credenciais do aluno', () => {
     });
   });
 });
+
+describe('PDF do certificado', () => {
+  it('só o certificado vigente tem Ver PDF e Baixar PDF', async () => {
+    simular(comDetalhe(lista(
+      emissao('recebida', { tipo: 'certificado' }),
+      emissao('revogada', { tipo: 'certificado', id: '4f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11' }),
+      emissao('ofertada', { id: '5f1c1b5e-6c1a-4a53-9a38-1d9f3c0a1b11' }),
+    )));
+    renderizar();
+    const ver = await screen.findAllByRole('link', { name: 'Ver PDF' });
+    expect(ver).toHaveLength(1);
+    expect(ver[0]).toHaveAttribute('href', `/api/credenciais/${ID}/pdf`);
+    expect(ver[0]).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'Baixar PDF' })).toHaveAttribute('href', `/api/credenciais/${ID}/pdf?download=1`);
+  });
+});

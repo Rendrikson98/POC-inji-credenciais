@@ -30,6 +30,7 @@ import {
   ResultadoApresentacao,
   ResumoLote,
   ResumoZerar,
+  ResultadoValidacao,
   SaudeResposta,
   type TipoPlanilha,
 } from '@poc/contratos';
@@ -146,3 +147,8 @@ export const conferirPorCertificado = (corpo: PedidoConferenciaCertificado) =>
   requisitar('/escola/certificados/conferencia', post(corpo), ConferenciaCertificado);
 export const confirmarPorCertificado = (corpo: ConfirmacaoCertificado) =>
   requisitar('/escola/certificados', post(corpo), MatriculaCriada);
+
+export const validarPorId = (id: string) => requisitar(`/validacao/${encodeURIComponent(id)}`, undefined, ResultadoValidacao);
+export const validarArquivo = (credencial: Record<string, unknown>) =>
+  requisitar('/validacao/arquivo', post({ credencial }), ResultadoValidacao);
+export const urlPdf = (id: string, baixar = false) => `/api/credenciais/${encodeURIComponent(id)}/pdf${baixar ? '?download=1' : ''}`;

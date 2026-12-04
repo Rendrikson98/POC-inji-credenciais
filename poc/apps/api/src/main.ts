@@ -7,6 +7,7 @@ import { criarBanco } from './adaptadores/postgres/conexao.js';
 import { EmissorCertify } from './adaptadores/inji-certify/emissor-certify.js';
 import { DID_EMISSOR, SondaCertify } from './adaptadores/inji-certify/sonda-certify.js';
 import { VerificadorVerify } from './adaptadores/inji-verify/verificador-verify.js';
+import { GeradorPdfCertificado } from './adaptadores/pdf/certificado-pdf.js';
 import { SondaVerify } from './adaptadores/inji-verify/sonda-verify.js';
 import { ConsultaAlunosPostgres } from './adaptadores/postgres/consulta-alunos.js';
 import { RepositorioCredenciaisPostgres } from './adaptadores/postgres/repositorio-credenciais.js';
@@ -23,6 +24,7 @@ try {
   process.exit(1);
 }
 
+const verificador = new VerificadorVerify(config.VERIFY_URL);
 const bd = criarBanco(config.DATABASE_URL);
 const repoCredenciais = new RepositorioCredenciaisPostgres(bd);
 const repoLotes = new RepositorioLotesEmissaoPostgres(bd);
@@ -42,7 +44,8 @@ const app = criarServidor({
   consultaAlunos,
   credenciais: { repo: repoCredenciais, emissor, agora },
   lotes: { repo: repoLotes, credenciais: repoCredenciais, processador, agora },
-  apresentacoes: { verificador: new VerificadorVerify(config.VERIFY_URL), emissorConfiavel: DID_EMISSOR, agora },
+  apresentacoes: { verificador, emissorConfiavel: DID_EMISSOR, agora },
+  certificados: { gerador: new GeradorPdfCertificado(), verificador, emissorConfiavel: DID_EMISSOR, urlValidacao: config.URL_VALIDACAO },
 });
 
 await recuperarInterrompidos({ repo: repoLotes });

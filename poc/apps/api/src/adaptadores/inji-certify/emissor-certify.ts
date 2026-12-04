@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { EmissorIndisponivel, type DadosEmissao, type EmissorCredenciais } from '../../portas/emissor-credenciais.js';
 import type { Recebimento, TipoCredencial } from '../../portas/repositorio-credenciais.js';
 import { descreverErroRede } from '../http-cliente/erro-rede.js';
@@ -79,6 +80,22 @@ export class EmissorCertify implements EmissorCredenciais {
       },
       status: true,
     });
+  }
+
+  async estaRevogada(ref: { statusListUrl: string; statusListIndex: number }): Promise<boolean> {
+    const { corpo } = await this.chamar('GET', `/credentials/status-list/${ref.statusListUrl.split('/').pop()}`);
+    const lista = (corpo as { credentialSubject?: { encodedList?: unknown } } | null)?.credentialSubject?.encodedList;
+    // multibase 'u' + base64url de um bitstring gzip, bit mais significativo primeiro
+    if (typeof lista !== 'string' || !lista.startsWith('u')) throw new EmissorIndisponivel('status list ilegível');
+    let bytes: Buffer;
+    try {
+      bytes = gunzipSync(Buffer.from(lista.slice(1), 'base64url'));
+    } catch {
+      throw new EmissorIndisponivel('status list ilegível');
+    }
+    const { statusListIndex: i } = ref;
+    if (!Number.isInteger(i) || i < 0 || i >= bytes.length * 8) throw new EmissorIndisponivel('posição fora da status list');
+    return ((bytes[i >> 3]! >> (7 - (i & 7))) & 1) === 1;
   }
 
   private garantirConfiguracao(tipo: TipoCredencial): Promise<void> {

@@ -18,4 +18,6 @@ export interface EmissorCredenciais {
   buscarRecebimento(tipo: TipoCredencial, idEmissao: string): Promise<Recebimento | null>;
   /** Pede ao emissor para marcar a posição na status list; repetir é seguro. */
   revogar(ref: { statusListUrl: string; statusListIndex: number; statusPurpose: string }): Promise<void>;
+  /** Lê o bit da posição na status list publicada pelo emissor; qualquer falha ou formato inesperado lança EmissorIndisponivel. */
+  estaRevogada(ref: { statusListUrl: string; statusListIndex: number }): Promise<boolean>;
 }

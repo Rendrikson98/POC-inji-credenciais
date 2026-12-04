@@ -1,4 +1,5 @@
 import type { EmissaoCredencial } from '@poc/contratos';
+import { urlPdf } from '../../api/cliente';
 import { dataHoraBr } from './formatar';
 import estilos from './ModuloCredenciais.module.css';
 
@@ -42,6 +43,12 @@ export function SecaoCredenciais({ itens, aoVerOferta, aoRevogar, aoReemitir }: 
                   <td>
                     {e.situacao === 'ofertada' && <button onClick={() => aoVerOferta(e.id)}>Ver oferta</button>}
                     {e.situacao === 'recebida' && <button onClick={() => aoRevogar(e.id)}>Revogar</button>}
+                    {e.tipo === 'certificado' && vigente(e) && (
+                      <>
+                        <a href={urlPdf(e.id)} target="_blank" rel="noreferrer">Ver PDF</a>{' '}
+                        <a href={urlPdf(e.id, true)}>Baixar PDF</a>{' '}
+                      </>
+                    )}
                     {e.desatualizada && vigente(e) && <button onClick={() => aoReemitir(e.id)}>Reemitir</button>}
                   </td>
                 </tr>

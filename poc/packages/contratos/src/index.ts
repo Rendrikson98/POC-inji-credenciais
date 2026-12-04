@@ -7,3 +7,4 @@ export * from './credenciais.js';
 export * from './lotes-emissao.js';
 export * from './servicos.js';
 export * from './escola.js';
+export * from './validacao.js';

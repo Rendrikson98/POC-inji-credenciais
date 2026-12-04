@@ -59,6 +59,7 @@ function montar(o: Opcoes = {}) {
       return { ofertaUri: 'u' };
     },
     buscarRecebimento: async () => null,
+    estaRevogada: async () => false,
     revogar: async () => {
       chamadas.push('revogar');
       if (o.revogarFalha) throw new EmissorIndisponivel('HTTP 500');

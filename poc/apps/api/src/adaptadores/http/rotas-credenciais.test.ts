@@ -44,6 +44,7 @@ function servidor(o: { matricula?: MatriculaParaEmissao | null; vigente?: boolea
   const emissor: EmissorCredenciais = {
     criarOferta: async () => ({ ofertaUri: EMISSAO.ofertaUri }),
     buscarRecebimento: async () => null,
+    estaRevogada: async () => false,
     revogar: async () => {},
     ...o.emissor,
   };

@@ -91,3 +91,46 @@ describe('VerificadorVerify', () => {
     await expect(new VerificadorVerify(base, buscar).resultado('t')).rejects.toThrow(VerificadorIndisponivel);
   });
 });
+
+describe('VerificadorVerify.verificar', () => {
+  const credencial = { issuer: 'did:web:emissor.poc.test', credentialSubject: { nomeCompleto: 'Ana' } };
+  // Formato de teste-verificacao/resultado.json.
+  const resposta = (o: object = {}) => ({
+    allChecksSuccessful: true,
+    schemaAndSignatureCheck: { valid: true, error: null },
+    expiryCheck: { valid: true },
+    statusCheck: [{ purpose: 'revocation', valid: true, error: null }],
+    claims: {},
+    ...o,
+  });
+
+  it('envia a credencial em texto para v2/vc-verification e normaliza o resultado', async () => {
+    const { chamadas, buscar } = fake(() => json(resposta()));
+    const r = await new VerificadorVerify(base, buscar).verificar(credencial);
+    expect(chamadas[0]!.url).toBe(`${base}/v2/vc-verification`);
+    expect(JSON.parse(chamadas[0]!.init.body as string)).toEqual({
+      verifiableCredential: JSON.stringify(credencial),
+      includeClaims: false,
+    });
+    expect(r).toEqual({ assinaturaValida: true, validadeOk: true, revogacao: { valida: true, erro: false } });
+  });
+
+  it('revogada, assinatura inválida, erro na revogação e sem validade', async () => {
+    const v = async (o: object) => new VerificadorVerify(base, fake(() => json(resposta(o))).buscar).verificar(credencial);
+    expect((await v({ statusCheck: [{ purpose: 'revocation', valid: false, error: null }] })).revogacao).toEqual({ valida: false, erro: false });
+    expect((await v({ schemaAndSignatureCheck: { valid: false, error: { errorCode: 'x' } }, expiryCheck: null })).assinaturaValida).toBe(false);
+    expect((await v({ statusCheck: [{ purpose: 'revocation', valid: false, error: { errorCode: 'x' } }] })).revogacao).toEqual({ valida: false, erro: true });
+    expect(await v({ expiryCheck: null, statusCheck: [] })).toMatchObject({ validadeOk: true, revogacao: null });
+  });
+
+  it('HTTP de falha, rede e corpo fora do formato viram VerificadorIndisponivel', async () => {
+    await expect(new VerificadorVerify(base, fake(() => json({}, 500)).buscar).verificar(credencial)).rejects.toThrow(VerificadorIndisponivel);
+    await expect(new VerificadorVerify(base, fake(() => json({ x: 1 })).buscar).verificar(credencial)).rejects.toThrow(VerificadorIndisponivel);
+    const rede = fake(() => {
+      throw Object.assign(new Error(`falha em ${base}`), { cause: { code: 'ECONNREFUSED' } });
+    });
+    const erro = await new VerificadorVerify(base, rede.buscar).verificar(credencial).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(VerificadorIndisponivel);
+    expect((erro as Error).message).not.toContain('senha');
+  });
+});

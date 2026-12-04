@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { listarEmissoesDoAluno, obterEmissao, type DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
+import { gerarPdfCertificado, type DepsPdf } from '../../aplicacao/gerar-pdf-certificado.js';
 import { emitirCredencial } from '../../aplicacao/emitir-credencial.js';
 import { reemitirCredencial } from '../../aplicacao/reemitir-credencial.js';
 import { revogarCredencial } from '../../aplicacao/revogar-credencial.js';
@@ -22,8 +23,29 @@ const paraContrato = (e: Emissao): EmissaoCredencial => ({
   desatualizada: e.desatualizada,
 });
 
-export async function rotasCredenciais(app: FastifyInstance, deps: DepsConsulta): Promise<void> {
+export async function rotasCredenciais(app: FastifyInstance, deps: DepsConsulta, pdf?: DepsPdf): Promise<void> {
   const a = app.withTypeProvider<ZodTypeProvider>();
+  if (pdf) {
+    a.get(
+      '/credenciais/:id/pdf',
+      {
+        schema: {
+          params: z.object({ id: z.string().uuid() }),
+          querystring: z.object({ download: z.string().optional() }),
+        },
+      },
+      async (req, reply) => {
+        const r = await gerarPdfCertificado(pdf)(req.params.id);
+        if (r.tipo === 'inexistente') return reply.code(404).send({ erro: 'Certificado não encontrado.' });
+        if (r.tipo === 'recusada') return reply.code(409).send({ erro: r.mensagem });
+        const disposicao = req.query.download === '1' ? 'attachment' : 'inline';
+        return reply
+          .header('content-type', 'application/pdf')
+          .header('content-disposition', `${disposicao}; filename="certificado-${r.numeroMatricula}.pdf"`)
+          .send(Buffer.from(r.pdf));
+      },
+    );
+  }
   a.post(
     '/credenciais',
     {

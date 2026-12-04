@@ -9,6 +9,7 @@
     "test": "vitest run",
     "migrar": "tsx --env-file-if-exists=../../.env src/adaptadores/postgres/migrar.ts",
     "resgatar": "tsx --env-file-if-exists=../../.env scripts/carteira-teste.ts resgatar",
+    "exportar": "tsx --env-file-if-exists=../../.env scripts/carteira-teste.ts exportar",
     "apresentar": "tsx --env-file-if-exists=../../.env scripts/carteira-teste.ts apresentar"
   },
   "dependencies": {
@@ -16,7 +17,9 @@
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
     "kysely": "^0.29.9",
+    "pdf-lib": "^1.17.1",
     "pg": "^8.13.0",
+    "qrcode-generator": "^2.0.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -24,6 +27,7 @@
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
     "jsonld": "^9.0.0",
+    "pdfjs-dist": "^5.2.133",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^5.1.2"

@@ -4,8 +4,10 @@ import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod
 import type { DepsApresentacao } from '../../aplicacao/concluir-apresentacao.js';
 import type { DepsConsulta } from '../../aplicacao/consultar-credenciais.js';
 import { aoImportarMatriculas } from '../../aplicacao/emissao-automatica.js';
+import type { DepsValidacao } from '../../aplicacao/validar-certificado.js';
 import type { DepsLotes } from '../../aplicacao/lotes-emissao.js';
 import { marcarDesatualizadas } from '../../aplicacao/reemitir-credencial.js';
+import type { GeradorPdf } from '../../portas/gerador-pdf.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import type { SondaSaude } from '../../portas/sonda-saude.js';
@@ -16,6 +18,7 @@ import { rotasDados } from './rotas-dados.js';
 import { rotasEscola } from './rotas-escola.js';
 import { rotasLotesEmissao } from './rotas-lotes-emissao.js';
 import { rotasPlanilhas } from './rotas-planilhas.js';
+import { rotasValidacao } from './rotas-validacao.js';
 import { rotasSaude } from './rotas-saude.js';
 import { rotasServicos } from './rotas-servicos.js';
 
@@ -28,6 +31,7 @@ export function criarServidor({
   credenciais,
   lotes,
   apresentacoes,
+  certificados,
 }: {
   sondas: SondaSaude[];
   repositorioMatriculas: RepositorioMatriculas;
@@ -35,6 +39,8 @@ export function criarServidor({
   credenciais?: Omit<DepsConsulta, 'consulta'>; // ausente nos testes de rotas que não a usam
   lotes?: DepsLotes; // idem
   apresentacoes?: DepsApresentacao; // idem
+  /** PDF e validação pública do certificado; exige `credenciais`. */
+  certificados?: Pick<DepsValidacao, 'verificador' | 'emissorConfiavel'> & { gerador: GeradorPdf; urlValidacao: string };
 }) {
   // logger só em erro: o 500 esconde o detalhe do cliente, então ele precisa ir para o console
   const app = Fastify({ bodyLimit: LIMITE_CORPO_BYTES, logger: { level: 'error' } });
@@ -69,7 +75,17 @@ export function criarServidor({
   app.register(async (a) => rotasPlanilhas(a, repositorioMatriculas, aoImportar));
   app.register(async (a) => rotasDados(a, repositorioMatriculas));
   app.register(async (a) => rotasAlunos(a, consultaAlunos));
-  if (credenciais) app.register(async (a) => rotasCredenciais(a, { ...credenciais, consulta: consultaAlunos }));
+  if (credenciais) {
+    const pdf = certificados && {
+      repo: credenciais.repo,
+      agora: credenciais.agora,
+      gerador: certificados.gerador,
+      urlValidacao: certificados.urlValidacao,
+      emissor: certificados.emissorConfiavel,
+    };
+    app.register(async (a) => rotasCredenciais(a, { ...credenciais, consulta: consultaAlunos }, pdf));
+    if (certificados) app.register(async (a) => rotasValidacao(a, { ...credenciais, ...certificados }));
+  }
   if (lotes) app.register(async (a) => rotasLotesEmissao(a, lotes));
   if (apresentacoes) app.register(async (a) => rotasServicos(a, apresentacoes));
   if (apresentacoes && credenciais && lotes) {

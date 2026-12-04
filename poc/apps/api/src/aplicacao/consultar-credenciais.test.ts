@@ -28,6 +28,7 @@ function montar(e: Emissao | null, ledger: Recebimento | null | Error, revogarFa
   } as unknown as RepositorioCredenciais;
   const emissor: EmissorCredenciais = {
     criarOferta: async () => ({ ofertaUri: '' }),
+    estaRevogada: async () => false,
     revogar: async () => {
       chamadas.push('revogar');
       if (revogarFalha) throw new EmissorIndisponivel('HTTP 500');

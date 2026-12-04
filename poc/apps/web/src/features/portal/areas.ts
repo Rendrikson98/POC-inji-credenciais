@@ -11,5 +11,5 @@ export const areas: Area[] = [
   { id: 'modulo-credenciais', nome: 'Módulo de credenciais', descricao: 'Alunos, emissão em lote e revogação de credenciais.', rota: '/modulo-credenciais', disponivel: true },
   { id: 'escola', nome: 'Escola', descricao: 'Matrícula manual ou por transferência, conferindo a credencial.', rota: '/escola', disponivel: true },
   { id: 'portal-servicos', nome: 'Portal de serviços', descricao: 'Serviço que pede e confere a apresentação da credencial.', rota: '/servicos', disponivel: true },
-  { id: 'validacao', nome: 'Validação pública', descricao: 'Qualquer pessoa confere uma credencial.', rota: '/validacao', disponivel: false },
+  { id: 'validacao', nome: 'Validação pública', descricao: 'Qualquer pessoa confere uma credencial.', rota: '/validar', disponivel: true },
 ];
