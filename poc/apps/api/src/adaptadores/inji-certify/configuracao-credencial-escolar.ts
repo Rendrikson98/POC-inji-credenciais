@@ -5,7 +5,7 @@ export const TIPO_CREDENCIAL = 'CredencialEscolar';
 
 const CONTEXTOS = [
   'https://www.w3.org/ns/credentials/v2',
-  'https://emissor.poc.test/contexts/credencial-escolar.json',
+  'https://emissor.poc.test/contexts/credencial-escolar-v2.json',
 ];
 
 // Velocity: os claims chegam crus; todo texto passa por $_esc.java (velocity-tools 3.1 não tem json): escapa " \ e controle, e não-ASCII vira \uXXXX, tudo JSON válido.

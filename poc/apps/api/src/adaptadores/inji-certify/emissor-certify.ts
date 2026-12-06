@@ -19,6 +19,18 @@ const POR_TIPO: Record<TipoCredencial, { id: string; tiposNoLedger: string; conf
 // O ledger devolve só o id da status list; a URL pública é a mesma que vai no credentialStatus.
 const STATUS_LIST = 'https://emissor.poc.test/v1/certify/credentials/status-list/';
 
+// Número decimal vira xsd:double no RDF, e JS e Java escrevem formas canônicas diferentes (8.300000000000001E0 vs 8.3E0):
+// a prova do titular deixa de conferir no Verify. Em texto tipado xsd:decimal (contexto v2), a forma é uma só.
+type Historico = { frequencia?: number; disciplinas: { nota: number }[] }[];
+export function claimsParaCertify(dados: DadosEmissao): object {
+  const historico = (dados.historico as Historico).map(({ frequencia, disciplinas, ...ano }) => ({
+    ...ano,
+    ...(frequencia === undefined ? {} : { frequencia: frequencia.toFixed(1) }),
+    disciplinas: disciplinas.map((d) => ({ ...d, nota: d.nota.toFixed(1) })),
+  }));
+  return { ...dados, historico };
+}
+
 interface Resposta {
   status: number;
   corpo: unknown;
@@ -36,7 +48,7 @@ export class EmissorCertify implements EmissorCredenciais {
     await this.garantirConfiguracao(tipo);
     const { corpo } = await this.chamar('POST', '/pre-authorized-data', {
       credential_configuration_id: POR_TIPO[tipo].id,
-      claims: dados,
+      claims: claimsParaCertify(dados),
       expires_in: validadeSegundos,
     });
     const c = corpo as { credential_offer_uri?: unknown; response?: { credential_offer_uri?: unknown } } | null;

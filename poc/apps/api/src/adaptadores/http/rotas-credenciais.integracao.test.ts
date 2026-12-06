@@ -3,7 +3,7 @@ import { gunzipSync } from 'node:zlib';
 import { request } from 'node:https';
 import { sql } from 'kysely';
 import { afterAll, describe, expect, it } from 'vitest';
-import { resgatarOferta } from '../../../scripts/carteira-teste.js';
+import { resgatarOferta } from '../carteira-teste/carteira-teste.js';
 import { importarPlanilha } from '../../aplicacao/importar-planilha.js';
 import { EmissorCertify } from '../inji-certify/emissor-certify.js';
 import { criarBanco } from '../postgres/conexao.js';

@@ -14,7 +14,13 @@ describe('lerConfig', () => {
       URL_VALIDACAO: 'http://localhost:5173/validar',
       VERIFY_URL: 'http://localhost:8192/v1/verify',
       VARREDURA_RECEBIMENTO_MS: 30000,
+      CARTEIRA_TESTE: false,
     });
+  });
+
+  it('CARTEIRA_TESTE só liga com 1', () => {
+    expect(lerConfig({ DATABASE_URL: 'x', CARTEIRA_TESTE: '1' }).CARTEIRA_TESTE).toBe(true);
+    expect(lerConfig({ DATABASE_URL: 'x', CARTEIRA_TESTE: '0' }).CARTEIRA_TESTE).toBe(false);
   });
 
   it('URL_VALIDACAO perde a barra no fim', () => {

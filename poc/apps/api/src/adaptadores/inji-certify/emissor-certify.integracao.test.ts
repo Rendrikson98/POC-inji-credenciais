@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { resgatarOferta } from '../../../scripts/carteira-teste.js';
+import { resgatarOferta } from '../carteira-teste/carteira-teste.js';
 import type { DadosCertificadoConclusao } from '../../dominio/certificado-conclusao.js';
 import type { DadosCredencialEscolar } from '../../dominio/credencial-escolar.js';
 import { EmissorCertify } from './emissor-certify.js';

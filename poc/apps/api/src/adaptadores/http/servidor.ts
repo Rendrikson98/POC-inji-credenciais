@@ -7,11 +7,13 @@ import { aoImportarMatriculas } from '../../aplicacao/emissao-automatica.js';
 import type { DepsValidacao } from '../../aplicacao/validar-certificado.js';
 import type { DepsLotes } from '../../aplicacao/lotes-emissao.js';
 import { marcarDesatualizadas } from '../../aplicacao/reemitir-credencial.js';
+import type { CarteiraTeste } from '../../portas/carteira-teste.js';
 import type { GeradorPdf } from '../../portas/gerador-pdf.js';
 import type { ConsultaAlunos } from '../../portas/consulta-alunos.js';
 import type { RepositorioMatriculas } from '../../portas/repositorio-matriculas.js';
 import type { SondaSaude } from '../../portas/sonda-saude.js';
 import { rotasAlunos } from './rotas-alunos.js';
+import { rotasCarteiraTeste } from './rotas-carteira-teste.js';
 import { rotasCredenciais } from './rotas-credenciais.js';
 import { rotasCatalogo } from './rotas-catalogo.js';
 import { rotasDados } from './rotas-dados.js';
@@ -32,6 +34,7 @@ export function criarServidor({
   lotes,
   apresentacoes,
   certificados,
+  carteiraTeste,
 }: {
   sondas: SondaSaude[];
   repositorioMatriculas: RepositorioMatriculas;
@@ -41,6 +44,8 @@ export function criarServidor({
   apresentacoes?: DepsApresentacao; // idem
   /** PDF e validação pública do certificado; exige `credenciais`. */
   certificados?: Pick<DepsValidacao, 'verificador' | 'emissorConfiavel'> & { gerador: GeradorPdf; urlValidacao: string };
+  /** Só com CARTEIRA_TESTE=1. */
+  carteiraTeste?: CarteiraTeste;
 }) {
   // logger só em erro: o 500 esconde o detalhe do cliente, então ele precisa ir para o console
   const app = Fastify({ bodyLimit: LIMITE_CORPO_BYTES, logger: { level: 'error' } });
@@ -87,6 +92,7 @@ export function criarServidor({
     if (certificados) app.register(async (a) => rotasValidacao(a, { ...credenciais, ...certificados }));
   }
   if (lotes) app.register(async (a) => rotasLotesEmissao(a, lotes));
+  if (carteiraTeste) app.register(async (a) => rotasCarteiraTeste(a, carteiraTeste));
   if (apresentacoes) app.register(async (a) => rotasServicos(a, apresentacoes));
   if (apresentacoes && credenciais && lotes) {
     app.register(async (a) =>

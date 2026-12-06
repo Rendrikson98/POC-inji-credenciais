@@ -1,5 +1,9 @@
 import {
+  ApresentacaoEnviada,
   Catalogo,
+  CredencialCarteira,
+  ListaCarteira,
+  ResgateCarteira,
   ConferenciaCertificado,
   ConferenciaTransferencia,
   type ConfirmacaoCertificado,
@@ -50,6 +54,9 @@ export class RespostaInvalida extends Error {
   }
 }
 
+/** 404 sem corpo de erro da api: a rota não existe (por exemplo, carteira de teste desligada). */
+export class RotaInexistente extends RespostaInvalida {}
+
 export class ErroDaApi extends Error {
   constructor(
     mensagem: string,
@@ -74,11 +81,12 @@ async function requisitar<T>(caminho: string, init: RequestInit | undefined, esq
       throw e;
     });
     if (resposta.status >= 500 && !ErroResposta.safeParse(corpo).success) throw new ApiForaDoAr(resposta.status);
+    if (resposta.status === 404 && !ErroResposta.safeParse(corpo).success) throw new RotaInexistente(404);
     if (resposta.ok) return esquema.parse(corpo);
     const { erro, colunasFaltando } = ErroResposta.parse(corpo);
     throw new ErroDaApi(erro, colunasFaltando);
   } catch (erro) {
-    if (erro instanceof ErroDaApi || erro instanceof ApiForaDoAr) throw erro;
+    if (erro instanceof ErroDaApi || erro instanceof ApiForaDoAr || erro instanceof RespostaInvalida) throw erro;
     throw new RespostaInvalida(erro);
   }
 }
@@ -147,6 +155,13 @@ export const conferirPorCertificado = (corpo: PedidoConferenciaCertificado) =>
   requisitar('/escola/certificados/conferencia', post(corpo), ConferenciaCertificado);
 export const confirmarPorCertificado = (corpo: ConfirmacaoCertificado) =>
   requisitar('/escola/certificados', post(corpo), MatriculaCriada);
+
+export const listarCarteira = () => requisitar('/carteira-teste/credenciais', undefined, ListaCarteira);
+export const obterCredencialCarteira = (id: string) =>
+  requisitar(`/carteira-teste/credenciais/${encodeURIComponent(id)}`, undefined, CredencialCarteira);
+export const resgatarNaCarteira = (oferta: string) => requisitar('/carteira-teste/resgates', post({ oferta }), ResgateCarteira);
+export const apresentarDaCarteira = (pedido: string, credencial?: string) =>
+  requisitar('/carteira-teste/apresentacoes', post({ pedido, ...(credencial && { credencial }) }), ApresentacaoEnviada);
 
 export const validarPorId = (id: string) => requisitar(`/validacao/${encodeURIComponent(id)}`, undefined, ResultadoValidacao);
 export const validarArquivo = (credencial: Record<string, unknown>) =>

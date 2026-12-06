@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { resgatarOferta } from '../../../scripts/carteira-teste.js';
+import { resgatarOferta } from '../carteira-teste/carteira-teste.js';
 import { importarPlanilha } from '../../aplicacao/importar-planilha.js';
 import { EmissorCertify } from '../inji-certify/emissor-certify.js';
 import { DID_EMISSOR } from '../inji-certify/sonda-certify.js';

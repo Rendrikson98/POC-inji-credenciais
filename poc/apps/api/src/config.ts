@@ -12,6 +12,8 @@ const Esquema = z.object({
     .transform((u) => u.replace(/\/+$/, ''))
     .default('http://localhost:5173/validar'),
   VERIFY_URL: z.string().url().default('http://localhost:8192/v1/verify'),
+  // '1' liga as rotas da carteira de teste (guardam chaves privadas: só no ambiente local)
+  CARTEIRA_TESTE: z.string().optional().transform((v) => v === '1'),
 });
 
 export type Config = z.infer<typeof Esquema>;

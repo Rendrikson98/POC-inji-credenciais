@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
-import { apresentar, resgatarOferta } from '../../../scripts/carteira-teste.js';
+import { apresentar, CarteiraTesteArquivos, resgatarOferta } from '../carteira-teste/carteira-teste.js';
 import { importarPlanilha } from '../../aplicacao/importar-planilha.js';
 import { consultaDcql, MODELOS } from '../../dominio/apresentacao.js';
 import { EmissorCertify } from '../inji-certify/emissor-certify.js';
@@ -48,6 +48,7 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('apresentação a um s
       agora: () => new Date(),
     },
     apresentacoes: { verificador: new VerificadorVerify(verify), emissorConfiavel: DID_EMISSOR, agora: () => new Date() },
+    carteiraTeste: new CarteiraTesteArquivos({ certifyUrl: certify, verifyUrl: verify }),
   });
   const carteiras: string[] = [];
   afterAll(async () => {
@@ -127,4 +128,61 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('apresentação a um s
 
     await repoMatriculas.zerar();
   }, 180_000);
+
+  // Listas JSON-LD (@list) no histórico faziam o Verify recusar a prova do titular a partir de 3 disciplinas.
+  it('aceita a credencial com histórico longo', async () => {
+    const cpf = '11122230109'; // Ana Clara Ribeiro: 8 disciplinas em 2026 depois da planilha 05
+    const soDoAluno = (arquivo: string) => {
+      const [cab, ...resto] = readFileSync(new URL(`../../../../../exemplos/${arquivo}`, import.meta.url), 'utf8').trim().split(/\r?\n/);
+      return [cab, ...resto.filter((l) => l.startsWith(cpf + ','))].join('\n');
+    };
+    await repoMatriculas.zerar();
+    for (const [tipo, arquivo] of [
+      ['matricula', '01-matriculas.csv'],
+      ['frequencia', '02-frequencia.csv'],
+      ['notas', '03-notas-parcial.csv'],
+      ['notas', '05-notas-atualizacao.csv'],
+    ] as const)
+      await importarPlanilha(repoMatriculas, { tipo, arquivo, conteudo: soDoAluno(arquivo) });
+
+    const ana = await emitirEResgatar(cpf);
+    const historico = (ana.credencial.credentialSubject as { historico: { disciplinas: unknown[] }[] }).historico;
+    expect(historico.at(-1)!.disciplinas.length).toBeGreaterThanOrEqual(8);
+
+    const r = await apresentarAoModelo('biblioteca', ana.arquivo);
+    expect(r).toMatchObject({ decisao: 'aceita', motivos: [] });
+    await repoMatriculas.zerar();
+  }, 120_000);
+
+  it('resgata e apresenta pelas rotas da carteira de teste', async () => {
+    await repoMatriculas.zerar();
+    await importarPlanilha(repoMatriculas, { tipo: 'matricula', arquivo: 'tres.csv', conteudo: CSV });
+    const aluno = await app.inject({ method: 'GET', url: `/alunos/${CPFS[0]}` });
+    const emitida = await app.inject({
+      method: 'POST',
+      url: '/credenciais',
+      payload: { tipo: 'escolar', matricula: aluno.json().matriculas[0].numero },
+    });
+    const resgate = await app.inject({ method: 'POST', url: '/carteira-teste/resgates', payload: { oferta: emitida.json().ofertaUri } });
+    expect(resgate.statusCode).toBe(201);
+    const id = resgate.json().id as string;
+    carteiras.push(join(PASTA_CARTEIRA, id + '.json'));
+    const lista = await app.inject({ method: 'GET', url: '/carteira-teste/credenciais' });
+    expect(lista.json().itens[0]).toMatchObject({ id, cpf: CPFS[0] });
+
+    const sessao = await fetch(`${verify}/v2/vp-session-request`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ clientId: CLIENT_ID, dcqlQuery: consultaDcql(MODELOS.find((m) => m.id === 'biblioteca')!) }),
+    });
+    const { requestId, transactionId } = (await sessao.json()) as { requestId: string; transactionId: string };
+    const pedido =
+      `openid4vp://authorize?client_id=${encodeURIComponent(CLIENT_ID)}` +
+      `&request_uri=${encodeURIComponent(`https://emissor.poc.test/v1/verify/v2/vp-request/${requestId}`)}`;
+    const ap = await app.inject({ method: 'POST', url: '/carteira-teste/apresentacoes', payload: { pedido } });
+    expect(ap.json()).toEqual({ enviada: true });
+    const r = await app.inject({ method: 'POST', url: '/servicos/apresentacoes', payload: { modelo: 'biblioteca', transactionId } });
+    expect(r.json()).toMatchObject({ decisao: 'aceita', motivos: [] });
+    await repoMatriculas.zerar();
+  }, 120_000);
 });

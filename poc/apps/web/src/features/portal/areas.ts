@@ -12,4 +12,5 @@ export const areas: Area[] = [
   { id: 'escola', nome: 'Escola', descricao: 'Matrícula manual ou por transferência, conferindo a credencial.', rota: '/escola', disponivel: true },
   { id: 'portal-servicos', nome: 'Portal de serviços', descricao: 'Serviço que pede e confere a apresentação da credencial.', rota: '/servicos', disponivel: true },
   { id: 'validacao', nome: 'Validação pública', descricao: 'Qualquer pessoa confere uma credencial.', rota: '/validar', disponivel: true },
+  { id: 'carteira-teste', nome: 'Carteira de teste', descricao: 'Resgata, apresenta e mostra credenciais sem celular (só ambiente local).', rota: '/carteira-teste', disponivel: true },
 ];

@@ -6,7 +6,7 @@ export const TIPO_CREDENCIAL = 'CertificadoConclusao';
 // Os campos comuns (nome, CPF, histórico…) vêm do contexto da Credencial Escolar; o segundo só define o que é novo.
 const CONTEXTOS = [
   'https://www.w3.org/ns/credentials/v2',
-  'https://emissor.poc.test/contexts/credencial-escolar.json',
+  'https://emissor.poc.test/contexts/credencial-escolar-v2.json',
   'https://emissor.poc.test/contexts/certificado-conclusao.json',
 ];
 

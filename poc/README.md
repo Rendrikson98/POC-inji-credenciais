@@ -121,26 +121,16 @@ Com a api e a tela no ar, abra http://localhost:5173/servicos (ou entre pelo por
   - "Acesso negado", com os motivos, por exemplo "Credencial revogada pelo emissor.", "Credencial fora da validade." ou "Matrícula não está ativa.".
 - A regra fica na api, em `apps/api/src/dominio/apresentacao.ts`. Qualquer verificação que não pôde ser feita recusa o acesso. Nada é gravado.
 - Os dois modelos de transferência e de comprovante de conclusão entram com as atividades 11 e 12.
+- **Credenciais emitidas antes de 06/12/2026** (contexto v1) são recusadas na apresentação com "A apresentação não foi feita pelo titular da credencial.". Emita de novo para apresentar ([ADR 0010](docs/adr/0010-contexto-versionado-do-historico.md)).
 
 ### Testar sem celular
 
 1. Emita a Credencial Escolar de uma matrícula de 2026 pela página do aluno e copie o link da oferta.
-2. Resgate a oferta com a carteira de teste:
+2. Em `/carteira-teste`, cole o link em "Link da oferta" e clique em "Resgatar". O resgate grava a chave e a credencial em `poc/.carteira-teste/`, fora do git.
+3. Na tela `/servicos`, escolha o modelo e clique em "Gerar QR". Abaixo do QR aparecem o link `openid4vp://...` e o botão "Copiar link".
+4. Na carteira de teste (em outra aba), o campo "Link do pedido" já vem preenchido; clique em "Apresentar". A tela do pedido mostra o resultado.
 
-   ```bash
-   npm run resgatar -w @poc/api -- "<link da oferta>"
-   ```
-
-   O resgate grava a chave e a credencial em `poc/.carteira-teste/`, fora do git.
-
-3. Na tela `/servicos`, escolha o modelo e clique em "Gerar QR". Copie o link `openid4vp://...` do pedido (ele aparece nas requisições de rede do navegador).
-4. Apresente a credencial guardada:
-
-   ```bash
-   npm run apresentar -w @poc/api -- "<openid4vp://...>"
-   ```
-
-   A tela mostra o resultado do pedido.
+Pela linha de comando, `npm run resgatar -w @poc/api -- "<link da oferta>"` e `npm run apresentar -w @poc/api -- "<openid4vp://...>"` fazem o mesmo.
 
 > **Atenção:** a oferta vale 24 horas, mas fica só na memória do Certify. Se o container do Certify reiniciar, as ofertas pendentes se perdem: emita de novo.
 
@@ -202,7 +192,7 @@ Com a api e a tela no ar, abra http://localhost:5173/modulo-credenciais (ou entr
 - **Página de validação:** http://localhost:5173/validar, pública, sem login.
   - **Pelo QR (`/validar/<id>`):** confere o registro da api e a lista de status do Certify. Não confere assinatura (a api não guarda a credencial assinada).
   - **Pelo arquivo:** envie o JSON da credencial; a api manda ao Inji Verify, que confere assinatura, emissor e revogação.
-  - Resultados: "Certificado válido", "Certificado revogado", "Certificado não reconhecido" (não encontrado ou adulterado, sem dados) e "Não foi possível verificar agora" (Certify ou Verify fora do ar). Os dados mostrados são só os públicos, com o CPF mascarado (`***.001.553-**`).
+  - Resultados: "Certificado válido", "Certificado revogado", "Certificado não encontrado" (id que não existe), "Certificado não reconhecido" (arquivo adulterado ou de outro emissor), ambos sem dados, e "Não foi possível confirmar a situação do certificado." (Certify ou Verify fora do ar). Os dados mostrados são só os públicos, com o CPF mascarado (`***.001.553-**`).
 - **`URL_VALIDACAO`** (`.env`, padrão `http://localhost:5173/validar`) é o endereço impresso no QR.
 - **Exportar a credencial da carteira de teste:** `npm run exportar -w @poc/api [arquivo]` grava `<arquivo>.credencial.json` só com a credencial, sem a chave privada (sem argumento, usa o arquivo mais recente de `.carteira-teste/`). Esse é o arquivo a enviar na página.
 
@@ -248,11 +238,9 @@ Na aba Emissões do módulo de credenciais:
 
 ### Simular a carteira
 
-Sem celular, o script abaixo resgata a oferta como a Inji Mobile faria, pela porta local do Certify (8190). O celular real fica para a atividade 14, que exige domínio HTTPS público.
+Sem celular, a carteira de teste resgata a oferta como a Inji Mobile faria, pela porta local do Certify (8190): pela página `/carteira-teste` ou por `npm run resgatar -w @poc/api -- "<link da oferta>"`. O celular real fica para a atividade 14, que exige domínio HTTPS público.
 
-```bash
-npm run resgatar -w @poc/api -- "<link da oferta>"
-```
+**Carteira de teste na api:** com `CARTEIRA_TESTE=1`, a api registra `GET /carteira-teste/credenciais`, `GET /carteira-teste/credenciais/:id` (só a credencial, sem a chave), `POST /carteira-teste/resgates` (`{ oferta }`) e `POST /carteira-teste/apresentacoes` (`{ pedido, credencial? }`; sem credencial, usa a mais recente do tipo pedido). Erros: 400 para link inválido, 409 com "A credencial escolhida não atende ao pedido." ou "Nenhuma credencial guardada atende ao pedido.", 502 com a mensagem do Certify ou do Verify. Desligada, as rotas não existem (404). São só para o ambiente local: guardam e usam chaves privadas.
 
 Depois do resgate, a situação na tela passa para "Recebida pela carteira".
 
@@ -365,3 +353,4 @@ Cada decisão está em um ADR, em `docs/adr/`:
 - [0005: Ambiente Inji próprio da POC](docs/adr/0005-ambiente-inji-proprio.md)
 - [0008: Verificação de apresentações](docs/adr/0008-verificacao-de-apresentacoes.md)
 - [0009: PDF e validação pública do Certificado de Conclusão](docs/adr/0009-pdf-e-validacao-publica.md)
+- [0010: Contexto versionado do histórico](docs/adr/0010-contexto-versionado-do-historico.md)

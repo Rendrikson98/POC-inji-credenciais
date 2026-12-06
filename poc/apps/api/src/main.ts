@@ -38,6 +38,13 @@ const processador = new ProcessadorLotes(
     origem === 'reemissao' ? reemitirDaMatricula(depsEmissao)(numero) : emitirCredencial(depsEmissao)(tipo, numero),
   agora,
 );
+// Import dinâmico: a carteira (e o jsonld, dependência de desenvolvimento) só carrega quando ligada.
+const carteiraTeste = config.CARTEIRA_TESTE
+  ? new (await import('./adaptadores/carteira-teste/carteira-teste.js')).CarteiraTesteArquivos({
+      certifyUrl: config.CERTIFY_URL,
+      verifyUrl: config.VERIFY_URL,
+    })
+  : undefined;
 const app = criarServidor({
   sondas: [new SondaPostgres(bd), new SondaCertify(config.CERTIFY_URL), new SondaVerify(config.VERIFY_URL)],
   repositorioMatriculas: new RepositorioMatriculasPostgres(bd),
@@ -46,6 +53,7 @@ const app = criarServidor({
   lotes: { repo: repoLotes, credenciais: repoCredenciais, processador, agora },
   apresentacoes: { verificador, emissorConfiavel: DID_EMISSOR, agora },
   certificados: { gerador: new GeradorPdfCertificado(), verificador, emissorConfiavel: DID_EMISSOR, urlValidacao: config.URL_VALIDACAO },
+  carteiraTeste,
 });
 
 await recuperarInterrompidos({ repo: repoLotes });

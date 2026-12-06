@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { sql } from 'kysely';
 import { afterAll, describe, expect, it } from 'vitest';
-import { apresentar, resgatarOferta } from '../../../scripts/carteira-teste.js';
+import { apresentar, resgatarOferta } from '../carteira-teste/carteira-teste.js';
 import { importarPlanilha } from '../../aplicacao/importar-planilha.js';
 import { consultaDcql, MODELO_CERTIFICADO, MODELO_TRANSFERENCIA } from '../../dominio/apresentacao.js';
 import { EmissorCertify } from '../inji-certify/emissor-certify.js';
@@ -75,7 +75,8 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('transferência na esc
   });
 
   it('confere, confirma, revoga a credencial da origem e recusa a segunda confirmação', async () => {
-    await repoMatriculas.zerar();
+    await new RepositorioLotesEmissaoPostgres(bd).definirChave('escolar', false); // lote automático ficaria na fila e travaria o zerar
+    expect(await repoMatriculas.zerar()).not.toHaveProperty('recusado');
     expect(await importarPlanilha(repoMatriculas, { tipo: 'matricula', arquivo: 'um.csv', conteudo: CSV })).toHaveProperty('lote');
 
     const antes = new Set(existsSync(PASTA_CARTEIRA) ? readdirSync(PASTA_CARTEIRA) : []);
@@ -199,13 +200,20 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('matrícula com certif
   };
 
   it('emite e resgata o certificado, revoga a Credencial Escolar e matricula na série seguinte', async () => {
-    await repoMatriculas.zerar();
+    await new RepositorioLotesEmissaoPostgres(bd).definirChave('escolar', false);
+    expect(await repoMatriculas.zerar()).not.toHaveProperty('recusado');
     await importarPlanilha(repoMatriculas, { tipo: 'matricula', arquivo: 'm.csv', conteudo: lerExemplo('01-matriculas.csv', CPF_CONCLUINTE) });
+    // Histórico com 8 notas (uma é 8.1): a prova do titular precisa conferir com listas e decimais (contexto v2).
+    for (const [tipo, nome] of [['frequencia', '02-frequencia.csv'], ['notas', '03-notas-parcial.csv']] as const) {
+      const [cab, ...linhas] = readFileSync(new URL(`../../../../../exemplos/${nome}`, import.meta.url), 'utf8').trim().split(/\r?\n/);
+      const conteudo = [cab, ...linhas.filter((l) => l.startsWith(CPF_CONCLUINTE + ','))].join('\n');
+      await importarPlanilha(repoMatriculas, { tipo, arquivo: nome, conteudo });
+    }
     const aluno = await app.inject({ method: 'GET', url: `/alunos/${CPF_CONCLUINTE}` });
     const numero = aluno.json().matriculas[0].numero as string;
 
     const escolar = await app.inject({ method: 'POST', url: '/credenciais', payload: { tipo: 'escolar', matricula: numero } });
-    expect(escolar.statusCode).toBe(201);
+    expect([escolar.statusCode, escolar.json().erro]).toEqual([201, undefined]);
     const { credencial: credEscolar } = await resgatar(escolar.json().ofertaUri);
 
     // Ainda ativa: o certificado é recusado; depois da planilha de concluintes, é emitido.
@@ -214,7 +222,7 @@ describe.skipIf(process.env.POC_TESTE_INTEGRACAO !== '1')('matrícula com certif
     expect(await importarPlanilha(repoMatriculas, { tipo: 'concluintes', arquivo: 'c.csv', conteudo: lerExemplo('04-concluintes-2025.csv', CPF_CONCLUINTE) })).toHaveProperty('lote');
 
     const emitido = await app.inject({ method: 'POST', url: '/credenciais', payload: { tipo: 'certificado', matricula: numero } });
-    expect(emitido.statusCode).toBe(201);
+    expect([emitido.statusCode, emitido.json().erro]).toEqual([201, undefined]);
     expect(emitido.json()).toMatchObject({ tipo: 'certificado', situacao: 'ofertada', revogacao: 'revogada' });
     const repetido = await app.inject({ method: 'POST', url: '/credenciais', payload: { tipo: 'certificado', matricula: numero } });
     expect([repetido.statusCode, repetido.json().erro]).toEqual([409, 'A matrícula já tem um Certificado de Conclusão vigente.']);

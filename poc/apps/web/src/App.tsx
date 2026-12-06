@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { PaginaCarteira } from './features/carteira-teste/PaginaCarteira';
 import { PaginaEscola } from './features/escola/PaginaEscola';
 import { PaginaHub } from './features/hub-dados/PaginaHub';
 import { PaginaAluno } from './features/modulo-credenciais/PaginaAluno';
@@ -23,6 +24,8 @@ export function App() {
           <Route path="/servicos" element={<PaginaServicos />} />
           <Route path="/validar" element={<PaginaValidacao />} />
           <Route path="/validar/:id" element={<PaginaValidacao />} />
+          <Route path="/carteira-teste" element={<PaginaCarteira />} />
+          <Route path="/carteira-teste/:id" element={<PaginaCarteira />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

@@ -4,7 +4,7 @@ import type { DadosCredencialEscolar } from '../../dominio/credencial-escolar.js
 import { EmissorIndisponivel } from '../../portas/emissor-credenciais.js';
 import { configuracaoCertificadoConclusao, VC_TEMPLATE as VC_CERTIFICADO } from './configuracao-certificado-conclusao.js';
 import { VC_TEMPLATE } from './configuracao-credencial-escolar.js';
-import { EmissorCertify } from './emissor-certify.js';
+import { claimsParaCertify, EmissorCertify } from './emissor-certify.js';
 
 const base = 'http://user:senha@host:8190/v1/certify';
 const OFERTA = 'openid-credential-offer://?credential_offer_uri=x';
@@ -271,5 +271,35 @@ describe('EmissorCertify.estaRevogada', () => {
     await expect(e(comLista(undefined))).rejects.toBeInstanceOf(EmissorIndisponivel);
     await expect(e(comLista(lista([0, 0])), { ...ref, statusListIndex: 16 })).rejects.toBeInstanceOf(EmissorIndisponivel);
     await expect(e(fake(() => json({}, 500)))).rejects.toBeInstanceOf(EmissorIndisponivel);
+  });
+});
+
+describe('claimsParaCertify', () => {
+  it('nota e frequência viram decimal em texto; o resto e os dados de entrada não mudam', () => {
+    const entrada = {
+      ...dados,
+      historico: [
+        { anoLetivo: 2025, serie: '5º ano', disciplinas: [{ disciplina: 'Geografia', nota: 8.3 }] },
+        { anoLetivo: 2026, serie: '6º ano', frequencia: 95, disciplinas: [{ disciplina: 'Arte', nota: 7 }] },
+      ],
+    } as unknown as DadosCredencialEscolar;
+    const copia = structuredClone(entrada);
+    expect(claimsParaCertify(entrada)).toEqual({
+      ...dados,
+      historico: [
+        { anoLetivo: 2025, serie: '5º ano', disciplinas: [{ disciplina: 'Geografia', nota: '8.3' }] },
+        { anoLetivo: 2026, serie: '6º ano', frequencia: '95.0', disciplinas: [{ disciplina: 'Arte', nota: '7.0' }] },
+      ],
+    });
+    expect(entrada).toEqual(copia);
+  });
+});
+
+describe('contexto das configurações', () => {
+  it('escolar e certificado usam o contexto v2 (sem @list, nota e frequência decimais)', () => {
+    for (const t of [VC_TEMPLATE, VC_CERTIFICADO]) {
+      expect(t).toContain('https://emissor.poc.test/contexts/credencial-escolar-v2.json');
+      expect(t).not.toContain('contexts/credencial-escolar.json');
+    }
   });
 });

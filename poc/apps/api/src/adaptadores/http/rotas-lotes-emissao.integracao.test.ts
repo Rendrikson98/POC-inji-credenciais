@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
-import { resgatarOferta } from '../../../scripts/carteira-teste.js';
+import { resgatarOferta } from '../carteira-teste/carteira-teste.js';
 import { emitirCredencial } from '../../aplicacao/emitir-credencial.js';
 import { ProcessadorLotes } from '../../aplicacao/lotes-emissao.js';
 import { reemitirDaMatricula } from '../../aplicacao/reemitir-credencial.js';
