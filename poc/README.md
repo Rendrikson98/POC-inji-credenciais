@@ -295,6 +295,28 @@ curl -sk --resolve emissor.poc.test:8443:127.0.0.1 https://emissor.poc.test:8443
 
 `-k` aceita o certificado de teste, e `--resolve` faz o nome apontar para `127.0.0.1` sem editar o arquivo `hosts`. A resposta deve ter `id` igual a `did:web:emissor.poc.test`. A chave (`verificationMethod`) só aparece depois que houver configuração de credencial cadastrada (atividade 6).
 
+## Testes de carga
+
+Os testes de carga ficam em [testes-carga/](testes-carga/README.md). Eles usam o k6 e repetem os cenários, as taxas e os limites da POC Sunbird RC, para comparar as duas plataformas:
+- resgate;
+- lote de certificados;
+- verificação no portal de serviços;
+- validação pública e PDF;
+- leituras durante um lote;
+- dois cenários mistos.
+
+Exigem a POC no ar e o k6 instalado.
+
+```bash
+cd testes-carga
+node seed/seed.mjs --alunos 5000 --concluintes 5000 && npx tsx seed/carteiras-g3.ts
+bash executar.sh g1 carga
+```
+
+> **Aviso:** o seed zera o banco da POC e desliga a emissão automática.
+
+As decisões estão em `testes-carga/DECISOES.md` e os números, ao lado dos da POC Sunbird, em `testes-carga/RESULTADOS.md`.
+
 ## Zerar o ambiente Inji
 
 Use estes comandos para recriar só os serviços do Inji e seus dados. **Não use `docker compose down -v`:** ele apagaria também o volume `postgres-poc-dados`, que é o domínio da POC.
@@ -326,6 +348,7 @@ poc/
 │       └── api/           cliente HTTP da api (único lugar com fetch)
 ├── packages/contratos/    esquemas zod e tipos compartilhados por api e web
 ├── infra/                 docker-compose.yml e configuração do Inji
+├── testes-carga/          testes de carga k6 (fora dos workspaces npm)
 └── docs/adr/              decisões de arquitetura
 ```
 

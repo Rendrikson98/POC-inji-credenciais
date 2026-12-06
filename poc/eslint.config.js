@@ -13,7 +13,8 @@ const proibe = (grupos) => ({
 const grupo = (group, message) => ({ group, message });
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**'] },
+  // scripts k6 (globais e módulos próprios do k6) e dados gerados dos testes de carga
+  { ignores: ['**/dist/**', '**/node_modules/**', 'testes-carga/cenarios/**', 'testes-carga/lib/**', 'testes-carga/.dados/**', 'testes-carga/resultados/**'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },

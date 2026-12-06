@@ -49,7 +49,7 @@ function base58(bytes: Buffer): string {
 const sha256 = (t: string) => createHash('sha256').update(t).digest();
 // O rdf-canonize 5 para em nonUnique^1 iterações por padrão; notas iguais no histórico geram nós anônimos
 // parecidos e estouram esse limite. O documento é nosso, então o limite maior não abre risco.
-const canonizar = (doc: object): Promise<string> =>
+export const canonizar = (doc: object): Promise<string> =>
   jsonld.canonize(doc, {
     algorithm: 'URDNA2015',
     format: 'application/n-quads',
