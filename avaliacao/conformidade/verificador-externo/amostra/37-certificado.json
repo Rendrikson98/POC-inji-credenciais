@@ -1,0 +1,72 @@
+{
+  "credentialSubject": {
+    "estado": "Pernambuco",
+    "municipio": "Olinda",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "8.3"
+          },
+          {
+            "disciplina": "História",
+            "nota": "8.6"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "7.7"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "8.0"
+          }
+        ],
+        "anoLetivo": 2025,
+        "escola": "Escola Municipal Sítio Histórico",
+        "etapa": "Ensino Fundamental",
+        "serie": "9º ano",
+        "frequencia": "98.5"
+      }
+    ],
+    "dataConclusao": "2025-12-12",
+    "turno": "Tarde",
+    "numeroMatricula": "2025-000212",
+    "anoLetivo": 2025,
+    "escola": "Escola Municipal Sítio Histórico",
+    "cpf": "91000001245",
+    "serie": "9º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJFWnpZQm9lMnNya0Q1UVVzZUM1RF9rd3NMNDRhU054c0JFWHRraTlhUEZRIiwieSI6Il80RzFVUFBGRUMtNExnQnJFZjh0Q243ZDZCbXRCN1Y2Vk03Mmx2UlJFeUkiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2010-12-12",
+    "turma": "9º ano B (tarde)",
+    "nomeCompleto": "Aluno Carga C000012"
+  },
+  "validFrom": "2026-12-06T23:48:47.364Z",
+  "id": "https://mosip.io/credential/aeeb2907-d90f-4ff7-9363-b1fc8b2b46a1",
+  "type": [
+    "VerifiableCredential",
+    "CertificadoConclusao"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json",
+    "https://emissor.poc.test/contexts/certificado-conclusao.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "110888",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#110888",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:47Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z454iiSUdX5Zft9rkwX2WnMQTYyXBZozL6xV9E9MFo9pr6Xm4BxLzzjxHcvnWipxBwYpWoN4CaWSpjA1vdk8P4qwG"
+  }
+}

@@ -1,0 +1,24 @@
+# Carteiras walt.id para o teste de interoperabilidade com o Inji (tags fixas 1.2.0, as mesmas da POC Sunbird, A16).
+# Entram na rede da POC (poc-inji), onde o gateway responde como emissor.poc.test:443 — o mesmo nome que o Certify
+# anuncia no metadata e no did:web. O certificado da POC entra no truststore da JVM (preparar.sh), sem desligar o TLS.
+name: avaliacao-waltid
+services:
+  wallet-api2:
+    image: waltid/wallet-api2:1.2.0
+    ports: ["7006:7006"]
+    networks: [poc-inji]
+    volumes:
+      - ./config-v2:/waltid-wallet-api2/config
+      - ./data/wallet-api2:/waltid-wallet-api2/data
+      - ./.tls/cacerts:/opt/java/openjdk/lib/security/cacerts:ro
+  wallet-api:  # v1 legado (deprecado)
+    image: waltid/wallet-api:1.2.0
+    ports: ["7001:7001"]
+    networks: [poc-inji]
+    volumes:
+      - ./config-v1:/waltid-wallet-api/config
+      - ./data/wallet-api:/waltid-wallet-api/data
+      - ./.tls/cacerts:/opt/java/openjdk/lib/security/cacerts:ro
+networks:
+  poc-inji:
+    external: true

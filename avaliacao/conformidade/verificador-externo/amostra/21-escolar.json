@@ -1,0 +1,73 @@
+{
+  "credentialSubject": {
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "9.6"
+          },
+          {
+            "disciplina": "História",
+            "nota": "9.9"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "9.0"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "9.3"
+          }
+        ],
+        "anoLetivo": 2026,
+        "escola": "Escola Municipal Monteiro Lobato",
+        "etapa": "Ensino Fundamental",
+        "serie": "2º ano",
+        "frequencia": "97.2"
+      }
+    ],
+    "situacaoMatricula": "ATIVA",
+    "turno": "Manhã",
+    "numeroMatricula": "2026-000021",
+    "anoLetivo": 2026,
+    "escola": "Escola Municipal Monteiro Lobato",
+    "historicoConsolidadoEm": "2026-12-06T23:48:38Z",
+    "cpf": "90000002119",
+    "serie": "2º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJBOUN1RlZyRlJXOFl5QTBEUEdBaTdxMVp0MUFxS0tNYklrelg1clV1cE1rIiwieSI6ImJMc3o5Yi1SYzE0ay0waVJEWGJuZXEza1dUOTNLdUNKNm51Z0ZTSlNmMlEiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2013-09-21",
+    "turma": "2º ano A (manhã)",
+    "nomeCompleto": "Aluno Carga A000021"
+  },
+  "validUntil": "2026-12-31T23:59:59Z",
+  "validFrom": "2026-12-06T23:48:45.616Z",
+  "id": "https://mosip.io/credential/86d720d6-6e8a-48ba-b668-fcbf245995f4",
+  "type": [
+    "VerifiableCredential",
+    "CredencialEscolar"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "69991",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#69991",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:45Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z2yWE2qFfbA2Sw14Qvxp98SjnQyKgLx6vADdMnJm6n7qJky5q2dGtTgVrxnfdCWMJRrwze8BP4SiV4vBqat3gvCFW"
+  }
+}

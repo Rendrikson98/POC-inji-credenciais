@@ -1,0 +1,66 @@
+{
+  "quando": "2026-12-06T23:56:38.568Z",
+  "versao": "1.2.0",
+  "walletId": "f232d8c7-81ab-4c4d-967c-b81a28ff1d48",
+  "credenciais_na_carteira": 0,
+  "dcqlQuery": {
+    "credentials": [
+      {
+        "id": "credencial",
+        "format": "ldp_vc",
+        "meta": {
+          "type_values": [
+            [
+              "CredencialEscolar"
+            ]
+          ]
+        },
+        "claims": [
+          {
+            "path": [
+              "nomeCompleto"
+            ]
+          },
+          {
+            "path": [
+              "dataNascimento"
+            ]
+          },
+          {
+            "path": [
+              "escola"
+            ]
+          },
+          {
+            "path": [
+              "municipio"
+            ]
+          },
+          {
+            "path": [
+              "turma"
+            ]
+          },
+          {
+            "path": [
+              "turno"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pedido": "openid4vp://authorize?client_id=did%3Aweb%3Aemissor.poc.test%3Av1%3Averify&request_uri=https%3A%2F%2Femissor.poc.test%2Fv1%2Fverify%2Fv2%2Fvp-request%2Freq_575599f3-6234-49d6-9734-ae7a0a441a13",
+  "carteira": {
+    "http_status": 500,
+    "resposta": {
+      "exception": true,
+      "id": "IllegalStateException",
+      "status": "Internal Server Error",
+      "code": "500",
+      "message": "AuthorizationRequest cannot be retrieved (406 Not Acceptable) from https://emissor.poc.test/v1/verify/v2/vp-request/req_575599f3-6234-49d6-9734-ae7a0a441a13: {\"timestamp\":\"2026-12-06T23:56:07.035+00:00\",\"status\":406,\"error\":\"Not Acceptable\"}"
+    }
+  },
+  "decisao_api": null,
+  "logs": "23:56:06.862454594  INFO [          D-worker-2] :    i.k.s.Application : 200 OK: GET - /wallet in 6ms\n23:56:06.899692363  INFO [          D-worker-4] :    i.k.s.Application : 200 OK: GET - /wallet/f232d8c7-81ab-4c4d-967c-b81a28ff1d48/credentials in 27ms\n23:56:06.977088169  INFO [          D-worker-3] :     i.k.c.HttpClient : REQUEST: https://emissor.poc.test/v1/verify/v2/vp-request/req_575599f3-6234-49d6-9734-ae7a0a441a13\nMETHOD: GET\nCOMMON HEADERS\n-> Accept: application/json; application/json\n-> User-Agent: walt.id WebDataFetcher\nCONTENT HEADERS\n-> Content-Length: 0\n23:56:07.041072708  INFO [         D-worker-11] :     i.k.c.HttpClient : RESPONSE: 406 Not Acceptable\nMETHOD: GET\nFROM: https://emissor.poc.test/v1/verify/v2/vp-request/req_575599f3-6234-49d6-9734-ae7a0a441a13\nCOMMON HEADERS\n-> accept: application/oauth-authz-req+jwt\n-> connection: keep-alive\n-> content-type: application/json\n-> date: Sun, 06 Dec 2026 23:56:07 GMT\n-> server: nginx/1.30.8\n-> transfer-encoding: chunked\n23:56:07.043841163 ERROR [     D-w-1+r-handler] :        Web exception : AuthorizationRequest cannot be retrieved (406 Not Acceptable) from https://emissor.poc.test/v1/verify/v2/vp-request/req_575599f3-6234-49d6-9734-ae7a0a441a13: {\"timestamp\":\"2026-12-06T23:56:07.035+00:00\",\"status\":406,\"error\":\"Not Acceptable\"}\njava.lang.IllegalStateException: AuthorizationRequest cannot be retrieved (406 Not Acceptable) from https://emissor.poc.test/v1/verify/v2/vp-request/req_575599f3-6234-49d6-9734-ae7a0a441a13: {\"timestamp\":\"2026-12-06T23:56:07.035+00:00\",\"status\":406,\"error\":\"Not Acceptable\"}\n\tat id.waltid.openid4vp.wallet.request.AuthorizationRequestResolver.resolveFromRequestUri(AuthorizationRequestResolver.kt:484)\n\tat id.waltid.openid4vp.wallet.request.AuthorizationRequestResolver.access$resolveFromRequestUri(AuthorizationRequestResolver.kt:46)\n\tat id.waltid.openid4vp.wallet.request.AuthorizationRequestResolver$resolveFromRequestUri$1.invokeSuspend(AuthorizationRequestResolver.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)\n\tat kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)\n\n23:56:07.045939760  INFO [         D-worker-11] :    i.k.s.Application : 500 Internal Server Error: POST - /wallet/f232d8c7-81ab-4c4d-967c-b81a28ff1d48/credentials/present in 139ms\n"
+}

@@ -1,0 +1,72 @@
+{
+  "credentialSubject": {
+    "estado": "Pernambuco",
+    "municipio": "Olinda",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "9.7"
+          },
+          {
+            "disciplina": "História",
+            "nota": "5.0"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "9.1"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "9.4"
+          }
+        ],
+        "anoLetivo": 2025,
+        "escola": "Escola Estadual Carmo",
+        "etapa": "Ensino Fundamental",
+        "serie": "9º ano",
+        "frequencia": "98.2"
+      }
+    ],
+    "dataConclusao": "2025-12-12",
+    "turno": "Tarde",
+    "numeroMatricula": "2025-000214",
+    "anoLetivo": 2025,
+    "escola": "Escola Estadual Carmo",
+    "cpf": "91000001407",
+    "serie": "9º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJvbnpRcENlSEM3dmlzTFhVMXNJd05kZVRxSGhEeWNuWXg4VHN1cjkxQ1dnIiwieSI6IkpnTGg4bEFzcXpHcVJsMnE1ZmUxaHdnektSdno3UTk4VmgtRkN5NzdTZnciLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2010-02-14",
+    "turma": "9º ano B (tarde)",
+    "nomeCompleto": "Aluno Carga C000014"
+  },
+  "validFrom": "2026-12-06T23:48:47.560Z",
+  "id": "https://mosip.io/credential/10917576-12fd-4c59-bee8-e02b9ecb32e2",
+  "type": [
+    "VerifiableCredential",
+    "CertificadoConclusao"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json",
+    "https://emissor.poc.test/contexts/certificado-conclusao.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "103425",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#103425",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:47Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z2Cq1kGfyaiCa4Z6ozGBb8FQ3iP9R27qesxAxzEGWSxqZrPSHVxzHotzBargLBQEn151hiW7hfpnyGxp1HetZ7LFW"
+  }
+}

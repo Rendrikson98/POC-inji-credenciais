@@ -1,0 +1,72 @@
+{
+  "credentialSubject": {
+    "estado": "Alagoas",
+    "municipio": "Arapiraca",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "9.1"
+          },
+          {
+            "disciplina": "História",
+            "nota": "9.4"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "8.5"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "8.8"
+          }
+        ],
+        "anoLetivo": 2025,
+        "escola": "Escola Estadual Agreste Verde",
+        "etapa": "Ensino Fundamental",
+        "serie": "9º ano",
+        "frequencia": "99.3"
+      }
+    ],
+    "dataConclusao": "2025-12-12",
+    "turno": "Tarde",
+    "numeroMatricula": "2025-000206",
+    "anoLetivo": 2025,
+    "escola": "Escola Estadual Agreste Verde",
+    "cpf": "91000000605",
+    "serie": "9º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJCUzdNdnowUFdmeDg2dXl2LXFtOVc2SW5xNkxNQmlkZlBYSHFhN2dUdkU4IiwieSI6InJBRl9jaTRleXIwNmFjNWw0QXBONzRBalpKTDl5VmdsbTZHdERrbGtERDAiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2010-06-06",
+    "turma": "9º ano B (tarde)",
+    "nomeCompleto": "Aluno Carga C000006"
+  },
+  "validFrom": "2026-12-06T23:48:46.779Z",
+  "id": "https://mosip.io/credential/19c3e46d-6ad7-462b-b893-0e0af115e9f2",
+  "type": [
+    "VerifiableCredential",
+    "CertificadoConclusao"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json",
+    "https://emissor.poc.test/contexts/certificado-conclusao.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "101955",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#101955",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:46Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z3V6x7LnA8W7ogTUuTjLhtQqx3QbBhmL4ri7GYhBWFWJ1BD2JuibxuDCrG1saBubZEZKYb3ttKyiqWSRgH7xmWMY9"
+  }
+}

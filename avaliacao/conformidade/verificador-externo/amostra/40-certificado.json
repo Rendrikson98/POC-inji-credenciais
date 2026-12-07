@@ -1,0 +1,72 @@
+{
+  "credentialSubject": {
+    "estado": "São Paulo",
+    "municipio": "São Paulo",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "5.4"
+          },
+          {
+            "disciplina": "História",
+            "nota": "5.7"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "9.8"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "5.1"
+          }
+        ],
+        "anoLetivo": 2025,
+        "escola": "Escola Estadual Paulista",
+        "etapa": "Ensino Fundamental",
+        "serie": "9º ano",
+        "frequencia": "98.1"
+      }
+    ],
+    "dataConclusao": "2025-12-12",
+    "turno": "Manhã",
+    "numeroMatricula": "2025-000215",
+    "anoLetivo": 2025,
+    "escola": "Escola Estadual Paulista",
+    "cpf": "91000001598",
+    "serie": "9º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiI1X1lRZnBZcnVCNlFBZUk1YW9JNEVJUm5KN3FMdUNEZ1R2b2ExaS01Mk04IiwieSI6IlBVd0FGZ0xtbTRHb0NpSElSV3NDaU5EeW5qOVBzNC1VVVk5SnFUeXJydkUiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2010-03-15",
+    "turma": "9º ano A (manhã)",
+    "nomeCompleto": "Aluno Carga C000015"
+  },
+  "validFrom": "2026-12-06T23:48:47.654Z",
+  "id": "https://mosip.io/credential/d39a2765-d9b7-4698-8d65-746aacb3bcd6",
+  "type": [
+    "VerifiableCredential",
+    "CertificadoConclusao"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json",
+    "https://emissor.poc.test/contexts/certificado-conclusao.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "125414",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#125414",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:47Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z27tw4WseuEr4a5Y7kdUUNRow3mNCjVGXYdfEMw2sDKkbqesgv6wtBMWLrJVbZX6KcFBUE7gSvLMYjGrm7TeUwUBs"
+  }
+}

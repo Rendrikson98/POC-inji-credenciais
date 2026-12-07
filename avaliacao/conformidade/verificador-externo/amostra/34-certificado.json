@@ -1,0 +1,72 @@
+{
+  "credentialSubject": {
+    "estado": "Pernambuco",
+    "municipio": "Recife",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "6.2"
+          },
+          {
+            "disciplina": "História",
+            "nota": "6.5"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "5.6"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "5.9"
+          }
+        ],
+        "anoLetivo": 2025,
+        "escola": "Escola Estadual Capibaribe",
+        "etapa": "Ensino Fundamental",
+        "serie": "9º ano",
+        "frequencia": "98.9"
+      }
+    ],
+    "dataConclusao": "2025-12-12",
+    "turno": "Manhã",
+    "numeroMatricula": "2025-000209",
+    "anoLetivo": 2025,
+    "escola": "Escola Estadual Capibaribe",
+    "cpf": "91000000940",
+    "serie": "9º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJ6YnlGZlVwakFrWXFvUU1tRTFtSzdiVzY5am44TnotS0pOUTh3a3ZSaEVjIiwieSI6IlNtME90d2s2VlkyUndkQVFSZlVhbmFTYV9qWTVRRzJVQW1TYzFSZVpNSTAiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2010-09-09",
+    "turma": "9º ano A (manhã)",
+    "nomeCompleto": "Aluno Carga C000009"
+  },
+  "validFrom": "2026-12-06T23:48:47.081Z",
+  "id": "https://mosip.io/credential/8f6fb742-298c-46f7-a29c-ac8bb3a58bbc",
+  "type": [
+    "VerifiableCredential",
+    "CertificadoConclusao"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json",
+    "https://emissor.poc.test/contexts/certificado-conclusao.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "23844",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#23844",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:47Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z21qWyYci2XyWeNDQivh28BWiENQrkyyHVSH1THnxkB7fNREQP7EpQAXWeDfBBs37hkqoHLWeWjSZAhfXX4boLwoj"
+  }
+}

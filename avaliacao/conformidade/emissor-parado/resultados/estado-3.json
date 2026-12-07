@@ -1,0 +1,1197 @@
+{
+ "estado": 3,
+ "fonte": "ao vivo",
+ "containers": {
+  "certify": "exited",
+  "gateway": "exited",
+  "verify": "running"
+ },
+ "errosDeFonte": {
+  "did:web:emissor.poc.test": "ECONNREFUSED",
+  "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8": "ECONNREFUSED"
+ },
+ "agregado": {
+  "assinatura": {
+   "contagem": {
+    "indisponivel": 52
+   },
+   "motivos": {
+    "indisponivel": "DID não resolvido: ECONNREFUSED"
+   }
+  },
+  "revogacao": {
+   "contagem": {
+    "indisponivel": 52
+   },
+   "motivos": {
+    "indisponivel": "sem DID não há como validar a lista"
+   }
+  },
+  "verifyAssinatura": {
+   "contagem": {
+    "recusou": 50,
+    "ok": 2
+   },
+   "motivos": {
+    "recusou": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout",
+    "ok": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   }
+  },
+  "verifyRevogacao": {
+   "contagem": {
+    "sem_status": 50,
+    "n/a": 2
+   },
+   "motivos": {
+    "sem_status": "sem statusCheck de revocation na resposta",
+    "n/a": "adulterada"
+   }
+  }
+ },
+ "itens": [
+  {
+   "arquivo": "01-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "02-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "03-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "04-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "05-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "06-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "07-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "08-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "09-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "10-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "11-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "12-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "13-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "14-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "15-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "16-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "17-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "18-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "19-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "20-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "21-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "22-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "23-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "24-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "25-escolar.json",
+   "tipo": "escolar",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "26-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "27-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "28-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "29-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "30-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": true,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Connection timeout"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "31-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "32-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "33-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "34-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "35-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "36-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test: Name does not resolve"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "37-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "38-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "39-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "40-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "41-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "42-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "43-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "44-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "45-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "46-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "47-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "48-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "49-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "50-certificado.json",
+   "tipo": "certificado",
+   "adulterada": null,
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "recusou",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "sem_status",
+    "motivo": "sem statusCheck de revocation na resposta"
+   }
+  },
+  {
+   "arquivo": "51-adulterada-proofvalue.json",
+   "tipo": "escolar",
+   "adulterada": "proofValue alterado",
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "ok",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "n/a",
+    "motivo": "adulterada"
+   }
+  },
+  {
+   "arquivo": "52-adulterada-nome.json",
+   "tipo": "escolar",
+   "adulterada": "credentialSubject.nomeCompleto alterado",
+   "revogada": false,
+   "assinatura": {
+    "r": "indisponivel",
+    "motivo": "DID não resolvido: ECONNREFUSED"
+   },
+   "revogacao": {
+    "r": "indisponivel",
+    "motivo": "sem DID não há como validar a lista"
+   },
+   "verifyAssinatura": {
+    "r": "ok",
+    "motivo": "ERR_SIGNATURE_VERIFICATION_FAILED Exception during Verification: Network request failed with error response - emissor.poc.test"
+   },
+   "verifyRevogacao": {
+    "r": "n/a",
+    "motivo": "adulterada"
+   }
+  }
+ ]
+}

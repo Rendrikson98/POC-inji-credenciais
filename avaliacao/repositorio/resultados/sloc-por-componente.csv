@@ -1,0 +1,12 @@
+conjunto,componente,sloc_declarativo,sloc_imperativo,sloc_total,pct_declarativo,pct_imperativo
+POC,carteira,120,596,716,16.8,83.2
+POC,emissao,82,2416,2498,3.3,96.7
+POC,suporte,160,3226,3386,4.7,95.3
+POC,verificador,72,876,948,7.6,92.4
+POC,TOTAL,434,7114,7548,5.7,94.3
+INJI,certify-core,0,1729,1729,0.0,100.0
+INJI,certify-integration-api,0,139,139,0.0,100.0
+INJI,certify-service,0,9484,9484,0.0,100.0
+INJI,verify-core,0,4731,4731,0.0,100.0
+INJI,verify-service,0,749,749,0.0,100.0
+INJI,TOTAL,0,16832,16832,0.0,100.0

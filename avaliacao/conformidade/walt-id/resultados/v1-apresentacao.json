@@ -1,0 +1,66 @@
+{
+  "quando": "2026-12-06T23:57:11.211Z",
+  "versao": "1.2.0",
+  "walletId": "c69c3515-5869-44b6-b692-fbda6eff0bec",
+  "credenciais_na_carteira": 0,
+  "dcqlQuery": {
+    "credentials": [
+      {
+        "id": "credencial",
+        "format": "ldp_vc",
+        "meta": {
+          "type_values": [
+            [
+              "CredencialEscolar"
+            ]
+          ]
+        },
+        "claims": [
+          {
+            "path": [
+              "nomeCompleto"
+            ]
+          },
+          {
+            "path": [
+              "dataNascimento"
+            ]
+          },
+          {
+            "path": [
+              "escola"
+            ]
+          },
+          {
+            "path": [
+              "municipio"
+            ]
+          },
+          {
+            "path": [
+              "turma"
+            ]
+          },
+          {
+            "path": [
+              "turno"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pedido": "openid4vp://authorize?client_id=did%3Aweb%3Aemissor.poc.test%3Av1%3Averify&request_uri=https%3A%2F%2Femissor.poc.test%2Fv1%2Fverify%2Fv2%2Fvp-request%2Freq_75ab657d-c504-40ff-8fa7-c28374d21c7c",
+  "carteira": {
+    "http_status": 500,
+    "resposta": {
+      "exception": true,
+      "id": "IllegalStateException",
+      "status": "Internal Server Error",
+      "code": "500",
+      "message": "AuthorizationRequest cannot be retrieved (406 Not Acceptable) from https://emissor.poc.test/v1/verify/v2/vp-request/req_75ab657d-c504-40ff-8fa7-c28374d21c7c: {\"timestamp\":\"2026-12-06T23:56:39.686+00:00\",\"status\":406,\"error\":\"Not Acceptable\"}"
+    }
+  },
+  "decisao_api": null,
+  "logs": "23:56:38.812622086 \u001b[32m INFO\u001b[0m [          D-worker-1] :               WebLog : REQUEST  -> POST http://localhost:7001/wallet-api/auth/login (node): body: \"{\"type\":\"email\",\"email\":\"avaliacao@example.com\",\"password\":\"senha-avaliacao\"}\", no{} cookies \n23:56:39.585579814 \u001b[32m INFO\u001b[0m [          D-worker-1] :               WebLog : RESP 200 -> POST http://localhost:7001/wallet-api/auth/login (node): body: \"TextContent[application/json] \"{\"id\":\"3d787fe6-45ed-4511-a4d3\"\" (200 OK)\n23:56:39.591587124 \u001b[32m INFO\u001b[0m [          D-worker-8] :               WebLog : REQUEST  -> GET http://localhost:7001/wallet-api/wallet/accounts/wallets (node): no body, no{} cookies \n23:56:39.595951130 \u001b[32m INFO\u001b[0m [          D-worker-8] :               WebLog : RESP DEF -> GET http://localhost:7001/wallet-api/wallet/accounts/wallets (node): body: \"TextContent[application/json] \"{\"account\":\"3d787fe6-45ed-4511\"\" (Default)\n23:56:39.601978649 \u001b[32m INFO\u001b[0m [         D-worker-11] :               WebLog : REQUEST  -> GET http://localhost:7001/wallet-api/wallet/c69c3515-5869-44b6-b692-fbda6eff0bec/credentials (node): no body, no{} cookies \n23:56:39.607483569 \u001b[32m INFO\u001b[0m [         D-worker-11] :               WebLog : RESP DEF -> GET http://localhost:7001/wallet-api/wallet/c69c3515-5869-44b6-b692-fbda6eff0bec/credentials (node): body: \"TextContent[application/json] \"[]\"\" (Default)\n23:56:39.614933092 \u001b[32m INFO\u001b[0m [          D-worker-7] :               WebLog : REQUEST  -> GET http://localhost:7001/wallet-api/wallet/c69c3515-5869-44b6-b692-fbda6eff0bec/credentials (node): no body, no{} cookies \n23:56:39.621347650 \u001b[32m INFO\u001b[0m [          D-worker-7] :               WebLog : RESP DEF -> GET http://localhost:7001/wallet-api/wallet/c69c3515-5869-44b6-b692-fbda6eff0bec/credentials (node): body: \"TextContent[application/json] \"[]\"\" (Default)\n23:56:39.625821910 \u001b[32m INFO\u001b[0m [          D-worker-8] :               WebLog : REQUEST  -> POST http://localhost:7001/wallet-api/wallet/c69c3515-5869-44b6-b692-fbda6eff0bec/exchange/usePresentationRequest (node): body: \"{\"presentationRequest\":\"openid4vp://authorize?client_id=did%3Aweb%3Aemissor.poc.test%3Av1%3Averify&request_uri=https%3A%2F%2Femissor.poc.test%2Fv1%2Fverify%2Fv2%2Fvp-request%2Freq_75ab657d-c504-40ff-8fa7-c28374d21c7c\",\"selectedCredentials\":[]}\", no{} cookies \n23:56:39.671151553 \u001b[32m INFO\u001b[0m [          D-worker-8] :     i.k.c.HttpClient : REQUEST: https://emissor.poc.test/v1/verify/v2/vp-request/req_75ab657d-c504-40ff-8fa7-c28374d21c7c\nMETHOD: GET\nCOMMON HEADERS\n-> Accept: application/json; application/json\n-> User-Agent: walt.id WebDataFetcher\nCONTENT HEADERS\n-> Content-Length: 0\n23:56:39.690830351 \u001b[32m INFO\u001b[0m [          D-worker-3] :     i.k.c.HttpClient : RESPONSE: 406 Not Acceptable\nMETHOD: GET\nFROM: https://emissor.poc.test/v1/verify/v2/vp-request/req_75ab657d-c504-40ff-8fa7-c28374d21c7c\nCOMMON HEADERS\n-> accept: application/oauth-authz-req+jwt\n-> connection: keep-alive\n-> content-type: application/json\n-> date: Sun, 06 Dec 2026 23:56:39 GMT\n-> server: nginx/1.30.8\n-> transfer-encoding: chunked\n23:56:39.694251752 \u001b[31mERROR\u001b[0m [     D-w-3+r-handler] :        Web exception : AuthorizationRequest cannot be retrieved (406 Not Acceptable) from https://emissor.poc.test/v1/verify/v2/vp-request/req_75ab657d-c504-40ff-8fa7-c28374d21c7c: {\"timestamp\":\"2026-12-06T23:56:39.686+00:00\",\"status\":406,\"error\":\"Not Acceptable\"}\njava.lang.IllegalStateException: AuthorizationRequest cannot be retrieved (406 Not Acceptable) from https://emissor.poc.test/v1/verify/v2/vp-request/req_75ab657d-c504-40ff-8fa7-c28374d21c7c: {\"timestamp\":\"2026-12-06T23:56:39.686+00:00\",\"status\":406,\"error\":\"Not Acceptable\"}\n\tat id.waltid.openid4vp.wallet.request.AuthorizationRequestResolver.resolveFromRequestUri(AuthorizationRequestResolver.kt:484)\n\tat id.waltid.openid4vp.wallet.request.AuthorizationRequestResolver.access$resolveFromRequestUri(AuthorizationRequestResolver.kt:46)\n\tat id.waltid.openid4vp.wallet.request.AuthorizationRequestResolver$resolveFromRequestUri$1.invokeSuspend(AuthorizationRequestResolver.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)\n\tat kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)\n\n23:56:39.695291884 \u001b[32m INFO\u001b[0m [          D-worker-3] :               WebLog : RESP 500 -> POST http://localhost:7001/wallet-api/wallet/c69c3515-5869-44b6-b692-fbda6eff0bec/exchange/usePresentationRequest (node): body: \"TextContent[application/json] \"{\"exception\":true,\"id\":\"Illega\"\" (500 Internal Server Error)\n"
+}

@@ -1,0 +1,73 @@
+{
+  "credentialSubject": {
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "6.1"
+          },
+          {
+            "disciplina": "História",
+            "nota": "6.4"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "5.5"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "5.8"
+          }
+        ],
+        "anoLetivo": 2026,
+        "escola": "Escola Municipal Jaraguá",
+        "etapa": "Ensino Fundamental",
+        "serie": "8º ano",
+        "frequencia": "97.9"
+      }
+    ],
+    "situacaoMatricula": "ATIVA",
+    "turno": "Tarde",
+    "numeroMatricula": "2026-000016",
+    "anoLetivo": 2026,
+    "escola": "Escola Municipal Jaraguá",
+    "historicoConsolidadoEm": "2026-12-06T23:48:38Z",
+    "cpf": "90000001651",
+    "serie": "8º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiJJMElDVkVZLVNkalJaMkdWUlgyNFdOR2QtVGlTVkNXSjRremtjLTNWUnVBIiwieSI6IlgzaU1EREtKU2lQMk95eVVwNUNsRzU2OFBteVNQMUd5b29KV0ROLU1Ic1EiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2013-04-16",
+    "turma": "8º ano B (tarde)",
+    "nomeCompleto": "Aluno Carga A000016"
+  },
+  "validUntil": "2026-12-31T23:59:59Z",
+  "validFrom": "2026-12-06T23:48:45.118Z",
+  "id": "https://mosip.io/credential/869cd082-5d56-4ab1-a265-80a71c39b714",
+  "type": [
+    "VerifiableCredential",
+    "CredencialEscolar"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "25207",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#25207",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:45Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z58dhaFQxuPpLi4iLTsk8gGWGMEMxHRLNpMx3rHD7FGMwnCXgV2H8Xe1LnsvF3y2cLmH68XHXzPSoSVZvpFhGUbvV"
+  }
+}

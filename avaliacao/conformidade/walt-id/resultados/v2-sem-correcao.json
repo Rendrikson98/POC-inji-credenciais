@@ -1,0 +1,87 @@
+{
+  "quando": "2026-12-06T23:51:34.767Z",
+  "versao": "1.2.0",
+  "cpf": "90000010138",
+  "offerUrl": "openid-credential-offer://?credential_offer_uri=https%3A%2F%2Femissor.poc.test%2Fv1%2Fcertify%2Fcredential-offer-data%2F2bd4a223-bef9-4621-875a-b75c80522590",
+  "walletId": "f232d8c7-81ab-4c4d-967c-b81a28ff1d48",
+  "preparacao": [
+    [
+      "criar carteira",
+      {
+        "status": 201,
+        "corpo": {
+          "walletId": "f232d8c7-81ab-4c4d-967c-b81a28ff1d48"
+        }
+      }
+    ],
+    [
+      "gerar chave",
+      {
+        "status": 201,
+        "corpo": {
+          "keyId": "oU0Vi4ZUMzru9lOtgAo3lIUvMpSwfdbsYufq2-9ce_0",
+          "keyType": "secp256r1"
+        }
+      }
+    ],
+    [
+      "criar did:jwk",
+      {
+        "status": 201,
+        "corpo": {
+          "did": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ",
+          "document": {
+            "@context": [
+              "https://www.w3.org/ns/did/v1",
+              "https://w3id.org/security/suites/jws-2020/v1"
+            ],
+            "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ",
+            "verificationMethod": [
+              {
+                "id": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ#0",
+                "type": "JsonWebKey2020",
+                "controller": "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ",
+                "publicKeyJwk": {
+                  "kty": "EC",
+                  "crv": "P-256",
+                  "kid": "oU0Vi4ZUMzru9lOtgAo3lIUvMpSwfdbsYufq2-9ce_0",
+                  "x": "DoG8j-vWwiDCP6lvZzbkapckc8HQ6T_hs_l7idFgL4g",
+                  "y": "-fgUR-wkq_YhG4QFYnGmWJ6VWdwvnHosoj_1e0yPCvg"
+                }
+              }
+            ],
+            "assertionMethod": [
+              "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ#0"
+            ],
+            "authentication": [
+              "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ#0"
+            ],
+            "capabilityInvocation": [
+              "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ#0"
+            ],
+            "capabilityDelegation": [
+              "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ#0"
+            ],
+            "keyAgreement": [
+              "did:jwk:eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2Iiwia2lkIjoib1UwVmk0WlVNenJ1OWxPdGdBbzNsSVV2TXBTd2ZkYnNZdWZxMi05Y2VfMCIsIngiOiJEb0c4ai12V3dpRENQNmx2Wnpia2FwY2tjOEhRNlRfaHNfbDdpZEZnTDRnIiwieSI6Ii1mZ1VSLXdrcV9ZaEc0UUZZbkdtV0o2Vldkd3ZuSG9zb2pfMWUweVBDdmcifQ#0"
+            ]
+          }
+        }
+      }
+    ]
+  ],
+  "http_status": 400,
+  "resposta": {
+    "exception": true,
+    "id": "IllegalArgumentException",
+    "status": "Bad Request",
+    "code": "400",
+    "message": "Failed to resolve credential issuer metadata for https://emissor.poc.test. Tried 1 endpoint(s):\n  - https://emissor.poc.test/.well-known/openid-credential-issuer → parse error: IllegalArgumentException: credential_signing_alg_values_supported must contain LD suite identifiers for ldp_vc; body: {\"display\":[{\"name\":\"Emissor POC\",\"locale\":\"pt-BR\"}],\"credential_issuer\":\"https://emissor.poc.test\",\"authorization_servers\":[\"https://emissor.poc.test\"],\"credential_endpoint\":\"https://emissor.poc.test/v1/certify/issuance/credential\",\"nonce_endpoint\":\"https://emissor.poc.test/v1/certify/nonce\",\"credential_configurations_supported\":{\"CertificadoConclusao\":{\"format\":\"ldp_vc\",\"scope\":\"certificado_conclusao\",\"cryptographic_binding_methods_supported\":[\"did:jwk\"],\"credential_signing_alg_values_supporte…",
+    "cause1_exception": "IllegalArgumentException"
+  },
+  "recebeu": false,
+  "cpf_confere": null,
+  "verificador_externo": null,
+  "registro_carteira": null,
+  "logs": "-> User-Agent: walt.id WebDataFetcher\nCONTENT HEADERS\n-> Content-Length: 0\n23:51:33.167085309  INFO [          D-worker-1] :     i.k.c.HttpClient : RESPONSE: 200 OK\nMETHOD: GET\nFROM: https://emissor.poc.test/.well-known/openid-credential-issuer\nCOMMON HEADERS\n-> cache-control: no-cache, no-store, max-age=0, must-revalidate\n-> connection: keep-alive\n-> content-type: application/json\n-> date: Sun, 06 Dec 2026 23:51:33 GMT\n-> expires: 0\n-> pragma: no-cache\n-> server: nginx/1.30.8\n-> transfer-encoding: chunked\n-> vary: Origin; Access-Control-Request-Method; Access-Control-Request-Headers\n-> x-content-type-options: nosniff\n-> x-frame-options: DENY\n-> x-xss-protection: 0\n23:51:33.206914778 ERROR [          D-worker-1] : i.w.o.w.m.IssuerMeta : Failed to parse credential issuer metadata from https://emissor.poc.test/.well-known/openid-credential-issuer - Body preview: {\"display\":[{\"name\":\"Emissor POC\",\"locale\":\"pt-BR\"}],\"credential_issuer\":\"https://emissor.poc.test\",\"authorization_servers\":[\"https://emissor.poc.test\"],\"credential_endpoint\":\"https://emissor.poc.test/v1/certify/issuance/credential\",\"nonce_endpoint\":\"https://emissor.poc.test/v1/certify/nonce\",\"credential_configurations_supported\":{\"CertificadoConclusao\":{\"format\":\"ldp_vc\",\"scope\":\"certificado_conclusao\",\"cryptographic_binding_methods_supported\":[\"did:jwk\"],\"credential_signing_alg_values_supporte… : {\"display\":[{\"name\":\"Emissor POC\",\"locale\":\"pt-BR\"=null}\njava.lang.IllegalArgumentException: credential_signing_alg_values_supported must contain LD suite identifiers for ldp_vc\n\tat id.walt.openid4vci.metadata.issuer.CredentialConfiguration.<init>(CredentialConfiguration.kt:98)\n\tat id.walt.openid4vci.metadata.issuer.CredentialConfigurationSerializer.deserialize(CredentialConfiguration.kt:179)\n\tat id.walt.openid4vci.metadata.issuer.CredentialConfigurationSerializer.deserialize(CredentialConfiguration.kt:121)\n\tat kotlinx.serialization.json.internal.AbstractJsonTreeDecoder.decodeSerializableValue(TreeJsonDecoder.kt:363)\n\tat kotlinx.serialization.json.internal.TreeJsonDecoderKt.readJson(TreeJsonDecoder.kt:31)\n\tat kotlinx.serialization.json.internal.TreeJsonDecoderKt.readJson$default(TreeJsonDecoder.kt:19)\n\tat kotlinx.serialization.json.Json.decodeFromJsonElement(Json.kt:170)\n\tat id.walt.openid4vci.metadata.issuer.CredentialIssuerMetadataSerializer.deserialize(CredentialIssuerMetadata.kt:247)\n\tat id.walt.openid4vci.metadata.issuer.CredentialIssuerMetadataSerializer.deserialize(CredentialIssuerMetadata.kt:178)\n\tat kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeSerializableValue(StreamingJsonDecoder.kt:71)\n\tat kotlinx.serialization.json.Json.decodeFromString(Json.kt:149)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver.parseAndValidateMetadata(IssuerMetadataResolver.kt:220)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver.resolveCredentialIssuerMetadata(IssuerMetadataResolver.kt:105)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver$resolveCredentialIssuerMetadata$1.invokeSuspend(IssuerMetadataResolver.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)\n\tat kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)\n\n23:51:33.210956612 ERROR [          D-worker-1] : i.w.o.w.m.IssuerMeta : Failed to resolve credential issuer metadata for issuer: https://emissor.poc.test - Tried 1 endpoints\n23:51:33.216871423 ERROR [     D-w-1+r-handler] :        Web exception : Failed to resolve credential issuer metadata for https://emissor.poc.test. Tried 1 endpoint(s):\n  - https://emissor.poc.test/.well-known/openid-credential-issuer → parse error: IllegalArgumentException: credential_signing_alg_values_supported must contain LD suite identifiers for ldp_vc; body: {\"display\":[{\"name\":\"Emissor POC\",\"locale\":\"pt-BR\"}],\"credential_issuer\":\"https://emissor.poc.test\",\"authorization_servers\":[\"https://emissor.poc.test\"],\"credential_endpoint\":\"https://emissor.poc.test/v1/certify/issuance/credential\",\"nonce_endpoint\":\"https://emissor.poc.test/v1/certify/nonce\",\"credential_configurations_supported\":{\"CertificadoConclusao\":{\"format\":\"ldp_vc\",\"scope\":\"certificado_conclusao\",\"cryptographic_binding_methods_supported\":[\"did:jwk\"],\"credential_signing_alg_values_supporte…\njava.lang.IllegalArgumentException: Failed to resolve credential issuer metadata for https://emissor.poc.test. Tried 1 endpoint(s):\n  - https://emissor.poc.test/.well-known/openid-credential-issuer → parse error: IllegalArgumentException: credential_signing_alg_values_supported must contain LD suite identifiers for ldp_vc; body: {\"display\":[{\"name\":\"Emissor POC\",\"locale\":\"pt-BR\"}],\"credential_issuer\":\"https://emissor.poc.test\",\"authorization_servers\":[\"https://emissor.poc.test\"],\"credential_endpoint\":\"https://emissor.poc.test/v1/certify/issuance/credential\",\"nonce_endpoint\":\"https://emissor.poc.test/v1/certify/nonce\",\"credential_configurations_supported\":{\"CertificadoConclusao\":{\"format\":\"ldp_vc\",\"scope\":\"certificado_conclusao\",\"cryptographic_binding_methods_supported\":[\"did:jwk\"],\"credential_signing_alg_values_supporte…\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolverKt.resolutionException(IssuerMetadataResolver.kt:502)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolverKt.access$resolutionException(IssuerMetadataResolver.kt:1)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver.resolveCredentialIssuerMetadata(IssuerMetadataResolver.kt:149)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver$resolveCredentialIssuerMetadata$1.invokeSuspend(IssuerMetadataResolver.kt)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)\n\tat kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:798)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)\n\tat kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)\nCaused by: java.lang.IllegalArgumentException: credential_signing_alg_values_supported must contain LD suite identifiers for ldp_vc\n\tat id.walt.openid4vci.metadata.issuer.CredentialConfiguration.<init>(CredentialConfiguration.kt:98)\n\tat id.walt.openid4vci.metadata.issuer.CredentialConfigurationSerializer.deserialize(CredentialConfiguration.kt:179)\n\tat id.walt.openid4vci.metadata.issuer.CredentialConfigurationSerializer.deserialize(CredentialConfiguration.kt:121)\n\tat kotlinx.serialization.json.internal.AbstractJsonTreeDecoder.decodeSerializableValue(TreeJsonDecoder.kt:363)\n\tat kotlinx.serialization.json.internal.TreeJsonDecoderKt.readJson(TreeJsonDecoder.kt:31)\n\tat kotlinx.serialization.json.internal.TreeJsonDecoderKt.readJson$default(TreeJsonDecoder.kt:19)\n\tat kotlinx.serialization.json.Json.decodeFromJsonElement(Json.kt:170)\n\tat id.walt.openid4vci.metadata.issuer.CredentialIssuerMetadataSerializer.deserialize(CredentialIssuerMetadata.kt:247)\n\tat id.walt.openid4vci.metadata.issuer.CredentialIssuerMetadataSerializer.deserialize(CredentialIssuerMetadata.kt:178)\n\tat kotlinx.serialization.json.internal.StreamingJsonDecoder.decodeSerializableValue(StreamingJsonDecoder.kt:71)\n\tat kotlinx.serialization.json.Json.decodeFromString(Json.kt:149)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver.parseAndValidateMetadata(IssuerMetadataResolver.kt:220)\n\tat id.waltid.openid4vci.wallet.metadata.IssuerMetadataResolver.resolveCredentialIssuerMetadata(IssuerMetadataResolver.kt:105)\n\t... 9 more\n\n23:51:33.222862582  INFO [          D-worker-1] :    i.k.s.Application : 400 Bad Request: POST - /wallet/f232d8c7-81ab-4c4d-967c-b81a28ff1d48/credentials/receive in 439ms\n23:51:34.765848888  INFO [          D-worker-6] :    i.k.s.Application : 200 OK: GET - /wallet/f232d8c7-81ab-4c4d-967c-b81a28ff1d48/credentials in 26ms\n"
+}

@@ -1,0 +1,12 @@
+arquivo,origem,situacao,adicionadas,removidas,linhas,motivo
+poc/infra/certify/certify-default.properties,inji-certify/docker-compose/docker-compose-injistack/config/certify-default.properties,identico,0,0,259,cópia sem alteração (base do perfil poc)
+poc/infra/certify/certify-poc.properties,,novo,54,0,54,"perfil poc: banco, plugin pre-authorized, did:web, contextos locais, job da status list, validade e tamanho dos caches"
+poc/infra/inji-db/01-certify.sql,inji-certify/docker-compose/docker-compose-injistack/certify_init.sql,modificado,6,1,365,coluna capacity_in_kb exigida pela imagem rc.1
+poc/infra/inji-db/02-verify.sql,inji-verify/docker-compose/db-init/init.sql,modificado,17,3,29,cria o banco inji_verify antes do esquema
+poc/infra/docker-compose.yml,,novo,146,0,146,"stack da POC: Certify, Verify, gateway e bancos"
+poc/infra/gateway/nginx.conf,,novo,60,0,60,"gateway HTTPS emissor.poc.test (did:web, contextos, metadata do authorization server, bloqueio de rotas administrativas)"
+poc/infra/gerar-certificado.sh,,novo,30,0,30,certificado TLS autoassinado do gateway
+poc/infra/gateway/w3/credentials-v2.json,,novo,310,0,310,cópia local do contexto W3C credentials/v2
+poc/infra/gateway/contexts/credencial-escolar.json,,novo,32,0,32,contexto JSON-LD da credencial (v1)
+poc/infra/gateway/contexts/credencial-escolar-v2.json,,novo,32,0,32,contexto JSON-LD versionado da credencial (ADR 0010)
+poc/infra/gateway/contexts/certificado-conclusao.json,,novo,8,0,8,contexto JSON-LD do certificado

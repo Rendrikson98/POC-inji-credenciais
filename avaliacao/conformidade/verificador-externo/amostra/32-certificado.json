@@ -1,0 +1,72 @@
+{
+  "credentialSubject": {
+    "estado": "Alagoas",
+    "municipio": "Arapiraca",
+    "etapa": "Ensino Fundamental",
+    "historico": [
+      {
+        "disciplinas": [
+          {
+            "disciplina": "Ciências",
+            "nota": "9.8"
+          },
+          {
+            "disciplina": "História",
+            "nota": "5.1"
+          },
+          {
+            "disciplina": "Língua Portuguesa",
+            "nota": "9.2"
+          },
+          {
+            "disciplina": "Matemática",
+            "nota": "9.5"
+          }
+        ],
+        "anoLetivo": 2025,
+        "escola": "Escola Municipal Rio Coruripe",
+        "etapa": "Ensino Fundamental",
+        "serie": "9º ano",
+        "frequencia": "99.2"
+      }
+    ],
+    "dataConclusao": "2025-12-12",
+    "turno": "Manhã",
+    "numeroMatricula": "2025-000207",
+    "anoLetivo": 2025,
+    "escola": "Escola Municipal Rio Coruripe",
+    "cpf": "91000000788",
+    "serie": "9º ano",
+    "id": "did:jwk:eyJrdHkiOiJFQyIsIngiOiI0R2FENFgwRVg1a3Z3WGJEM0NEa1RNWFlQWjh1a3laY2F1ZkRhbHhqYUtnIiwieSI6Ijl1R0ZjUkx4MlI2SVUyUHZaVUg1VXozdVZsLTBoVm1VXzdGUHhkSVJZZzAiLCJjcnYiOiJQLTI1NiJ9#0",
+    "dataNascimento": "2010-07-07",
+    "turma": "9º ano A (manhã)",
+    "nomeCompleto": "Aluno Carga C000007"
+  },
+  "validFrom": "2026-12-06T23:48:46.871Z",
+  "id": "https://mosip.io/credential/f801e799-a4bd-48b1-90ed-46af8b59ce00",
+  "type": [
+    "VerifiableCredential",
+    "CertificadoConclusao"
+  ],
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://emissor.poc.test/contexts/credencial-escolar-v2.json",
+    "https://emissor.poc.test/contexts/certificado-conclusao.json"
+  ],
+  "issuer": "did:web:emissor.poc.test",
+  "credentialStatus": {
+    "statusPurpose": "revocation",
+    "statusListIndex": "34658",
+    "id": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8#34658",
+    "type": "BitstringStatusListEntry",
+    "statusListCredential": "https://emissor.poc.test/v1/certify/credentials/status-list/22eae6c9-b168-4724-9d6e-f10904d635c8"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-06T23:48:46Z",
+    "verificationMethod": "did:web:emissor.poc.test#oXAOtDDz36nISjrXjBv0FWM1CrqX9dUQcg5A96tDKlA",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z4oVoKKD9gmuHYNfohsLwdfJmudzmKBuSuuzL16V16WCsgF7PhBjDKgDWfsNtKG6JvnVxvu1R4H7y75ko4fy24eBB"
+  }
+}

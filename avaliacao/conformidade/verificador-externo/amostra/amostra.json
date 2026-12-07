@@ -1,0 +1,578 @@
+{
+  "criadoEm": "2026-12-06T23:48:54.744Z",
+  "api": "http://127.0.0.1:4000",
+  "itens": [
+    {
+      "arquivo": "01-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000175",
+      "emissaoId": "962d0f8b-0999-4734-a40a-adb61cf75b24",
+      "id": "https://mosip.io/credential/dce71036-2eb8-4503-a21c-41850d61e409",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "02-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000256",
+      "emissaoId": "5e57a5a5-fa98-41a4-bd43-c0c77aa8cc08",
+      "id": "https://mosip.io/credential/29af0a1a-fc1e-4c67-9db2-71c057a6e05b",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "03-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000337",
+      "emissaoId": "06ddd2f1-b232-4ac2-94d1-ac643617b8eb",
+      "id": "https://mosip.io/credential/febc0887-6663-489b-8fe4-46c72753971d",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "04-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000418",
+      "emissaoId": "47c77ecb-e6f0-4a5c-aad0-593bd0d34eb5",
+      "id": "https://mosip.io/credential/4d7a761f-0cf5-45bc-bfdf-04d50f5023b2",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "05-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000507",
+      "emissaoId": "0edba0f3-50e7-4e48-a6b8-258475dd025c",
+      "id": "https://mosip.io/credential/218fe6c8-3a03-4a56-9858-2c937317932c",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "06-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000680",
+      "emissaoId": "aee872ea-266d-4423-9d94-cb337c7e1f5d",
+      "id": "https://mosip.io/credential/3fe5de51-813a-4db2-9351-ebc2a593fc7a",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "07-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000760",
+      "emissaoId": "e37130f0-8ed4-442b-8544-bb3080937d10",
+      "id": "https://mosip.io/credential/b2a94be7-175f-4790-a03a-d36891b12397",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "08-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000841",
+      "emissaoId": "fab9a03d-01af-448d-82f6-a67990fc935f",
+      "id": "https://mosip.io/credential/63c31b1b-d4ea-4877-aa83-0ef484afbedb",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "09-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000000922",
+      "emissaoId": "3fc03a19-b7fa-401d-b38f-3393811a441b",
+      "id": "https://mosip.io/credential/83cd189f-858d-405b-a03e-fbd7a3b44dcf",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "10-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001066",
+      "emissaoId": "7448ac32-00d2-4eb0-97ad-d4576b4ca206",
+      "id": "https://mosip.io/credential/573d2c5a-3d94-43ea-af7a-2fd254fac533",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "11-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001147",
+      "emissaoId": "e0a1dd0a-09ef-4155-a54b-81a2c88ac402",
+      "id": "https://mosip.io/credential/ebb1aa25-8d23-4412-8e45-79d5c156bcf3",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "12-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001228",
+      "emissaoId": "d42baec4-4047-4587-af09-02d9afb74ba9",
+      "id": "https://mosip.io/credential/4450e9e8-28a5-4ed8-a1d2-dd8bbdfe7be9",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "13-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001309",
+      "emissaoId": "5269742f-1f8c-47e1-8bbb-61822c166989",
+      "id": "https://mosip.io/credential/7e52b056-8dda-4e72-b6f6-ca639b9f7991",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "14-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001490",
+      "emissaoId": "271a4aa9-de63-433d-9ccb-879d82cba8ef",
+      "id": "https://mosip.io/credential/20b5e960-3b6e-45e0-8636-284d0bf94599",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "15-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001570",
+      "emissaoId": "10476aa5-9aa5-4894-b5a3-42d7b9656a4b",
+      "id": "https://mosip.io/credential/6b2b1631-b3de-4cfa-98bd-284e13d9cd1d",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "16-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001651",
+      "emissaoId": "d406a83f-7147-4687-8230-774e6646b412",
+      "id": "https://mosip.io/credential/869cd082-5d56-4ab1-a265-80a71c39b714",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "17-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001732",
+      "emissaoId": "85191291-daef-4360-b08b-3ed2d232904c",
+      "id": "https://mosip.io/credential/ea9817c6-cfcd-4447-8420-ee081fbb870d",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "18-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001813",
+      "emissaoId": "baf5ba1a-f5d5-4894-8fb6-abb15e372bdb",
+      "id": "https://mosip.io/credential/8e33f8ec-f5db-420c-b12b-bd8e18c37a2a",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "19-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000001902",
+      "emissaoId": "0acf5edd-1372-4d33-8f97-489b895d77a4",
+      "id": "https://mosip.io/credential/3cfc0c59-e9be-47fa-a820-b56dbbc566ec",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "20-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000002038",
+      "emissaoId": "697a42d4-4eb8-440c-b304-8ee7df04d68c",
+      "id": "https://mosip.io/credential/e001e0ef-a9db-436d-9bcf-b05d6a3b8572",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "21-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000002119",
+      "emissaoId": "8d336903-06eb-41b8-b615-f7fed2cd471c",
+      "id": "https://mosip.io/credential/86d720d6-6e8a-48ba-b668-fcbf245995f4",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "22-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000002208",
+      "emissaoId": "1501e496-4a92-4ccb-b9ef-5da8921aa363",
+      "id": "https://mosip.io/credential/0ce581c2-dbab-4f15-a6bb-0fac193d8ae3",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "23-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000002380",
+      "emissaoId": "32adc0be-eb85-4f1b-9f52-9aa93b4c5cae",
+      "id": "https://mosip.io/credential/d70175f8-6540-45ff-b3ec-020339831f09",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "24-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000002461",
+      "emissaoId": "2aac2111-555b-4037-9b2c-397e92f8cf15",
+      "id": "https://mosip.io/credential/a4a742fc-24eb-4116-bb02-40e40ef58227",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "25-escolar.json",
+      "tipo": "escolar",
+      "cpf": "90000002542",
+      "emissaoId": "718837e6-9217-466c-a967-74da67c614c5",
+      "id": "https://mosip.io/credential/35f07e06-b27f-4b33-a6f7-d7bd84e76a45",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "26-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000192",
+      "emissaoId": "0bdadb97-91ce-400c-ad31-62e7d50ce59f",
+      "id": "https://mosip.io/credential/c4217cac-d21f-4ab0-8028-aa8a81b2f849",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "27-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000273",
+      "emissaoId": "c36adc1f-e775-4752-b705-40dc938a40b4",
+      "id": "https://mosip.io/credential/d5236d32-00db-4387-b636-119d13e09457",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "28-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000354",
+      "emissaoId": "447e0b54-5976-47d2-98db-416ed2eb9eb6",
+      "id": "https://mosip.io/credential/71649e92-5ae4-459c-a031-86ab9dba2761",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "29-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000435",
+      "emissaoId": "57c82d90-a80c-438f-9f71-91f542d6b5b2",
+      "id": "https://mosip.io/credential/23ddaa8c-95a8-4d9d-9a1b-3f615031fabf",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "30-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000516",
+      "emissaoId": "7b38d21f-01f9-4c1d-a368-db2962d3c53b",
+      "id": "https://mosip.io/credential/abf01737-b014-4069-8e5f-8882a8d9f55a",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "revogada"
+      }
+    },
+    {
+      "arquivo": "31-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000605",
+      "emissaoId": "4548b4ce-3a9d-47fa-98d9-bd3917fe1bd2",
+      "id": "https://mosip.io/credential/19c3e46d-6ad7-462b-b893-0e0af115e9f2",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "32-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000788",
+      "emissaoId": "eaa125cd-2e18-462c-9256-6070092ade48",
+      "id": "https://mosip.io/credential/f801e799-a4bd-48b1-90ed-46af8b59ce00",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "33-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000869",
+      "emissaoId": "d5c1cd20-a15c-4335-943f-03728c7d8e04",
+      "id": "https://mosip.io/credential/97643494-e50c-49ce-baf9-fda52a650037",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "34-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000000940",
+      "emissaoId": "e5fb81e4-1930-4aee-86cd-c2c112d12616",
+      "id": "https://mosip.io/credential/8f6fb742-298c-46f7-a29c-ac8bb3a58bbc",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "35-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001083",
+      "emissaoId": "874fb79d-1756-4420-86df-d4b759aa711a",
+      "id": "https://mosip.io/credential/82386c4f-acc4-4b49-8544-3a30e4f7f166",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "36-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001164",
+      "emissaoId": "7aeb8f9e-700c-4254-b3f0-6f4d5c8c135a",
+      "id": "https://mosip.io/credential/d6c0afba-7881-48e4-a630-1d3d276196dc",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "37-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001245",
+      "emissaoId": "b74166bb-ecec-4a56-9e01-c69ad8fc742e",
+      "id": "https://mosip.io/credential/aeeb2907-d90f-4ff7-9363-b1fc8b2b46a1",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "38-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001326",
+      "emissaoId": "eee756d5-1633-40ff-a473-b9f1fdcaea8d",
+      "id": "https://mosip.io/credential/9d444913-2adf-4e95-a150-441fd73b4372",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "39-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001407",
+      "emissaoId": "9d1cd738-e564-4117-a72b-a8a4179d14ed",
+      "id": "https://mosip.io/credential/10917576-12fd-4c59-bee8-e02b9ecb32e2",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "40-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001598",
+      "emissaoId": "e633923c-87de-40ae-946f-e6b066ab8219",
+      "id": "https://mosip.io/credential/d39a2765-d9b7-4698-8d65-746aacb3bcd6",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "41-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001679",
+      "emissaoId": "3cfbd12e-2f96-4962-8f1e-b9eb50eb8afd",
+      "id": "https://mosip.io/credential/f304a605-8b67-408e-a645-c20db1010a3b",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "42-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001750",
+      "emissaoId": "66d8bdaa-12ad-4b21-b6d5-c6a05c36317b",
+      "id": "https://mosip.io/credential/ab4802bd-2234-4f8d-9020-67fa31d8f464",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "43-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001830",
+      "emissaoId": "b3abfbf2-cfe2-4b23-9c4e-d93c9c41c2f2",
+      "id": "https://mosip.io/credential/762da667-dff9-42b5-920c-78d61518c783",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "44-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000001911",
+      "emissaoId": "76d35e94-48db-41fd-88b5-6a034cedbdb9",
+      "id": "https://mosip.io/credential/4e2a1351-d462-4b9b-bf20-3d5a86a3ad40",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "45-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000002055",
+      "emissaoId": "7ca410ac-7e79-4e2f-a856-6502fbe6a4b8",
+      "id": "https://mosip.io/credential/4e02a0be-b950-4b4c-a40b-2abe0270964f",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "46-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000002136",
+      "emissaoId": "412ea577-83cd-4c1c-b44a-cd23b68c2e88",
+      "id": "https://mosip.io/credential/8c532bbb-4622-4fa7-990b-18d1d2a2ef11",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "47-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000002217",
+      "emissaoId": "8319edb8-fd14-485e-8480-60ed5b02e6fb",
+      "id": "https://mosip.io/credential/723a3209-5a09-4cdb-9d5e-705b9e5bde05",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "48-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000002306",
+      "emissaoId": "d69728f2-a18a-4a1f-938a-fa389b41463e",
+      "id": "https://mosip.io/credential/9a33fb5a-5e1c-414d-a0e5-b64dd48054b4",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "49-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000002489",
+      "emissaoId": "40c7e3bb-ef6b-418f-ace3-2143266aacc6",
+      "id": "https://mosip.io/credential/1db0cafe-6383-458d-b267-176789c8b7c7",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "50-certificado.json",
+      "tipo": "certificado",
+      "cpf": "91000002560",
+      "emissaoId": "9d9227ff-63e9-45d8-916b-7528cc7db5a7",
+      "id": "https://mosip.io/credential/ae48f435-a311-479e-bf69-5d4d86835bba",
+      "esperado": {
+        "assinatura": "valida",
+        "revogacao": "nao_revogada"
+      }
+    },
+    {
+      "arquivo": "51-adulterada-proofvalue.json",
+      "tipo": "escolar",
+      "cpf": "90000000680",
+      "id": "https://mosip.io/credential/3fe5de51-813a-4db2-9351-ebc2a593fc7a",
+      "adulterada": "proofValue alterado",
+      "esperado": {
+        "assinatura": "invalida",
+        "revogacao": "qualquer"
+      }
+    },
+    {
+      "arquivo": "52-adulterada-nome.json",
+      "tipo": "escolar",
+      "cpf": "90000000680",
+      "id": "https://mosip.io/credential/3fe5de51-813a-4db2-9351-ebc2a593fc7a",
+      "adulterada": "credentialSubject.nomeCompleto alterado",
+      "esperado": {
+        "assinatura": "invalida",
+        "revogacao": "qualquer"
+      }
+    }
+  ]
+}
